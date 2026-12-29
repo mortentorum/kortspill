@@ -38,7 +38,7 @@ Skriv reglene i `docs/spilleregler/<spill>.md` når spillet utvikles. La nettkli
 - [x] **2.2 Tilpass bordet til skjermen.** Prioriter stående mobilformat med handlingene innenfor tommelens rekkevidde. Gi store hender plass uten vannrett rulling av hele siden. Behold valget mellom to og fire kortfarger.
 - [x] **2.3 Gjør trekk lette å følge.** Vis hvem som la ut, hva et skjult kort viste og hvor bunken ble av. Prøv korte animasjoner og kontroller at hendelsene også er forståelige uten bevegelse.
 - [ ] **2.4 Koble til romchatten.** Gjenbruk chatkomponenten. Vis chat ved siden av bordet på brede skjermer og i et panel på mobil. Begrens tilgang til spillere med plass, meldinger til 300 tegn og historikken til de siste 100 meldingene.
-- [ ] **2.5 Forenkle invitasjoner.** Legg til QR-kode og prøv deling av lenke mellom telefoner.
+- [ ] **2.5 Forenkle invitasjoner.** QR-kode og konfigurerbar basisadresse er på plass. Playwright leser av koden og sammenligner med kopiert lenke. Deling mellom fysiske telefoner gjenstår.
 - [ ] **2.6 Legg til venteliste og spillerbytte.** La en ny økt vente uten innsyn. Kontroller at bare verten kan overføre plassen, og at den gamle fanen mister tilgang til trekk og oppdateringer.
 - [ ] **2.7 Håndter pause og vertsskifte.** Prøv manuell og automatisk overføring av vertsrollen, også når alle har vært frakoblet.
 - [ ] **2.8 Håndter lengre avbrudd.** Vis hvem bordet venter på. Rydd opp i forlatte rom, stopp nye tilkoblingsforsøk til tapte rom og gi spilleren en vei tilbake til forsiden.

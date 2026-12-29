@@ -6,7 +6,7 @@
 
 Første versjon lagrer alle partier i serverminnet. Spillerne kan koble seg til igjen så lenge rommet finnes. **Omstart av serverprosessen avslutter alle partier.** Tidsgrenser og rekkefølgen på spillene er foreløpige forslag.
 
-Se [utviklingsplanen](utviklingsplan.md) for hva som er ferdig. Første spillbare versjon har invitasjon med kode og lenke. QR-kode, romchat, venteliste, spillerbytte, pause og vertsskifte kommer i neste omgang.
+Se [utviklingsplanen](utviklingsplan.md) for hva som er ferdig. Første spillbare versjon har invitasjon med kode og lenke. Romchat, venteliste, spillerbytte, pause og vertsskifte kommer i neste omgang.
 
 ## Språk og offentlig kildekode
 
@@ -134,7 +134,7 @@ Bruk samme handlings-ID ved nye forsøk. Serveren husker behandlede handlinger p
 
 `kortspill` kjører som en egen tjeneste med eget vertsnavn, egen logg og egen konfigurasjon. Lytteadresse og port kan endres uten ny bygging med [Quarkus’ miljøvariabler](https://quarkus.io/guides/all-config/) `QUARKUS_HTTP_HOST` og `QUARKUS_HTTP_PORT`.
 
-La en mellomtjener håndtere HTTPS og WSS. Bruk relative API-adresser og nettleserens vertsnavn for spillforbindelsen, lenker og QR-koder. Mellomtjeneren må støtte [oppgradering til WebSocket](https://nginx.org/en/docs/http/websocket.html). Bruk ping og pong for å oppdage brutte forbindelser. Tidsgrensen for inaktivitet må være lengre enn intervallet mellom disse meldingene.
+La en mellomtjener håndtere HTTPS og WSS. Bruk relative API-adresser og nettleserens vertsnavn for spillforbindelsen. Invitasjonslenker og QR-koder bruker samme opphav med mindre `kortspill.basisadresse` er satt ved oppstart. Mellomtjeneren må støtte [oppgradering til WebSocket](https://nginx.org/en/docs/http/websocket.html). Bruk ping og pong for å oppdage brutte forbindelser. Tidsgrensen for inaktivitet må være lengre enn intervallet mellom disse meldingene.
 
 Foreslått opprydding er 30 minutter helt uten tilkoblede spillere. Ved lang inaktivitet med åpne faner varsles deltakerne før sletting og kan velge «Behold rommet». Begrens antall rom, meldingsstørrelse og køer per forbindelse. Et utløpt eller tapt rom gir tydelig beskjed og valg om å opprette et nytt. Stopp automatiske nye tilkoblingsforsøk når rommet er borte.
 

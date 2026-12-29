@@ -38,7 +38,7 @@ export async function adgang(kode: string, data?: { navn: string; regler: Regler
     const svar = await fetch(adresse, forespørsel);
     const resultat = await svar.json();
     if (!svar.ok) throw new Error(resultat.feil ?? 'Kunne ikke åpne rommet.');
-    if (!resultat.bekreftØkt) return resultat as { kode: string; harPlass: boolean };
+    if (!resultat.bekreftØkt) return resultat as { kode: string; harPlass: boolean; basisadresse: string };
   }
   throw new Error('Nettleseren må tillate informasjonskapsler for at du skal kunne bli med.');
 }

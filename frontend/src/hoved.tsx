@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { QRCodeCanvas } from 'qrcode.react';
 import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/dm-sans';
 import '@fontsource-variable/fraunces';
@@ -55,10 +56,11 @@ function Forside({ invitasjon = '' }: { invitasjon?: string }) {
   </main></>;
 }
 
-function Invitasjon({ kode }: { kode: string }) {
+function Invitasjon({ kode, basisadresse }: { kode: string; basisadresse: string }) {
   const [kopiert, settKopiert] = useState('');
   const [visLenke, settVisLenke] = useState(false);
-  const lenke = location.origin + '/rom/' + kode;
+  const [visKode, settVisKode] = useState(false);
+  const lenke = (basisadresse || location.origin) + '/rom/' + kode;
   async function kopier(verdi: string) {
     try {
       await navigator.clipboard.writeText(verdi);
@@ -72,11 +74,19 @@ function Invitasjon({ kode }: { kode: string }) {
       {kode}<Ikon navn={kopiert === kode ? 'valgt' : 'kopier'} /></button>
     <button className="lenke" onClick={() => kopier(lenke)}><Ikon navn="del" />
       {kopiert === lenke ? 'Lenken er kopiert' : 'Kopier invitasjonslenke'}</button>
+    <button className="lenke" onClick={() => settVisKode(true)}><Ikon navn="qr" /> Vis QR-kode</button>
+    {visKode && <Panel tittel="Inviter til rommet" lukk={() => settVisKode(false)}>
+      <div className="qr">
+        <QRCodeCanvas value={lenke} size={280} marginSize={4} level="M" role="img" aria-label="QR-kode til rommet" />
+        <strong>{kode}</strong>
+        <small>{lenke}</small>
+      </div>
+    </Panel>}
     {visLenke && <input aria-label="Invitasjonslenke" value={lenke} readOnly onFocus={e => e.target.select()} />}
   </div>;
 }
 
-function Venterom({ rom, send, låst }: { rom: Rom; send: Send; låst: boolean }) {
+function Venterom({ rom, send, låst, basisadresse }: { basisadresse: string; rom: Rom; send: Send; låst: boolean }) {
   const vert = rom.minPlass.id === rom.vert.id;
   const ferdig = rom.spill?.fase === 'FERDIG';
   const deltakere = ferdig ? rom.spill!.plasseringer.map(p => rom.deltakere.find(d => d.plass.id === p.id)!) : rom.deltakere;
@@ -84,7 +94,7 @@ function Venterom({ rom, send, låst }: { rom: Rom; send: Send; låst: boolean }
   return <main className="midt"><div className="papir venterom">
     <span className="etikett">♠ &nbsp; Idiot</span>
     <h1>{ferdig ? 'Partiet er over' : 'Venterom'}</h1>
-    {ferdig ? <p>{sisteTrekk(rom)}</p> : <Invitasjon kode={rom.kode} />}
+    {ferdig ? <p>{sisteTrekk(rom)}</p> : <Invitasjon kode={rom.kode} basisadresse={basisadresse} />}
     <h3>{ferdig ? 'Resultat' : 'Ved bordet · ' + deltakere.length + ' av 5'}</h3>
     <ol>{deltakere.map((d, i) => <li key={d.plass.id}>
       {ferdig ? <b>{i+1}.</b> : <span className={'prikk' + (d.tilkoblet ? '' : ' borte')} />}
@@ -104,7 +114,7 @@ function Feilside({ melding }: { melding: string }) {
     <a href="/" className="primær">Til forsiden</a></div></main></>;
 }
 
-function Bordside({ kode }: { kode: string }) {
+function Bordside({ kode, basisadresse }: { kode: string; basisadresse: string }) {
   const {rom, send, tilkoblet, venter, mistet, feil} = brukRom(kode);
   const [regler, settRegler] = useState(false);
   const [fire, settFire] = useState(() => localStorage.getItem('fireFarger') === 'ja');
@@ -121,21 +131,21 @@ function Bordside({ kode }: { kode: string }) {
         <Ikon navn="farge" /></button></>} />
     {(!tilkoblet || feil) && <div className="varsel" role="alert">{!tilkoblet ? 'Nettbrudd. Kobler til igjen …' : feil}</div>}
     {spiller ? <Spillebord rom={rom} spill={spill} send={send} låst={låst} fire={fire} /> :
-      <Venterom rom={rom} send={send} låst={låst} />}
+      <Venterom basisadresse={basisadresse} rom={rom} send={send} låst={låst} />}
     {regler && <Panel tittel="Spilleregler" lukk={() => settRegler(false)}>
       <Regelside regler={spill?.regler ?? rom.regler} /></Panel>}
   </div>;
 }
 
 function Romside({ kode }: { kode: string }) {
-  const [harPlass, settHarPlass] = useState<boolean>();
+  const [status, settStatus] = useState<Awaited<ReturnType<typeof adgang>>>();
   const [feil, settFeil] = useState('');
   useEffect(() => {
-    adgang(kode).then(svar => settHarPlass(svar.harPlass)).catch(e => settFeil(e.message));
+    adgang(kode).then(settStatus).catch(e => settFeil(e.message));
   }, [kode]);
   if (feil) return <Feilside melding={feil} />;
-  if (harPlass === undefined) return <main className="midt">Åpner rommet …</main>;
-  return harPlass ? <Bordside kode={kode} /> : <Forside invitasjon={kode} />;
+  if (!status) return <main className="midt">Åpner rommet …</main>;
+  return status.harPlass ? <Bordside kode={kode} basisadresse={status.basisadresse} /> : <Forside invitasjon={kode} />;
 }
 
 function App() {

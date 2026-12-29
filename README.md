@@ -25,6 +25,12 @@ java -Dquarkus.http.host=127.0.0.1 -jar target/quarkus-app/quarkus-run.jar
 
 Åpne [localhost:8091](http://localhost:8091). Prøv to plasser med et vanlig vindu og et privat vindu. Faner i samme nettleserøkt deler plass i rommet. Bruk `mvnw.cmd` i Windows. Porten kan endres med `QUARKUS_HTTP_PORT`. Utenfor lokal maskin må tjenesten ha HTTPS og WSS.
 
+### Invitasjonslenker og QR-koder
+
+Som standard bruker begge adressen i nettleseren. Sett `kortspill.basisadresse` i [application.properties](src/main/resources/application.properties) eller overstyr den ved oppstart med `KORTSPILL_BASISADRESSE=https://spill.example`. Bruk offentlig HTTPS-adresse uten sti. Nettleseren lager QR-koden lokalt. En telefon kan bare åpne invitasjonen hvis adressen leder til samme kjørende tjeneste. `localhost` på telefonen peker på telefonen selv.
+
+### Lokal utvikling
+
 Under utvikling kan du kjøre `./mvnw quarkus:dev` fra roten og `npm run dev` fra `frontend/` i hver sin terminal. Vite videresender `/api` med WebSocket til port 8091. Bygg nettklienten og kjør Maven på nytt før du tester den pakkede versjonen.
 
 ### Nettlesertester

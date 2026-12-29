@@ -5,6 +5,7 @@ import { standard, type Regler } from './rom';
 
 const regeltekst = marked.parse(tekst, { async: false });
 const stier = {
+  qr: 'M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h2v2h4v4h-2m-4 0h.1m6-8h.1',
   bok: 'M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14',
   pil: 'M4 12h16m-6-6 6 6-6 6',
   kryss: 'm6 6 12 12M18 6 6 18',

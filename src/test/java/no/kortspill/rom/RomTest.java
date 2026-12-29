@@ -1,6 +1,7 @@
 package no.kortspill.rom;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.net.URI;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -35,6 +36,16 @@ class RomTest {
         rom.kobleTil(vert, kari);
         rom.bliMed(gjest, "Ola");
         rom.kobleTil(gjest, ola);
+    }
+
+    @Test
+    void invitasjonerKreverEtGyldigOpphavUtenStiEllerBrukerinfo() {
+        assertThat(Invitasjon.kontroller(URI.create("https://spill.example/"))).isEqualTo("https://spill.example");
+        assertThat(Invitasjon.kontroller(URI.create("http://localhost:8091"))).isEqualTo("http://localhost:8091");
+        for (var ugyldig : List.of("http://spill.example", "https://navn@spill.example", "/sti",
+                "https://spill.example/sti", "https://spill.example?x", "https://spill.example/#x")) {
+            assertThatIllegalArgumentException().isThrownBy(() -> Invitasjon.kontroller(URI.create(ugyldig)));
+        }
     }
 
     @Test
