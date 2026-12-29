@@ -19,14 +19,14 @@ export type Spill = {
     kanSnu: number[]; kanSjanse: boolean; kanTaInn: boolean };
 };
 export type Rom = {
-  pause: boolean; ventende: Ventende[]; minId: string; meldinger: Chatmelding[]; chatfeil: string | null;
+  fristMs: number | null; pause: boolean; ventende: Ventende[]; minId: string; meldinger: Chatmelding[]; chatfeil: string | null;
   kode: string; versjon: number; steg: string; bekreftet: string | null; feil: string | null;
   vert: Id; minPlass: Id; deltakere: Deltaker[]; regler: Regler; spill: Spill | null;
   sisteTrekk: { plass: Id; type: string; kort: string[]; tokInn: boolean; fjernet: boolean } | null;
 };
 export type Handling =
   | { type: 'GI_VERT'; til: string }
-  | { type: 'PAUSE' | 'FORTSETT' | 'AVSLUTT' }
+  | { type: 'BEHOLD' | 'PAUSE' | 'FORTSETT' | 'AVSLUTT' }
   | { type: 'BYTT_SPILLER'; fra: string; til: string }
   | { type: 'START'; nye: string[] }
   | { type: 'KLAR' | 'SJANSE' | 'TA_INN' }

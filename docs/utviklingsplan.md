@@ -41,7 +41,7 @@ Skriv reglene i `docs/spilleregler/<spill>.md` når spillet utvikles. La nettkli
 - [ ] **2.5 Forenkle invitasjoner.** QR-kode og konfigurerbar basisadresse er på plass. Playwright leser av koden og sammenligner med kopiert lenke. Deling mellom fysiske telefoner gjenstår.
 - [x] **2.6 Legg til venteliste og spillerbytte.** La en ny økt vente uten innsyn. Kontroller at bare verten kan overføre plassen, og at den gamle fanen mister tilgang til trekk og oppdateringer.
 - [x] **2.7 Håndter pause og vertsskifte.** Prøv manuell og automatisk overføring av vertsrollen, også når alle har vært frakoblet.
-- [ ] **2.8 Håndter lengre avbrudd.** Vis hvem bordet venter på. Rydd opp i forlatte rom, stopp nye tilkoblingsforsøk til tapte rom og gi spilleren en vei tilbake til forsiden.
+- [x] **2.8 Håndter lengre avbrudd.** Vis hvem bordet venter på. Rydd opp i forlatte rom, stopp nye tilkoblingsforsøk til tapte rom og gi spilleren en vei tilbake til forsiden.
 - [ ] **2.9 Gjennomfør testplanen nedenfor.** Bruk Playwright til repeterbare nettlesertester og suppler med fysiske telefoner.
 - [ ] **2.10 Kontroller drift og dokumentasjon.** Test HTTPS og WSS gjennom mellomtjeneren, også med endret intern port. Oppdater README og eventuelle endrede arkitekturbeslutninger. Kontroller bygg fra en ren utsjekk.
 

@@ -16,6 +16,11 @@ import static org.assertj.core.api.Assertions.*;
 class RomTest {
     private static final class Fane implements Rom.Mottaker {
         Rom.Visning sist;
+        boolean utløpt;
+
+        public void utløp() {
+            utløpt = true;
+        }
 
         public void leggIKø(Rom.Visning visning) {
             sist = visning;
@@ -36,6 +41,41 @@ class RomTest {
         rom.kobleTil(vert, kari);
         rom.bliMed(gjest, "Ola");
         rom.kobleTil(gjest, ola);
+    }
+
+    @Test
+    void varslerFørSlettingOgLarEnSpillerBeholdeRommet() {
+        var nå = new java.util.concurrent.atomic.AtomicReference<>(Instant.EPOCH);
+        var bord = new Rom("ABC123", vert, "Kari", Idiotregler.STANDARD, nå::get);
+        bord.kobleTil(vert, kari);
+        bord.bliMed(gjest, "Ola");
+        bord.kobleTil(gjest, ola);
+        nå.set(Instant.EPOCH.plusSeconds(7200));
+        bord.vedlikehold(nå.get());
+        assertThat(kari.sist.fristMs()).isEqualTo(7_500_000L);
+        bord.utfør(ola, ola.handling("BEHOLD"));
+        assertThat(kari.sist.fristMs()).isNull();
+        nå.set(nå.get().plusSeconds(7200));
+        bord.vedlikehold(nå.get());
+        assertThat(bord.utløpt(nå.get().plusSeconds(299))).isFalse();
+        assertThat(bord.utløpt(nå.get().plusSeconds(300))).isTrue();
+        assertThat(kari.utløpt && ola.utløpt).isTrue();
+        assertThat(bord.kobleTil(gjest, ola)).isFalse();
+    }
+
+    @Test
+    void enVentendeKanIkkeHoldeEtForlattRomÅpent() {
+        samleSpillere();
+        rom.utfør(kari, kari.handling("START"));
+        var ny = UUID.randomUUID();
+        var venter = new Fane();
+        rom.bliMed(ny, "Kari");
+        rom.kobleTil(ny, venter);
+        rom.kobleFra(kari);
+        rom.kobleFra(ola);
+        assertThat(rom.utløpt(Instant.now().plusSeconds(1799))).isFalse();
+        assertThat(rom.utløpt(Instant.now().plusSeconds(1801))).isTrue();
+        assertThat(venter.utløpt).isTrue();
     }
 
     @Test

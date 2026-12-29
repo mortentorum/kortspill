@@ -62,16 +62,16 @@ export function Regelside({ regler }: { regler?: Regler }) {
   </article>;
 }
 
-export function Panel({ tittel, children, lukk }: { tittel: string; children: ReactNode; lukk: () => void }) {
+export function Panel({ tittel, children, lukk }: { tittel: string; children: ReactNode; lukk?: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const element = dialog.current!;
     element.showModal();
     return () => element.close();
   }, []);
-  return <dialog ref={dialog} aria-label={tittel} onCancel={lukk}
-    onClick={e => { if (e.target === dialog.current) lukk(); }}>
-    <div><header><strong>{tittel}</strong><button className="lenke" aria-label="Lukk" onClick={lukk}>
-      <Ikon navn="kryss" /></button></header>{children}</div>
+  return <dialog ref={dialog} aria-label={tittel} onCancel={e => { if (lukk) lukk(); else e.preventDefault(); }}
+    onClick={e => { if (e.target === dialog.current) lukk?.(); }}>
+    <div><header><strong>{tittel}</strong>{lukk && <button className="lenke" aria-label="Lukk" onClick={lukk}>
+      <Ikon navn="kryss" /></button>}</header>{children}</div>
   </dialog>;
 }

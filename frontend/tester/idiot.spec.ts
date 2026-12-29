@@ -286,6 +286,28 @@ test('To rom med tre og fire spillere har egne turer og husregler', async ({brow
   await Promise.all([...tre, ...fire].map(s => s.side.close()));
 });
 
+test('Et inaktivt rom kan beholdes, et utløpt rom gir vei til forsiden uten nye forsøk', async ({ browser }) => {
+  const [vert, gjest] = await opprett(browser, 2);
+  const side = gjest.side;
+  let forsøk = 0;
+  await side.routeWebSocket('**/spill', nett => {
+    forsøk++;
+    nett.send(JSON.stringify({ ...gjest.siste(), fristMs: Date.now() + 300000 }));
+    nett.onMessage(async melding => {
+      if (JSON.parse(melding.toString()).type === 'BEHOLD') await nett.close({ code: 4404 });
+    });
+  });
+  await side.reload();
+  await side.getByText('Behold rommet').tap();
+  await expect(side.getByText('Rommet finnes ikke lenger.')).toBeVisible();
+  await side.clock.install();
+  await side.clock.fastForward(10_000);
+  expect(forsøk).toBe(1);
+  await side.getByText('Til forsiden').tap();
+  await expect(side.getByLabel('Ditt navn')).toBeVisible();
+  await Promise.all([side.close(), vert.side.close()]);
+});
+
 test('Et trekk som forsvinner på nettet sendes på nytt med samme ID', async ({browser}) => {
   const spillere = await opprett(browser, 2, true);
   const aktiv = spillere.find(s => s.siste().spill!.påTur?.id === s.siste().minPlass.id)!;

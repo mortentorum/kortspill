@@ -106,6 +106,14 @@ public class Spillforbindelse {
         }
 
         @Override
+        public void utløp() {
+            kø.clear();
+            Thread.startVirtualThread(() -> {
+                if (forbindelse.isOpen()) forbindelse.closeAndAwait(new CloseReason(4404, "Rommet er utløpt"));
+            });
+        }
+
+        @Override
         public void leggIKø(Rom.Visning visning) {
             if (visning.minPlass() == null) kø.clear();
             if (!kø.offer(visning)) {

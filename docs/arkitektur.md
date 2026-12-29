@@ -136,7 +136,7 @@ Bruk samme handlings-ID ved nye forsøk. Serveren husker behandlede handlinger p
 
 La en mellomtjener håndtere HTTPS og WSS. Bruk relative API-adresser og nettleserens vertsnavn for spillforbindelsen. Invitasjonslenker og QR-koder bruker samme opphav med mindre `kortspill.basisadresse` er satt ved oppstart. Mellomtjeneren må støtte [oppgradering til WebSocket](https://nginx.org/en/docs/http/websocket.html). Bruk ping og pong for å oppdage brutte forbindelser. Tidsgrensen for inaktivitet må være lengre enn intervallet mellom disse meldingene.
 
-Foreslått opprydding er 30 minutter helt uten tilkoblede spillere. Ved lang inaktivitet med åpne faner varsles deltakerne før sletting og kan velge «Behold rommet». Begrens antall rom, meldingsstørrelse og køer per forbindelse. Et utløpt eller tapt rom gir tydelig beskjed og valg om å opprette et nytt. Stopp automatiske nye tilkoblingsforsøk når rommet er borte.
+Serveren sletter rommet etter 30 minutter uten tilkoblede spillere ved bordet. Ventende holder ikke rommet åpent. Etter to timer med åpne faner uten handling eller chat får spillerne fem minutter til å velge «Behold rommet». En handling eller melding fra en spiller nullstiller også fristen. Begrens antall rom, meldingsstørrelse og køer per forbindelse. Et utløpt eller tapt rom gir tydelig beskjed og valg om å opprette et nytt. Stopp automatiske nye tilkoblingsforsøk når rommet er borte.
 
 ## Mulig utvidelse for å gjenoppta partier etter omstart
 

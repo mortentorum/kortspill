@@ -142,6 +142,13 @@ function Bordside({ kode, basisadresse }: { kode: string; basisadresse: string }
     {panel && <Rompanel rom={rom} send={send} låst={låst} basisadresse={basisadresse} lukk={() => settPanel(false)} />}
     {regler && <Panel tittel="Spilleregler" lukk={() => settRegler(false)}>
       <Regelside regler={spill?.regler ?? rom.regler} /></Panel>}
+    {rom.fristMs && <Panel tittel="Spiller dere fortsatt?">
+      <div className="rompanel">
+        <p>Rommet har stått ubrukt i to timer. Det lukkes kl. {new Date(rom.fristMs).toLocaleTimeString('nb-NO')}.</p>
+        <button className="primær" disabled={låst} onClick={() => send({ type: 'BEHOLD' })}>Behold rommet</button>
+        <a href="/">Til forsiden</a>
+      </div>
+    </Panel>}
   </div>;
 }
 

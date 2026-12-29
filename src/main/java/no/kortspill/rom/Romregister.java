@@ -26,7 +26,10 @@ public class Romregister {
     void start(@Observes StartupEvent start, Vertx vertx) {
         tidsur = vertx.setPeriodic(1000, id -> {
             var nå = Instant.now();
-            rom.values().forEach(r -> r.vedlikehold(nå));
+            rom.forEach((kode, r) -> {
+                if (r.utløpt(nå)) rom.remove(kode, r);
+                else r.vedlikehold(nå);
+            });
         });
     }
 
@@ -39,7 +42,6 @@ public class Romregister {
         if (minutt != nå) {
             forsøk.clear();
             minutt = nå;
-            rom.values().removeIf(r -> r.utløpt(Instant.now()));
         }
         return forsøk.merge(adresse, 1, Integer::sum) <= 120;
     }
