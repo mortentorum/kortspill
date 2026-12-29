@@ -40,7 +40,12 @@ Ved drift bak en mellomtjener må den videresende opprinnelig `Host` med eventue
 
 ### Lokal utvikling
 
-Under utvikling kan du kjøre `./mvnw quarkus:dev` fra roten og `npm run dev` fra `frontend/` i hver sin terminal. Vite videresender `/api` med WebSocket til port 8091. Bygg nettklienten og kjør Maven på nytt før du tester den pakkede versjonen.
+Start Quarkus i utviklingsmodus fra prosjektroten med én av disse kommandoene.
+
+- **Quarkus CLI.** `quarkus dev`
+- **Maven.** `./mvnw quarkus:dev`
+
+Start nettklienten med `npm run dev` fra `frontend/` i en egen terminal. Vite videresender `/api` med WebSocket til port 8091. Bygg nettklienten og kjør Maven på nytt før du tester den pakkede versjonen.
 
 ### Nettlesertester
 
