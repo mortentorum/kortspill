@@ -64,7 +64,7 @@ function Venterom({ rom, send, låst, basisadresse }: { basisadresse: string; ro
   const deltakere = ferdig ? rom.spill!.plasseringer.map(p => rom.deltakere.find(d => d.plass.id === p.id)!) : rom.deltakere;
   const [valgte, settValgte] = useState<string[]>([]);
   const nye = valgte.filter(id => rom.ventende.some(d => d.deltakerId === id));
-  const nok = deltakere.length >= 2 && deltakere.every(d => d.tilkoblet);
+  const nok = deltakere.length + nye.length >= 2 && deltakere.every(d => d.tilkoblet);
   return <main className="midt"><div className="papir venterom">
     <span className="etikett">♠ &nbsp; Idiot</span>
     <h1>{ferdig ? 'Partiet er over' : 'Venterom'}</h1>
@@ -134,7 +134,7 @@ function Bordside({ kode, basisadresse }: { kode: string; basisadresse: string }
     </>} />
     {(!tilkoblet || feil) && <div className="varsel" role="alert">{!tilkoblet ? 'Nettbrudd. Kobler til igjen …' : feil}</div>}
     <div className={chat && bred ? 'med-chat' : ''}>
-    {spiller ? <Spillebord rom={rom} spill={spill} send={send} låst={låst} fire={fire} /> :
+    {spiller ? <Spillebord rom={rom} spill={spill} send={send} låst={låst || rom.pause} fire={fire} /> :
       <Venterom basisadresse={basisadresse} rom={rom} send={send} låst={låst} />}
     {chat && (bred ? <aside className="sidechat">{samtale}</aside> :
       <Panel tittel="Romchat" lukk={() => settChat(false)}>{samtale}</Panel>)}

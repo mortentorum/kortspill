@@ -146,3 +146,9 @@ dialog .regeltekst { padding: 20px clamp(16px,4vw,32px); }
 .nye { border: 1px solid #153e3438; border-radius: 12px; text-align: left; min-width: 0; }
 .nye label { display: flex; align-items: center; gap: 8px; min-height: 42px; overflow-wrap: anywhere; }
 .nye input { accent-color: var(--skog); width: 18px; height: 18px; }
+.styring { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; justify-content: space-evenly; }
+.styring .primær { flex: 1; width: auto; padding-inline: 14px; }
+.styring .lenke { color: #913c2e; }
+.styring .avslutt { background: #8e3323; color: white; }
+.vertsvalg summary { padding: 12px 0; }
+.vertsvalg .felt { margin-bottom: 14px; }

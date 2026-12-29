@@ -49,6 +49,32 @@ async function kontrollerBredde(side: Page) {
   expect(await side.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 }
 
+test('Verten kan sette på pause, gi rollen videre og avslutte et parti', async ({ browser }) => {
+  const [kari, ola] = await opprett(browser, 2);
+  const åpne = (side: Page) => side.getByRole('button', { name: 'Rom og spillere' }).click();
+  const før = ola.siste().spill!;
+  await åpne(kari.side);
+  await kari.side.getByText('Sett på pause').click();
+  await expect(ola.side.getByRole('heading', { name: 'Pause' })).toBeVisible();
+  await expect(ola.side.getByText('Jeg er klar')).toBeDisabled();
+  await åpne(kari.side);
+  await kari.side.getByText('Gi vertsrollen videre').click();
+  await kari.side.getByLabel('Ny vert').selectOption({ label: 'Ola' });
+  await kari.side.getByText('Gi fra deg vertsrollen').click();
+  await expect(ola.side.getByText(/Fortsett fra/)).toBeVisible();
+  await åpne(ola.side);
+  await ola.side.getByText('Fortsett spillet').click();
+  await expect(kari.side.getByText('Jeg er klar')).toBeEnabled();
+  expect(ola.siste().spill).toEqual(før);
+  await åpne(ola.side);
+  await ola.side.getByText('Avslutt partiet').click();
+  await ola.side.getByText('Bekreft avslutning').click();
+  await ola.side.getByText('Start spillet').click();
+  await kari.side.getByText('Jeg er klar').waitFor();
+  expect(kari.siste().spill!.giver).not.toEqual(før.giver);
+  await Promise.all([kari.side.close(), ola.side.close()]);
+});
+
 test('Et fullt bord tar inn en ny telefon uten å røpe hånden på ventelisten', async ({ browser }) => {
   const spillere = await opprett(browser, 5);
   const [vert, ola] = spillere;
@@ -68,7 +94,7 @@ test('Et fullt bord tar inn en ny telefon uten å røpe hånden på ventelisten'
   await vert.side.getByRole('button', { name: 'Lukk' }).click();
   await vert.side.getByRole('button', { name: 'Rom og spillere' }).click();
   await vert.side.locator('.rad').filter({ hasText: 'Ola' }).getByText('Bytt spiller').click();
-  await vert.side.locator('select').selectOption({ index: 1 });
+  await vert.side.getByLabel(/Hvem overtar/).selectOption({ index: 1 });
   await kontrollerBredde(vert.side);
   await vert.side.getByText('Bekreft bytte').click();
   await ny.side.locator('.spillebord').waitFor();

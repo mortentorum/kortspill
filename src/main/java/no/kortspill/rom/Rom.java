@@ -8,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Supplier;
 import no.kortspill.kort.Kort;
 import no.kortspill.spill.PlassId;
 import no.kortspill.spill.idiot.Idiot;
@@ -34,7 +35,7 @@ final class Rom {
     record Visning(String kode, long versjon, PlassId vert, PlassId minPlass, List<Deltaker> deltakere,
                    Idiotregler regler, Idiotvisning spill, Trekk sisteTrekk, UUID steg, UUID bekreftet,
                    String feil, UUID minId, List<Romchat.Melding> meldinger, String chatfeil,
-                   List<Ventende> ventende) {}
+                   List<Ventende> ventende, boolean pause) {}
 
     private record Person(UUID id, String navn) {
         Person(String navn) {
@@ -55,7 +56,12 @@ final class Rom {
 
     private final Romchat chat = new Romchat();
     private final String kode;
-    private final Plass vert;
+    private final Supplier<Instant> klokke;
+    private Plass vert;
+    private Instant vertBorteFra;
+    private boolean alleBorte;
+    private boolean pause;
+    private PlassId avbruttGiver;
     private final List<Plass> bord = new ArrayList<>();
     private final Map<UUID, Person> økter = new LinkedHashMap<>();
     private final Map<Mottaker, Person> tilkoblet = new HashMap<>();
@@ -63,9 +69,15 @@ final class Rom {
     private Idiot parti;
     private Trekk sisteTrekk;
     private long versjon;
-    private Instant sistAktiv = Instant.now();
+    private Instant sistAktiv;
 
     Rom(String kode, UUID økt, String navn, Idiotregler regler) {
+        this(kode, økt, navn, regler, Instant::now);
+    }
+
+    Rom(String kode, UUID økt, String navn, Idiotregler regler, Supplier<Instant> klokke) {
+        this.klokke = klokke;
+        sistAktiv = klokke.get();
         this.kode = kode;
         this.regler = regler;
         vert = new Plass(new Person(navn));
@@ -89,7 +101,7 @@ final class Rom {
         }
         var person = new Person(navn);
         økter.put(økt, person);
-        if (parti == null && bord.size() < 5) bord.add(new Plass(person));
+        if (!alleBorte && parti == null && bord.size() < 5 && bord.stream().noneMatch(p -> p.person.navn.equals(navn))) bord.add(new Plass(person));
         oppdater();
     }
 
@@ -101,14 +113,46 @@ final class Rom {
     synchronized boolean kobleTil(UUID økt, Mottaker mottaker) {
         var person = økter.get(økt);
         if (person == null) return false;
+        kontrollerVert(klokke.get());
         tilkoblet.put(mottaker, person);
+        var plass = plassFor(person);
+        if (plass != null) {
+            if (alleBorte) vert = plass;
+            alleBorte = false;
+            if (plass == vert) vertBorteFra = null;
+            else if (!tilkoblet.containsValue(vert.person) && vertBorteFra == null) vertBorteFra = klokke.get();
+        }
         oppdater();
         if (plassFor(person) == null) mottaker.leggIKø(venteside(person));
         return true;
     }
 
     synchronized void kobleFra(Mottaker mottaker) {
-        if (tilkoblet.remove(mottaker) != null) oppdater();
+        var person = tilkoblet.remove(mottaker);
+        if (person == null) return;
+        if (person == vert.person && !tilkoblet.containsValue(person)) vertBorteFra = klokke.get();
+        if (plassFor(person) != null && bord.stream().noneMatch(p -> tilkoblet.containsValue(p.person))) {
+            alleBorte = true;
+        }
+        oppdater();
+    }
+
+    synchronized void vedlikehold(Instant nå) {
+        if (kontrollerVert(nå)) oppdater();
+    }
+
+    private boolean kontrollerVert(Instant nå) {
+        if (alleBorte || vertBorteFra == null || nå.isBefore(vertBorteFra.plusSeconds(90))) return false;
+        int indeks = bord.indexOf(vert);
+        for (int i = 1; i < bord.size(); i++) {
+            var neste = bord.get((indeks + i) % bord.size());
+            if (tilkoblet.containsValue(neste.person)) {
+                vert = neste;
+                vertBorteFra = null;
+                return true;
+            }
+        }
+        return false;
     }
 
     synchronized void avvis(Mottaker mottaker, String feil) {
@@ -120,7 +164,7 @@ final class Rom {
         var plass = plassFor(tilkoblet.get(mottaker));
         if (plass == null) return;
         try {
-            if (chat.skriv(id, plass.person.id, plass.person.navn, tekst, Instant.now())) oppdater();
+            if (chat.skriv(id, plass.person.id, plass.person.navn, tekst, klokke.get())) oppdater();
             else mottaker.leggIKø(visning(plass, null));
         } catch (IllegalArgumentException e) {
             mottaker.leggIKø(visning(plass, null, e.getMessage()));
@@ -180,7 +224,9 @@ final class Rom {
             throw new IllegalArgumentException("Minst to spillere og alle ved bordet må være tilkoblet.");
         }
         var plasser = neste.stream().map(p -> p.id).toList();
-        parti = parti == null ? Idiot.start(plasser, regler) : parti.nyttParti(plasser, regler);
+        if (avbruttGiver != null) parti = Idiot.startEtter(plasser, avbruttGiver, regler);
+        else parti = parti == null ? Idiot.start(plasser, regler) : parti.nyttParti(plasser, regler);
+        avbruttGiver = null;
         bord.clear();
         bord.addAll(neste);
         sisteTrekk = null;
@@ -188,6 +234,13 @@ final class Rom {
     }
 
     private void behandle(Plass plass, Handling handling) {
+        if ("GI_VERT".equals(handling.type())) {
+            if (plass != vert) throw new IllegalArgumentException("Bare verten kan gi rollen videre.");
+            vert = bord.stream().filter(p -> p != plass && p.person.id.equals(handling.til())
+                    && tilkoblet.containsValue(p.person)).findFirst()
+                    .orElseThrow(() -> new IllegalArgumentException("Velg en annen tilkoblet spiller."));
+            return;
+        }
         if ("BYTT_SPILLER".equals(handling.type())) {
             if (plass != vert) throw new IllegalArgumentException("Bare verten kan bytte spillere.");
             byttSpiller(handling);
@@ -207,6 +260,20 @@ final class Rom {
             return;
         }
 
+        switch (handling.type()) {
+            case "PAUSE", "FORTSETT", "AVSLUTT" -> {
+                if (plass != vert) throw new IllegalArgumentException("Bare verten kan styre partiet.");
+                if ("AVSLUTT".equals(handling.type())) {
+                    avbruttGiver = før.giver();
+                    parti = null;
+                    sisteTrekk = null;
+                }
+                pause = "PAUSE".equals(handling.type());
+                nyttStegForAlle();
+                return;
+            }
+        }
+        if (pause) throw new IllegalArgumentException("Partiet er satt på pause.");
         var kort = handling.kort() == null ? List.<UUID>of() : handling.kort();
         int posisjon = handling.posisjon() == null ? 0 : handling.posisjon();
         List<String> vist = List.of();
@@ -243,7 +310,7 @@ final class Rom {
 
     private Visning venteside(Person person) {
         return new Visning(kode, versjon, null, null, List.of(), null, null, null, null, null,
-                null, person.id, List.of(), null, List.of());
+                null, person.id, List.of(), null, List.of(), false);
     }
 
     private Visning visning(Plass plass, String feil) {
@@ -258,12 +325,12 @@ final class Rom {
                 .map(p -> new Ventende(p.id, p.navn)).toList();
         return new Visning(kode, versjon, vert.id, plass.id, deltakere, regler,
                 parti == null ? null : parti.visningFor(plass.id), sisteTrekk, plass.steg, plass.bekreftet,
-                feil, plass.person.id, chat.historikk(), chatfeil, ventende);
+                feil, plass.person.id, chat.historikk(), chatfeil, ventende, pause);
     }
 
     private void oppdater() {
         versjon++;
-        sistAktiv = Instant.now();
+        sistAktiv = klokke.get();
         tilkoblet.forEach((mottaker, person) -> {
             var plass = plassFor(person);
             if (plass != null) mottaker.leggIKø(visning(plass, null));

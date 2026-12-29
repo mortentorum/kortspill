@@ -39,6 +39,70 @@ class RomTest {
     }
 
     @Test
+    void vertenSkifterEtterNittiSekunderUtenÅpneFanerOgVedReturTilTomtBord() {
+        var start = Instant.EPOCH;
+        var bord = new Rom("ABC123", vert, "Kari", Idiotregler.STANDARD, () -> start);
+        var kopi = new Fane();
+        bord.kobleTil(vert, kari);
+        bord.kobleTil(vert, kopi);
+        bord.bliMed(gjest, "Ola");
+        bord.kobleTil(gjest, ola);
+        var tredje = UUID.randomUUID();
+        var per = new Fane();
+        bord.bliMed(tredje, "Per");
+        bord.kobleTil(tredje, per);
+        bord.utfør(kari, kari.handling("START"));
+        var før = ola.sist.spill();
+        bord.kobleFra(kari);
+        bord.vedlikehold(start.plusSeconds(91));
+        assertThat(ola.sist.vert()).isEqualTo(kari.sist.minPlass());
+        bord.kobleFra(kopi);
+        bord.vedlikehold(start.plusSeconds(89));
+        assertThat(ola.sist.vert()).isEqualTo(kari.sist.minPlass());
+        bord.vedlikehold(start.plusSeconds(90));
+        assertThat(ola.sist.vert()).isEqualTo(ola.sist.minPlass());
+        bord.kobleTil(vert, kari);
+        assertThat(kari.sist.vert()).isEqualTo(ola.sist.minPlass());
+        assertThat(ola.sist.spill()).isEqualTo(før);
+        var venter = UUID.randomUUID();
+        bord.bliMed(venter, "Lise");
+        bord.kobleTil(venter, new Fane());
+        bord.kobleFra(ola);
+        bord.kobleFra(kari);
+        bord.kobleFra(per);
+        bord.kobleTil(tredje, per);
+        assertThat(per.sist.vert()).isEqualTo(per.sist.minPlass());
+        bord.kobleTil(gjest, ola);
+        assertThat(ola.sist.vert()).isEqualTo(per.sist.minPlass());
+    }
+
+    @Test
+    void bareVertenStyrerPartietOgPauseStopperTrekkMenIkkeChat() {
+        samleSpillere();
+        rom.utfør(kari, kari.handling("START"));
+        for (var type : List.of("GI_VERT", "PAUSE", "FORTSETT", "AVSLUTT")) {
+            rom.utfør(ola, ola.handling(type));
+            assertThat(ola.sist.feil()).isNotBlank();
+        }
+        var før = ola.sist.spill();
+        var gammel = ola.handling("KLAR");
+        rom.utfør(kari, kari.handling("PAUSE"));
+        rom.utfør(ola, ola.handling("KLAR"));
+        assertThat(ola.sist.feil()).contains("pause");
+        rom.skriv(ola, UUID.randomUUID(), "Pause");
+        assertThat(kari.sist.meldinger()).hasSize(1);
+        rom.utfør(kari, new Rom.Handling(UUID.randomUUID(), kari.sist.steg(), "GI_VERT", null, null, null,
+                null, ola.sist.minId(), null));
+        rom.utfør(kari, kari.handling("FORTSETT"));
+        assertThat(kari.sist.feil()).isNotBlank();
+        assertThat(ola.sist.pause()).isTrue();
+        rom.utfør(ola, ola.handling("FORTSETT"));
+        rom.utfør(ola, gammel);
+        assertThat(ola.sist.feil()).isNotBlank();
+        assertThat(ola.sist.spill()).isEqualTo(før);
+    }
+
+    @Test
     void bareVertenKanFlytteEnPlassOgAlleGamleFanerMisterTilgang() {
         samleSpillere();
         var kopi = new Fane();

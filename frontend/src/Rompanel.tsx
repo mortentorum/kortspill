@@ -55,13 +55,29 @@ export function Venteliste({ id, tilkoblet }: { id: string; tilkoblet: boolean }
 type Valg = { rom: Rom; send: Send; låst: boolean; basisadresse: string; lukk: () => void };
 
 export function Rompanel({ rom, send, låst, basisadresse, lukk }: Valg) {
+  const [bekreft, settBekreft] = useState(false);
+  const [nesteVert, settNesteVert] = useState('');
   const [fra, settFra] = useState('');
   const [til, settTil] = useState('');
   const vert = rom.vert.id === rom.minPlass.id;
+  const spiller = rom.spill && rom.spill.fase !== 'FERDIG';
+  const muligeVerter = rom.deltakere.filter(d => d.tilkoblet && d.deltakerId !== rom.minId);
   const valgt = rom.deltakere.find(d => d.deltakerId === fra);
   const ny = rom.ventende.find(d => d.deltakerId === til);
   return <Panel tittel="Rom og spillere" lukk={lukk}>
     <div className="rompanel">
+      {vert && spiller && <div className="styring">
+        <button className="primær" disabled={låst} onClick={() => {
+          send({ type: rom.pause ? 'FORTSETT' : 'PAUSE' }); lukk();
+        }}>{rom.pause ? 'Fortsett spillet' : 'Sett på pause'}</button>
+        <button className="lenke" onClick={() => settBekreft(!bekreft)}>{bekreft ? 'Angre' : 'Avslutt partiet'}</button>
+        {bekreft && <>
+          <p>Alle går tilbake til venterommet. Partiet kan ikke gjenopptas.</p>
+          <button className="primær avslutt" disabled={låst} onClick={() => {
+            send({ type: 'AVSLUTT' }); lukk();
+          }}>Bekreft avslutning</button>
+        </>}
+      </div>}
       <h3>Ved bordet</h3>
       {rom.deltakere.map(d => <div key={d.plass.id} className="rad">
         <strong>{d.navn}{d.deltakerId === rom.minId && ' (deg)'}</strong>
@@ -88,6 +104,17 @@ export function Rompanel({ rom, send, låst, basisadresse, lukk }: Valg) {
           <small>Velg «Bytt spiller» ved plassen som skal overtas.</small>
         </>}
       </>}
+      {vert && muligeVerter.length > 0 && <details className="vertsvalg">
+        <summary>Gi vertsrollen videre</summary>
+        <label className="felt">Ny vert
+          <select value={nesteVert} onChange={e => settNesteVert(e.target.value)}>
+            <option value="">Velg spiller</option>
+            {muligeVerter.map(d => <option key={d.deltakerId} value={d.deltakerId}>{d.navn}</option>)}
+          </select>
+        </label>
+        <button className="primær" disabled={låst || !muligeVerter.some(d => d.deltakerId === nesteVert)}
+          onClick={() => { send({ type: 'GI_VERT', til: nesteVert }); lukk(); }}>Gi fra deg vertsrollen</button>
+      </details>}
       <Invitasjon kode={rom.kode} basisadresse={basisadresse} />
     </div>
   </Panel>;

@@ -72,16 +72,18 @@ function EgetOmråde({ rom, spill, send, fire, låst, egen, beskjed }: Borddata 
       'Velg et håndkort og et bordkort for å bytte';
   return <section className="eget" aria-label="Dine kort">
     <div className="turtekst" aria-live="polite">
+      {rom.pause ? <><h2>Pause</h2><span>{rom.vert.id === rom.minPlass.id
+        ? 'Fortsett fra «Rom og spillere»' : 'Venter på at verten fortsetter'}</span></> : <>
       <h2>{bytte ? egen.klar ? 'Du er klar' : 'Bytt kort' : beskjed}</h2>
-      <span>{bytte ? hjelp : sisteTrekk(rom) || 'Spill ett eller flere kort med samme verdi'}</span>
+      <span>{bytte ? hjelp : sisteTrekk(rom) || 'Spill ett eller flere kort med samme verdi'}</span></>}
     </div>
-    <div className="egenplass">
+    <div className="egenplass" inert={rom.pause}>
       <Navn deltaker={rom.deltakere.find(d => d.plass.id === rom.minPlass.id)!} plass={egen} spill={spill} egen />
       <Bordkort plass={egen} fire={fire} valgt={markert} posisjon={posisjon} valg={valg} velg={velgBord} />
     </div>
     {hånd.length > 0 && <div className={'hånd' + (hånd.length > 6 ? ' mange' : '')} aria-label="Din hånd">
       {hånd.map(kort => <button className="kortvalg" key={kort.id}
-        disabled={!valg.kanBytte && !valg.spillbareKort.includes(kort.id)}
+        disabled={rom.pause || (!valg.kanBytte && !valg.spillbareKort.includes(kort.id))}
         aria-pressed={markert.includes(kort.id)} onClick={() => velg(kort)}>
         <Kortvisning kort={kort} fireFarger={fire} />
       </button>)}

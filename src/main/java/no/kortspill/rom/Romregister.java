@@ -1,7 +1,11 @@
 package no.kortspill.rom;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import io.quarkus.runtime.ShutdownEvent;
+import io.quarkus.runtime.StartupEvent;
+import io.vertx.core.Vertx;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Observes;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.HashMap;
@@ -17,6 +21,18 @@ public class Romregister {
     private final Map<String, Rom> rom = new ConcurrentHashMap<>();
     private final Map<String, Integer> forsøk = new HashMap<>();
     private long minutt;
+    private long tidsur;
+
+    void start(@Observes StartupEvent start, Vertx vertx) {
+        tidsur = vertx.setPeriodic(1000, id -> {
+            var nå = Instant.now();
+            rom.values().forEach(r -> r.vedlikehold(nå));
+        });
+    }
+
+    void stopp(@Observes ShutdownEvent stopp, Vertx vertx) {
+        vertx.cancelTimer(tidsur);
+    }
 
     synchronized boolean tillatt(String adresse) {
         long nå = Instant.now().getEpochSecond() / 60;

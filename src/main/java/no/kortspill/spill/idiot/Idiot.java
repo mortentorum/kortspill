@@ -49,8 +49,14 @@ public final class Idiot {
         if (nyePlasser.size() < plasser.size() || !nyePlasser.subList(0, plasser.size()).equals(plasser)) {
             throw new IllegalArgumentException("Nye plasser legges til etter de eksisterende.");
         }
-        var nyGiver = nyePlasser.get((nyePlasser.indexOf(giver) + 1) % nyePlasser.size());
-        return new Idiot(nyePlasser, nyGiver, nyeRegler, stokketKortstokk());
+        return startEtter(nyePlasser, giver, nyeRegler);
+    }
+
+    public static Idiot startEtter(List<PlassId> plasser, PlassId forrigeGiver, Idiotregler regler) {
+        kontrollerPlasser(plasser);
+        int indeks = plasser.indexOf(forrigeGiver);
+        if (indeks < 0) throw new IllegalArgumentException("Forrige giver mangler ved bordet.");
+        return new Idiot(plasser, plasser.get((indeks + 1) % plasser.size()), regler, stokketKortstokk());
     }
 
     private static List<Kort> stokketKortstokk() {
