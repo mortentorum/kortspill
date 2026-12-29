@@ -39,6 +39,53 @@ class RomTest {
     }
 
     @Test
+    void bareVertenKanFlytteEnPlassOgAlleGamleFanerMisterTilgang() {
+        samleSpillere();
+        var kopi = new Fane();
+        rom.kobleTil(gjest, kopi);
+        rom.utfør(kari, kari.handling("START"));
+        rom.skriv(ola, UUID.randomUUID(), "Hei");
+        var før = ola.sist;
+        var ny = new Fane();
+        var økt = UUID.randomUUID();
+        rom.bliMed(økt, "Ola");
+        rom.kobleTil(økt, ny);
+        assertThat(ny.sist.spill()).isNull();
+        assertThat(ny.sist.meldinger()).isEmpty();
+        assertThat(ny.sist.deltakere()).isEmpty();
+        assertThat(ola.sist.ventende()).isEmpty();
+        assertThat(kari.sist.ventende()).hasSize(1);
+        var gammelHandling = ola.handling("KLAR");
+        var fra = før.minId();
+        var til = ny.sist.minId();
+        rom.utfør(ola, new Rom.Handling(UUID.randomUUID(), før.steg(), "BYTT_SPILLER", null, null, null, fra, til, null));
+        assertThat(ola.sist.feil()).isNotBlank();
+        assertThat(ny.sist.spill()).isNull();
+        var bytte = new Rom.Handling(UUID.randomUUID(), kari.sist.steg(), "BYTT_SPILLER", null, null, null, fra, til, null);
+        rom.utfør(kari, bytte);
+        assertThat(ny.sist.spill()).isEqualTo(før.spill());
+        assertThat(ny.sist.minPlass()).isEqualTo(før.minPlass());
+        assertThat(ny.sist.steg()).isNotEqualTo(før.steg());
+        assertThat(ny.sist.meldinger().getFirst().avsenderId()).isNotEqualTo(til);
+        assertThat(ola.sist.spill()).isNull();
+        assertThat(kopi.sist.meldinger()).isEmpty();
+        var ventevisning = kopi.sist;
+        rom.utfør(ola, gammelHandling);
+        rom.skriv(kopi, UUID.randomUUID(), "Ikke tillatt");
+        rom.kobleFra(ola);
+        rom.kobleTil(gjest, ola);
+        assertThat(ola.sist.spill()).isNull();
+        assertThat(ny.sist.spill()).isEqualTo(før.spill());
+        assertThat(ny.sist.deltakere()).allMatch(Rom.Deltaker::tilkoblet);
+        assertThat(ny.sist.meldinger()).hasSize(1);
+        rom.utfør(kari, new Rom.Handling(UUID.randomUUID(), kari.sist.steg(), "BYTT_SPILLER", null, null, null, fra, til, null));
+        assertThat(kari.sist.feil()).isNotBlank();
+        rom.utfør(ny, ny.handling("KLAR"));
+        assertThat(ny.sist.spill().valg().kanMeldeKlar()).isFalse();
+        assertThat(kopi.sist).isSameAs(ventevisning);
+    }
+
+    @Test
     void chatFølgerRommetUtenÅEndreTrekkEllerBekreftelser() {
         samleSpillere();
         var id = UUID.randomUUID();
@@ -106,7 +153,8 @@ class RomTest {
         rom.utfør(kari, new Rom.Handling(UUID.randomUUID(), kari.sist.steg(), "REGLER", null, null, Idiotregler.STANDARD));
         assertThat(kari.sist.feil()).isNotBlank();
         assertThat(kari.sist.spill().regler()).isEqualTo(utenBytte);
-        assertThatIllegalArgumentException().isThrownBy(() -> rom.bliMed(UUID.randomUUID(), "Per"));
+        rom.bliMed(UUID.randomUUID(), "Per");
+        assertThat(kari.sist.deltakere()).hasSize(2);
     }
 
     @Test

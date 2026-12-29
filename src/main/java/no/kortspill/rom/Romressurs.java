@@ -25,7 +25,7 @@ public class Romressurs {
         if (!tillatt()) return feil(429, "For mange forsøk. Vent litt.");
         var rom = register.finn(kode);
         if (rom == null) return feil(404, "Rommet finnes ikke lenger.");
-        return Response.ok(Map.of("basisadresse", invitasjon.basisadresse, "harPlass", rom.harPlass(Romregister.økt(nøkkel))))
+        return Response.ok(Map.of("basisadresse", invitasjon.basisadresse, "deltar", rom.deltar(Romregister.økt(nøkkel))))
                 .header("Cache-Control", "no-store").build();
     }
 

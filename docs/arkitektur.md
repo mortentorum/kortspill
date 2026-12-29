@@ -6,7 +6,7 @@
 
 Første versjon lagrer alle partier i serverminnet. Spillerne kan koble seg til igjen så lenge rommet finnes. **Omstart av serverprosessen avslutter alle partier.** Tidsgrenser og rekkefølgen på spillene er foreløpige forslag.
 
-Se [utviklingsplanen](utviklingsplan.md) for hva som er ferdig. Første spillbare versjon har invitasjon med kode og lenke. Venteliste, spillerbytte, pause og vertsskifte kommer i neste omgang.
+Se [utviklingsplanen](utviklingsplan.md) for hva som er ferdig. Første spillbare versjon har invitasjon med kode og lenke. Spillerne kan også bruke chat, invitere med QR-kode og overta en plass fra ventelisten.
 
 ## Språk og offentlig kildekode
 
@@ -53,7 +53,7 @@ Kjør bygg og tester før oppgraderinger tas inn. [Quarkus 3.40 har støtte til 
 
 3. **Verten velger «Bytt spiller»** på den gamle plassen og velger Ola fra ventelisten. Ola overtar hånden, turen, poengene og tidligere valg. Samme funksjon kan brukes hvis en venn skal spille videre for ham.
 
-Bare spillere med plass får se spillet og chatten. Navnet er til visning. Hvis flere venter med samme navn, kan verten be den som skal inn, velge et tydeligere navn før byttet.
+Bare spillere med plass får se spillet og chatten. Navnet er til visning. Hvis flere venter med samme navn, viser ventelisten et kort kjennetegn som spilleren kan oppgi til verten. Kjennetegnet gir ingen tilgang. Den som blir byttet ut, går til ventelisten i alle åpne faner. Verten kan velge ventende til ledige plasser ved neste start. Nye plasser legges sist i rekkefølgen før giveren flyttes.
 
 ### Hvem er vert?
 
@@ -116,7 +116,7 @@ Skjemaet følger partiet gjennom pauser og bytte av enhet. Behold sluttresultate
 
 **Nettklient og regler.** Vite bygger React-applikasjonen og leser [regelteksten](spilleregler/idiot.md) fra repoet ved bygging. Maven tar med `frontend/dist/` når katalogen finnes. Quarkus leverer nettsiden, også ved direkte besøk på romlenker og regelsider. Java-testene kan kjøres fra en ren utsjekk før nettklienten bygges.
 
-**Rom i første omgang.** `POST /api/rom` oppretter rom. På `/api/rom/{kode}` sjekker GET om økten har plass, og POST slipper spilleren inn før start. Uten økt får nettleseren først en informasjonskapsel og svaret `bekreftØkt`. Klienten gjentar forespørselen én gang. Serveren oppretter rommet eller reserverer plassen først når nettleseren sender kapselen tilbake. Slik unngår vi at en nettleser som blokkerer kapselen, opptar plasser. Spillerne beholder de samme plassene ved nytt parti. Flere faner med samme økt kan følge samme plass. Plassen er tilkoblet så lenge minst én forbindelse er åpen.
+**Rom og økter.** `POST /api/rom` oppretter rom. På `/api/rom/{kode}` sjekker GET om økten deltar i rommet, og POST gir en ledig plass før første start eller setter spilleren på ventelisten. Uten økt får nettleseren først en informasjonskapsel og svaret `bekreftØkt`. Klienten gjentar forespørselen én gang. Serveren oppretter rommet eller reserverer plassen først når nettleseren sender kapselen tilbake. Slik unngår vi at en nettleser som blokkerer kapselen, opptar plasser. Hver deltaker får en offentlig ID som er uavhengig av øktnøkkelen og plassen. Bare verten ser listen over tilkoblede ventende. En ventende får kun en venteside og mottar ingen løpende spilloppdateringer. Flere faner med samme økt kan følge samme plass. Plassen er tilkoblet så lenge minst én forbindelse er åpen.
 
 **Trekk og bekreftelser.** Hver plass får et tilfeldig steg i den personlige visningen over `/api/rom/{kode}/spill`. Klienten sender steget tilbake sammen med en unik handlings-ID. Ved kortbytte endres bare steget til spilleren som handlet. Ved spillstart, nytt parti og hvert utspill endres alle steg, også ved ekstratur. Tilkoblinger endrer bare romversjonen. Dermed kan serveren avvise foreldede trekk selv om det er samme spillers tur igjen.
 

@@ -63,6 +63,12 @@ class IdiotPartiTest {
             assertThatIllegalArgumentException().isThrownBy(() -> parti.taInn(idiot));
             var nytt = parti.nyttParti(Idiotregler.STANDARD).visningFor(giver);
             assertThat(nytt.giver()).isEqualTo(plasser.get((valg + 1) % antall));
+            if (antall < 5) {
+                var utvidet = plasser(antall + 1);
+                var medNy = parti.nyttParti(utvidet, Idiotregler.STANDARD).visningFor(utvidet.getLast());
+                assertThat(medNy.giver()).isEqualTo(utvidet.get(utvidet.indexOf(giver) + 1));
+                assertThat(medNy.hånd()).hasSize(3);
+            }
             assertThat(nytt.plasseringer()).isEmpty();
             assertThat(nytt.regler()).isEqualTo(Idiotregler.STANDARD);
             assertThat(parti.visningFor(giver)).isEqualTo(bord);

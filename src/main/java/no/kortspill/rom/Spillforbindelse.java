@@ -107,6 +107,7 @@ public class Spillforbindelse {
 
         @Override
         public void leggIKø(Rom.Visning visning) {
+            if (visning.minPlass() == null) kø.clear();
             if (!kø.offer(visning)) {
                 forbindelse.close().subscribe().with(ferdig -> {}, feil -> {});
                 return;

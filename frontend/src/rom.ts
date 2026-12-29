@@ -5,7 +5,8 @@ import type { Kort } from './Kortvisning';
 export const standard = { kortbytte: true, sjanse: true, frivilligOpptak: true, fireLike: true };
 export type Regler = typeof standard;
 export type Id = { id: string };
-export type Deltaker = { plass: Id; navn: string; tilkoblet: boolean };
+export type Ventende = { deltakerId: string; navn: string };
+export type Deltaker = Ventende & { plass: Id; tilkoblet: boolean };
 export type Plass = {
   plassId: Id; klar: boolean; antallPåHånden: number;
   åpne: Record<number, Kort | undefined>; skjultePosisjoner: number[];
@@ -18,13 +19,15 @@ export type Spill = {
     kanSnu: number[]; kanSjanse: boolean; kanTaInn: boolean };
 };
 export type Rom = {
-  minId: string; meldinger: Chatmelding[]; chatfeil: string | null;
+  ventende: Ventende[]; minId: string; meldinger: Chatmelding[]; chatfeil: string | null;
   kode: string; versjon: number; steg: string; bekreftet: string | null; feil: string | null;
   vert: Id; minPlass: Id; deltakere: Deltaker[]; regler: Regler; spill: Spill | null;
   sisteTrekk: { plass: Id; type: string; kort: string[]; tokInn: boolean; fjernet: boolean } | null;
 };
 export type Handling =
-  | { type: 'START' | 'KLAR' | 'SJANSE' | 'TA_INN' }
+  | { type: 'BYTT_SPILLER'; fra: string; til: string }
+  | { type: 'START'; nye: string[] }
+  | { type: 'KLAR' | 'SJANSE' | 'TA_INN' }
   | { type: 'REGLER'; regler: Regler }
   | { type: 'SPILL'; kort: string[] }
   | { type: 'BYTT'; kort: string[]; posisjon: number }
@@ -40,15 +43,19 @@ export async function adgang(kode: string, data?: { navn: string; regler: Regler
     const svar = await fetch(adresse, forespørsel);
     const resultat = await svar.json();
     if (!svar.ok) throw new Error(resultat.feil ?? 'Kunne ikke åpne rommet.');
-    if (!resultat.bekreftØkt) return resultat as { kode: string; harPlass: boolean; basisadresse: string };
+    if (!resultat.bekreftØkt) return resultat as { kode: string; deltar: boolean; basisadresse: string };
   }
   throw new Error('Nettleseren må tillate informasjonskapsler for at du skal kunne bli med.');
 }
 
+type Venteside = Pick<Rom, 'kode' | 'versjon' | 'minId' | 'meldinger'> & {
+  minPlass: null; steg: null; bekreftet: null; feil: null;
+};
+
 type Forespørsel = Handling & { id: string; steg: string };
 
 export function brukRom(kode: string) {
-  const [rom, settRom] = useState<Rom>();
+  const [rom, settRom] = useState<Rom | Venteside>();
   const [feil, settFeil] = useState('');
   const [mistet, settMistet] = useState('');
   const [tilkoblet, settTilkoblet] = useState(false);
@@ -67,7 +74,7 @@ export function brukRom(kode: string) {
       let første = true;
       nett.onmessage = hendelse => {
         if (avsluttet) return;
-        const neste = JSON.parse(hendelse.data) as Rom;
+        const neste = JSON.parse(hendelse.data) as Rom | Venteside;
         if (neste.versjon < versjon) return;
         versjon = neste.versjon;
         forsøk = 0;
@@ -108,7 +115,7 @@ export function brukRom(kode: string) {
 
   const send: Send = handling => {
     const nett = forbindelse.current;
-    if (!rom || !tilkoblet || nett?.readyState !== WebSocket.OPEN || sessionStorage.getItem(nøkkel)) return;
+    if (!rom?.minPlass || !tilkoblet || nett?.readyState !== WebSocket.OPEN || sessionStorage.getItem(nøkkel)) return;
     const melding = JSON.stringify({ ...handling, id: crypto.randomUUID(), steg: rom.steg });
     sessionStorage.setItem(nøkkel, melding);
     settVenter(true);

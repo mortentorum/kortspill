@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { QRCodeCanvas } from 'qrcode.react';
+import { Invitasjon, Rompanel, Venteliste, visNavn } from './Rompanel';
 import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/dm-sans';
 import '@fontsource-variable/fraunces';
@@ -57,40 +57,13 @@ function Forside({ invitasjon = '' }: { invitasjon?: string }) {
   </main></>;
 }
 
-function Invitasjon({ kode, basisadresse }: { kode: string; basisadresse: string }) {
-  const [kopiert, settKopiert] = useState('');
-  const [visLenke, settVisLenke] = useState(false);
-  const [visKode, settVisKode] = useState(false);
-  const lenke = (basisadresse || location.origin) + '/rom/' + kode;
-  async function kopier(verdi: string) {
-    try {
-      await navigator.clipboard.writeText(verdi);
-      settKopiert(verdi);
-      window.setTimeout(() => settKopiert(''), 1800);
-    } catch { settVisLenke(true); }
-  }
-  return <div className="invitasjon">
-    <span className="etikett">Romkode</span>
-    <button className="kode" aria-label={'Kopier romkode ' + kode} onClick={() => kopier(kode)}>
-      {kode}<Ikon navn={kopiert === kode ? 'valgt' : 'kopier'} /></button>
-    <button className="lenke" onClick={() => kopier(lenke)}><Ikon navn="del" />
-      {kopiert === lenke ? 'Lenken er kopiert' : 'Kopier invitasjonslenke'}</button>
-    <button className="lenke" onClick={() => settVisKode(true)}><Ikon navn="qr" /> Vis QR-kode</button>
-    {visKode && <Panel tittel="Inviter til rommet" lukk={() => settVisKode(false)}>
-      <div className="qr">
-        <QRCodeCanvas value={lenke} size={280} marginSize={4} level="M" role="img" aria-label="QR-kode til rommet" />
-        <strong>{kode}</strong>
-        <small>{lenke}</small>
-      </div>
-    </Panel>}
-    {visLenke && <input aria-label="Invitasjonslenke" value={lenke} readOnly onFocus={e => e.target.select()} />}
-  </div>;
-}
 
 function Venterom({ rom, send, låst, basisadresse }: { basisadresse: string; rom: Rom; send: Send; låst: boolean }) {
   const vert = rom.minPlass.id === rom.vert.id;
   const ferdig = rom.spill?.fase === 'FERDIG';
   const deltakere = ferdig ? rom.spill!.plasseringer.map(p => rom.deltakere.find(d => d.plass.id === p.id)!) : rom.deltakere;
+  const [valgte, settValgte] = useState<string[]>([]);
+  const nye = valgte.filter(id => rom.ventende.some(d => d.deltakerId === id));
   const nok = deltakere.length >= 2 && deltakere.every(d => d.tilkoblet);
   return <main className="midt"><div className="papir venterom">
     <span className="etikett">♠ &nbsp; Idiot</span>
@@ -103,8 +76,16 @@ function Venterom({ rom, send, låst, basisadresse }: { basisadresse: string; ro
       {!d.tilkoblet && <small>Frakoblet</small>}
       {ferdig ? i === deltakere.length - 1 && <b>Idiot</b> : d.plass.id === rom.vert.id && <small>Vert</small>}
     </li>)}</ol>
+    {vert && rom.ventende.length > 0 && deltakere.length < 5 && <fieldset className="nye">
+      <legend>Bli med i neste parti</legend>
+      {rom.ventende.map(d => <label key={d.deltakerId}>
+        <input type="checkbox" checked={nye.includes(d.deltakerId)}
+          disabled={låst || (!nye.includes(d.deltakerId) && deltakere.length + nye.length >= 5)}
+          onChange={e => settValgte(e.target.checked ? [...nye, d.deltakerId] : nye.filter(id => id !== d.deltakerId))} />
+        {visNavn(d)}</label>)}
+    </fieldset>}
     <Regelvalg regler={rom.regler} endre={vert && !låst ? regler => send({ type: 'REGLER', regler }) : undefined} />
-    {vert ? <button className="primær" disabled={!nok || låst} onClick={() => send({ type: 'START' })}>
+    {vert ? <button className="primær" disabled={!nok || låst} onClick={() => send({ type: 'START', nye })}>
       {ferdig ? 'Spill igjen' : 'Start spillet'} <Ikon navn="pil" /></button> : <p>Venter på at verten starter …</p>}
     {vert && !nok && <small>{deltakere.length < 2 ? 'Du trenger minst én medspiller.' : 'Venter på at alle kobler seg til.'}</small>}
   </div></main>;
@@ -117,6 +98,7 @@ function Feilside({ melding }: { melding: string }) {
 
 function Bordside({ kode, basisadresse }: { kode: string; basisadresse: string }) {
   const {rom, send, skriv, tilkoblet, venter, mistet, feil} = brukRom(kode);
+  const [panel, settPanel] = useState(false);
   const [chat, settChat] = useState(false);
   const [lest, settLest] = useState<string>();
   const [bred, settBred] = useState(() => matchMedia('(min-width: 1180px)').matches);
@@ -132,6 +114,7 @@ function Bordside({ kode, basisadresse }: { kode: string; basisadresse: string }
   const [fire, settFire] = useState(() => localStorage.getItem('fireFarger') === 'ja');
   if (mistet) return <Feilside melding={mistet} />;
   if (!rom) return <main className="midt">Kobler til bordet …</main>;
+  if (!rom.minPlass) return <><Topp /><Venteliste id={rom.minId} tilkoblet={tilkoblet} /></>;
   const spill = rom.spill;
   const spiller = spill && spill.fase !== 'FERDIG';
   const låst = !tilkoblet || venter;
@@ -144,6 +127,8 @@ function Bordside({ kode, basisadresse }: { kode: string; basisadresse: string }
       <button className="lenke" aria-pressed={fire} title="Fire kortfarger" aria-label="Fire kortfarger"
         onClick={() => { localStorage.setItem('fireFarger', fire ? 'nei' : 'ja'); settFire(!fire); }}>
         <Ikon navn="farge" /></button></>}
+      <button className={'lenke' + (rom.ventende.length ? ' ulest' : '')} aria-label="Rom og spillere"
+        onClick={() => settPanel(true)}><Ikon navn="folk" /><span>Rom{rom.ventende.length > 0 && ' · ' + rom.ventende.length + ' venter'}</span></button>
       <button className={'lenke' + (ulest ? ' ulest' : '')} aria-label={ulest ? 'Chat, ny melding' : 'Chat'}
         aria-pressed={chat} onClick={() => settChat(!chat)}><Ikon navn="chat" /><span>Chat</span></button>
     </>} />
@@ -154,6 +139,7 @@ function Bordside({ kode, basisadresse }: { kode: string; basisadresse: string }
     {chat && (bred ? <aside className="sidechat">{samtale}</aside> :
       <Panel tittel="Romchat" lukk={() => settChat(false)}>{samtale}</Panel>)}
     </div>
+    {panel && <Rompanel rom={rom} send={send} låst={låst} basisadresse={basisadresse} lukk={() => settPanel(false)} />}
     {regler && <Panel tittel="Spilleregler" lukk={() => settRegler(false)}>
       <Regelside regler={spill?.regler ?? rom.regler} /></Panel>}
   </div>;
@@ -167,7 +153,7 @@ function Romside({ kode }: { kode: string }) {
   }, [kode]);
   if (feil) return <Feilside melding={feil} />;
   if (!status) return <main className="midt">Åpner rommet …</main>;
-  return status.harPlass ? <Bordside kode={kode} basisadresse={status.basisadresse} /> : <Forside invitasjon={kode} />;
+  return status.deltar ? <Bordside kode={kode} basisadresse={status.basisadresse} /> : <Forside invitasjon={kode} />;
 }
 
 function App() {

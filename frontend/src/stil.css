@@ -136,3 +136,13 @@ dialog .regeltekst { padding: 20px clamp(16px,4vw,32px); }
   .forside { gap: 14px; padding-top: 0; }
   .inngang { gap: 14px; padding: 18px; }
 }
+.rompanel { display: grid; gap: 12px; padding: clamp(14px,4vw,26px); overflow-wrap: anywhere; }
+.rompanel .rad { display: flex; gap: 10px; align-items: center; min-height: 42px; border-bottom: 1px solid #153e3426; }
+.rad strong { margin-right: auto; min-width: 0; }
+.rad .lenke { flex: none; font-size: .9rem; text-decoration: underline; }
+.rad .lenke[aria-pressed=true] { color: #80500e; }
+.rompanel select { font: inherit; max-width: 100%; background: white; color: var(--skog); padding: 10px; border-radius: 9px; }
+.rompanel .felt { min-width: 0; }
+.nye { border: 1px solid #153e3438; border-radius: 12px; text-align: left; min-width: 0; }
+.nye label { display: flex; align-items: center; gap: 8px; min-height: 42px; overflow-wrap: anywhere; }
+.nye input { accent-color: var(--skog); width: 18px; height: 18px; }

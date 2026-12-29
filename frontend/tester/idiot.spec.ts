@@ -49,6 +49,43 @@ async function kontrollerBredde(side: Page) {
   expect(await side.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 }
 
+test('Et fullt bord tar inn en ny telefon uten å røpe hånden på ventelisten', async ({ browser }) => {
+  const spillere = await opprett(browser, 5);
+  const [vert, ola] = spillere;
+  const ny = await side(browser, true);
+  await vert.side.getByRole('button', { name: 'Chat' }).click();
+  await vert.side.getByLabel('Melding', { exact: true }).fill('Privat melding');
+  await vert.side.getByRole('button', { name: 'Send melding' }).click();
+  await expect(vert.side.getByRole('log')).toContainText('Privat melding');
+  await ny.side.goto(vert.side.url());
+  await ny.side.getByLabel('Ditt navn').fill('Ola');
+  await ny.side.locator('form .primær').tap();
+  await ny.side.getByText('Venter på plass').waitFor();
+  const før = ola.siste();
+  expect(JSON.stringify(ny.meldinger)).not.toContain('Privat melding');
+  expect(JSON.stringify(ny.meldinger)).not.toContain(før.spill!.hånd[0].id);
+  await vert.side.setViewportSize({ width: 320, height: 568 });
+  await vert.side.getByRole('button', { name: 'Lukk' }).click();
+  await vert.side.getByRole('button', { name: 'Rom og spillere' }).click();
+  await vert.side.locator('.rad').filter({ hasText: 'Ola' }).getByText('Bytt spiller').click();
+  await vert.side.locator('select').selectOption({ index: 1 });
+  await kontrollerBredde(vert.side);
+  await vert.side.getByText('Bekreft bytte').click();
+  await ny.side.locator('.spillebord').waitFor();
+  await ola.side.getByText('Venter på plass').waitFor();
+  expect(ny.siste().spill).toEqual(før.spill);
+  expect(ny.siste().minPlass).toEqual(før.minPlass);
+  expect(ola.siste().meldinger).toHaveLength(0);
+  const antall = ola.meldinger.length;
+  await ny.side.getByText('Jeg er klar').tap();
+  await expect(ny.side.getByText('Du er klar')).toBeVisible();
+  expect(ola.meldinger).toHaveLength(antall);
+  await ola.side.reload();
+  await ola.side.getByText('Venter på plass').waitFor();
+  expect(ola.siste().spill).toBeNull();
+  await Promise.all([...spillere, ny].map(s => s.side.close()));
+});
+
 test('Chat på mobil og datamaskin bevarer kortvalg, tur og meldinger', async ({ browser }) => {
   const [vert, gjest] = await opprett(browser, 2);
   const mobil = gjest.side;
@@ -132,7 +169,17 @@ test('Spill et helt parti, koble til igjen og bytt giver i samme rom', async ({ 
   await spillFerdig(spillere);
   await expect(gjest.side.getByText('Partiet er over')).toBeVisible();
   expect(vert.siste().spill!.plasseringer).toHaveLength(2);
+  const ekstra = await side(browser, true);
+  await ekstra.side.goto(vert.side.url());
+  await ekstra.side.getByLabel('Ditt navn').fill('Per');
+  await ekstra.side.locator('form .primær').tap();
+  await vert.side.getByRole('checkbox', { name: /Per/ }).check();
   await vert.side.getByText('Spill igjen').click();
+  await ekstra.side.locator('.spillebord').waitFor();
+  expect(ekstra.siste().spill!.plasser).toHaveLength(3);
+  const givernummer = opprinnelig.plasser.findIndex(p => p.plassId.id === giver.id);
+  expect(ekstra.siste().spill!.giver).toEqual(ekstra.siste().spill!.plasser[givernummer + 1].plassId);
+  await ekstra.side.close();
   await gjest.side.getByText('Jeg er klar').waitFor();
   expect(gjest.siste().spill!.giver).not.toEqual(giver);
   await Promise.all(spillere.map(s => s.side.close()));

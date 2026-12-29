@@ -38,10 +38,19 @@ public final class Idiot {
     }
 
     public Idiot nyttParti(Idiotregler nyeRegler) {
+        return nyttParti(plasser, nyeRegler);
+    }
+
+    public Idiot nyttParti(List<PlassId> nyePlasser, Idiotregler nyeRegler) {
         if (fase != Fase.FERDIG) {
             throw new IllegalStateException("Partiet er ikke ferdig");
         }
-        return new Idiot(plasser, neste(giver), nyeRegler, stokketKortstokk());
+        kontrollerPlasser(nyePlasser);
+        if (nyePlasser.size() < plasser.size() || !nyePlasser.subList(0, plasser.size()).equals(plasser)) {
+            throw new IllegalArgumentException("Nye plasser legges til etter de eksisterende.");
+        }
+        var nyGiver = nyePlasser.get((nyePlasser.indexOf(giver) + 1) % nyePlasser.size());
+        return new Idiot(nyePlasser, nyGiver, nyeRegler, stokketKortstokk());
     }
 
     private static List<Kort> stokketKortstokk() {
