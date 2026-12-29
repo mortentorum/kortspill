@@ -42,7 +42,8 @@ public class Romressurs {
     private Response adgang(String kode, String nøkkel, JsonNode data) {
         if (!tillatt()) return feil(429, "For mange forsøk. Vent litt.");
         var opphav = forespørsel.getHeader("Origin");
-        if (!Romregister.gyldigOpphav(opphav, forespørsel.getHeader("Host"))) {
+        var vert = forespørsel.getHeader("Host");
+        if (!Romregister.gyldigOpphav(opphav, vert)) {
             return feil(403, "Ugyldig opphav.");
         }
         String navn = data != null && data.path("navn").isTextual() ? data.get("navn").textValue().strip() : "";
@@ -50,7 +51,12 @@ public class Romressurs {
             return feil(400, "Skriv et navn på 1–24 tegn.");
         }
         UUID økt = Romregister.økt(nøkkel);
-        if (økt == null) økt = UUID.randomUUID();
+        // Vent med å reservere en plass til nettleseren har sendt øktnøkkelen tilbake.
+        if (økt == null) {
+            return Response.ok(Map.of("bekreftØkt", true))
+                    .header("Set-Cookie", øktkapsel(UUID.randomUUID(), opphav, vert))
+                    .header("Cache-Control", "no-store").build();
+        }
         try {
             if (kode == null) {
                 kode = register.opprett(økt, navn, Romregister.regler(data.get("regler")));
@@ -62,8 +68,13 @@ public class Romressurs {
         } catch (IllegalArgumentException e) {
             return feil(400, e.getMessage());
         }
-        String kapsel = KAPSEL + "=" + økt + "; Path=/; HttpOnly; SameSite=Lax; Secure";
-        return Response.ok(Map.of("kode", kode)).header("Set-Cookie", kapsel).build();
+        return Response.ok(Map.of("kode", kode)).build();
+    }
+
+    static String øktkapsel(UUID økt, String opphav, String vert) {
+        // WebKit sender ikke Secure-kapsler over HTTP, heller ikke på localhost.
+        boolean lokalHttp = Romregister.gyldigOpphav(opphav, vert) && opphav.startsWith("http://");
+        return KAPSEL + "=" + økt + "; Path=/; HttpOnly; SameSite=Lax" + (lokalHttp ? "" : "; Secure");
     }
 
     private boolean tillatt() {

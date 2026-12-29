@@ -29,10 +29,11 @@ Under utvikling kan du kjøre `./mvnw quarkus:dev` fra roten og `npm run dev` fr
 
 ### Nettlesertester
 
-Etter bygging kan du kjøre Playwright fra `frontend/`. Første gang trenger du også Chromium.
+Etter bygging kan du kjøre Playwright fra `frontend/`. Første gang trenger du Chromium og WebKit.
 
 ```sh
 npx playwright install chromium --only-shell
+npx playwright install webkit
 npm test
 ```
 

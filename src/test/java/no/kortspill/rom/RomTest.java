@@ -128,6 +128,18 @@ class RomTest {
     }
 
     @Test
+    void bareLokalHttpFårØktkapselUtenSecure() {
+        for (var vert : List.of("localhost:8091", "127.0.0.1:5173", "[::1]:8091")) {
+            assertThat(Romressurs.øktkapsel(gjest, "http://" + vert, vert))
+                    .contains("HttpOnly", "SameSite=Lax", "Path=/").doesNotContain("Secure", "Domain=");
+            assertThat(Romressurs.øktkapsel(gjest, "https://" + vert, vert)).contains("; Secure");
+        }
+        assertThat(Romressurs.øktkapsel(gjest, "https://spill.example", "spill.example"))
+                .contains("HttpOnly", "SameSite=Lax", "; Secure");
+        assertThat(Romregister.gyldigOpphav("http://localhost.example", "localhost.example")).isFalse();
+    }
+
+    @Test
     void kontrollererOpphavOgAlleHusreglene() throws Exception {
         assertThat(Romregister.gyldigOpphav("https://spill.example", "spill.example")).isTrue();
         assertThat(Romregister.gyldigOpphav("https://annet.example", "spill.example")).isFalse();

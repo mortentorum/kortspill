@@ -30,12 +30,17 @@ export type Handling =
 export type Send = (handling: Handling) => void;
 
 export async function adgang(kode: string, data?: { navn: string; regler: Regler }) {
-  const svar = await fetch('/api/rom' + (kode ? '/' + encodeURIComponent(kode) : ''), data ? {
+  const adresse = '/api/rom' + (kode ? '/' + encodeURIComponent(kode) : '');
+  const forespørsel = data ? {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data),
-  } : {});
-  const resultat = await svar.json();
-  if (!svar.ok) throw new Error(resultat.feil ?? 'Kunne ikke åpne rommet.');
-  return resultat as { kode: string; harPlass: boolean };
+  } : {};
+  for (let forsøk = 0; forsøk < 2; forsøk++) {
+    const svar = await fetch(adresse, forespørsel);
+    const resultat = await svar.json();
+    if (!svar.ok) throw new Error(resultat.feil ?? 'Kunne ikke åpne rommet.');
+    if (!resultat.bekreftØkt) return resultat as { kode: string; harPlass: boolean };
+  }
+  throw new Error('Nettleseren må tillate informasjonskapsler for at du skal kunne bli med.');
 }
 
 type Forespørsel = Handling & { id: string; steg: string };
