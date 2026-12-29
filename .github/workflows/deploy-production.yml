@@ -1,0 +1,122 @@
+name: Publiser kortspill
+
+on:
+  workflow_dispatch:
+    inputs:
+      bekreft:
+        description: Jeg godtar at en omstart avslutter alle pågående partier
+        type: boolean
+        required: true
+        default: false
+      tilbake_til:
+        description: Kun for tilbakeføring – full commit-ID til en tidligere godkjent utgave
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kortspill-production
+  cancel-in-progress: false
+
+jobs:
+  kontroller:
+    name: Kontroller valg
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Krev main og bekreftet omstart
+        env:
+          BEKREFT: ${{ inputs.bekreft }}
+          TILBAKE_TIL: ${{ inputs.tilbake_til }}
+        run: |
+          [[ "$GITHUB_REF" == refs/heads/main ]] || { echo "Velg main."; exit 1; }
+          [[ "$BEKREFT" == true ]] || { echo "Bekreft omstart før publisering."; exit 1; }
+          [[ -z "$TILBAKE_TIL" || "$TILBAKE_TIL" =~ ^[0-9a-f]{40}$ ]] || {
+            echo "Bruk hele commit-ID-en ved tilbakeføring."
+            exit 1
+          }
+
+  bygg:
+    name: Bygg og test
+    needs: kontroller
+    if: inputs.tilbake_til == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Bygg nettklienten og merk utgaven
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+          printf '%s\n' "$GITHUB_SHA" > dist/versjon.txt
+      - name: Kjør Java-testene og pakk tjenesten
+        run: ./mvnw -B --no-transfer-progress clean verify
+      - name: Prøv den pakkede tjenesten i Chromium og WebKit
+        working-directory: frontend
+        run: |
+          npx playwright install --with-deps --only-shell chromium webkit
+          npm test
+      - name: Ta vare på den testede pakken
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kortspill-${{ github.sha }}
+          path: target/quarkus-app/
+          if-no-files-found: error
+          retention-days: 1
+
+  publiser:
+    name: Publiser eller rull tilbake
+    needs: [kontroller, bygg]
+    if: >-
+      !cancelled() && needs.kontroller.result == 'success' &&
+      (needs.bygg.result == 'success' ||
+      (needs.bygg.result == 'skipped' && inputs.tilbake_til != ''))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    environment:
+      name: production
+      url: ${{ steps.aktiver.outputs.adresse }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Hent testet utgave
+        if: inputs.tilbake_til == ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: kortspill-${{ github.sha }}
+          path: target/quarkus-app
+      - name: Aktiver utgaven og kontroller HTTPS
+        id: aktiver
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KORTSPILL_BASISADRESSE: ${{ vars.KORTSPILL_BASISADRESSE }}
+          TILBAKE_TIL: ${{ inputs.tilbake_til }}
+        run: |
+          if [[ -n "$TILBAKE_TIL" ]]; then
+            scripts/deploy.sh tilbake "$TILBAKE_TIL"
+          else
+            scripts/deploy.sh ny "$GITHUB_SHA"
+          fi
+          echo "adresse=$KORTSPILL_BASISADRESSE" >> "$GITHUB_OUTPUT"
+          echo "Aktiv utgave: ${TILBAKE_TIL:-$GITHUB_SHA}" >> "$GITHUB_STEP_SUMMARY"

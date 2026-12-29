@@ -136,6 +136,8 @@ Bruk samme handlings-ID ved nye forsøk. Serveren husker behandlede handlinger p
 
 La en mellomtjener håndtere HTTPS og WSS. Bruk relative API-adresser og nettleserens vertsnavn for spillforbindelsen. Invitasjonslenker og QR-koder bruker samme opphav med mindre `kortspill.basisadresse` er satt ved oppstart. Mellomtjeneren må støtte [oppgradering til WebSocket](https://nginx.org/en/docs/http/websocket.html). Bruk ping og pong for å oppdage brutte forbindelser. Tidsgrensen for inaktivitet må være lengre enn intervallet mellom disse meldingene.
 
+**[Publisering](deploy.md).** Én manuell jobb fra `main` publiserer hele Quarkus-pakken med nettklienten og commit-ID-en. Før godkjenning må tjenesten svare lokalt og runneren må få samme versjon over HTTPS. Serveren prøver å gå tilbake til forrige utgave ved feil. En omstart avslutter pågående partier, også ved tilbakeføring.
+
 Serveren sletter rommet etter 30 minutter uten tilkoblede spillere ved bordet. Ventende holder ikke rommet åpent. Etter to timer med åpne faner uten handling eller chat får spillerne fem minutter til å velge «Behold rommet». En handling eller melding fra en spiller nullstiller også fristen. Begrens antall rom, meldingsstørrelse og køer per forbindelse. Et utløpt eller tapt rom gir tydelig beskjed og valg om å opprette et nytt. Stopp automatiske nye tilkoblingsforsøk når rommet er borte.
 
 ## Mulig utvidelse for å gjenoppta partier etter omstart

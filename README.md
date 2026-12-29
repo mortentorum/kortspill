@@ -66,6 +66,7 @@ Testene starter den pakkede tjenesten på lokal port 8092 med egne rom. Den vanl
 - [Testene](src/test/java/no/kortspill) kontrollerer blant annet kortidentitet, skjulte opplysninger og hele partier med alle kombinasjoner av husregler.
 - [Rom og nettkommunikasjon](src/main/java/no/kortspill/rom) håndterer plasser, økter og forbindelser.
 - [Nettklienten](frontend/src) viser venterom, regler, spillebord og resultat.
+- [Manuell publisering](docs/deploy.md) beskriver GitHub Actions, kontroll av versjon og tilbakeføring.
 - [Arbeidsreglene](AGENTS.md) beskriver språkvalg og hva som skal kontrolleres ved endringer.
 
 Apache Maven Wrapper er distribuert under [Apache License 2.0](.mvn/wrapper/LICENSE). Se [opphavsmerknaden](.mvn/wrapper/NOTICE).

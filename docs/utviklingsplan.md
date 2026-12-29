@@ -50,6 +50,7 @@ Skriv reglene i `docs/spilleregler/<spill>.md` når spillet utvikles. La nettkli
 - [Romtestene](../src/test/java/no/kortspill/rom/RomTest.java) kontrollerer tilgang etter spillerbytte, automatisk vertsskifte, pause og tidsfrister med en styrt klokke.
 - [Nettlesertestene](../frontend/tester/idiot.spec.ts) prøver et fullt bord med en ekstra økt, nye deltakere mellom partier og chat med et valgt kort på mobil. [WebKit-testen](../frontend/tester/nettlesere.spec.ts) bruker berøring og 390 × 844 piksler. [Invitasjonstesten](../frontend/tester/invitasjon.spec.ts) leser pikslene i QR-koden.
 - En lokal HTTPS-mellomtjener med midlertidig sertifikat videresendte til to ulike interne porter etter tur. Med fem spillere virket WSS, sikre informasjonskapsler, chat, gjenoppkobling og trekk på begge portene. En ren Git-kopi ble bygget med `npm ci`, `npm run build` og `./mvnw verify`. Alle 39 Java-tester og 16 nettlesertester (`npm test`) besto i den rene kopien.
+- [Manuell publisering](deploy.md) er prøvd med en isolert Ubuntu-maskin, Caddy og systemd. Manuell tilbakeføring, feil versjon, uteblitt HTTPS-bekreftelse og lagring av fem utgaver er kontrollert. Første kjøring fra GitHub Actions mot produksjon gjenstår.
 - Etter publisering må vi prøve det offentlige domenet og den faktiske mellomtjeneren. Skann en QR-kode fra en annen telefon, åpne en delt lenke, bruk skjermtastaturet og bytt mellom mobilnett og trådløst nett midt i et trekk.
 
 ### Testplan for mobil og datamaskin
