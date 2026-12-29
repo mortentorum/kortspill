@@ -60,8 +60,12 @@ function EgetOmråde({ rom, spill, send, fire, låst, egen, beskjed }: Borddata 
   const markert = valgt.map(k => k.id);
   function velg(kort: Kort) {
     if (markert.includes(kort.id)) settValgt(valgt.filter(k => k.id !== kort.id));
-    else if (bytte || valgt[0]?.verdi !== kort.verdi) settValgt([kort]);
-    else settValgt([...valgt, kort]);
+    else if (bytte) settValgt([kort]);
+    else if (valgt[0]?.verdi === kort.verdi) settValgt([...valgt, kort]);
+    else {
+      const kilde = hånd.length ? hånd : Object.values(egen.åpne);
+      settValgt(kilde.filter((k): k is Kort => k?.verdi === kort.verdi && valg.spillbareKort.includes(k.id)));
+    }
   }
   const velgBord = (nr: number, kort?: Kort) => {
     if (bytte || !kort) settPosisjon(posisjon === nr ? undefined : nr);

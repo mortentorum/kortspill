@@ -44,7 +44,8 @@
 .tomplass { display: block; border: 1px dashed #ead7a852; background: #03291e29; }
 .kortvalg { transition: transform .16s ease; }
 .kortvalg:enabled .kort { box-shadow: 0 2px 5px #08221788,0 0 0 2px #ebc176; }
-.kortvalg[aria-pressed=true] { transform: translateY(-9px); z-index: 2; }
+/* Behold rekkefølgen slik at et løftet kort ikke dekker neste trykkflate. */
+.kortvalg[aria-pressed=true] { transform: translateY(-9px); }
 .kortvalg[aria-pressed=true] > .kort { box-shadow: 0 0 0 3px #ffcf6d,0 7px 15px #001a1080; }
 .kortvalg[aria-pressed=true]::after { content: '✓'; background: #ffcf6d; font-weight: 800; color: #123c31;
   border-radius: 50%; position: absolute; top: -7px; right: -6px; width: 22px; height: 22px; line-height: 22px; }
@@ -66,9 +67,9 @@
 .egenplass { position: relative; margin: 0 auto 6px; }
 .egenplass .spillernavn { position: absolute; right: calc(100% + 16px); top: 40%; white-space: nowrap; }
 .hånd { padding: 10px 0 2px; gap: 12px; max-width: 100%; }
-.hånd.mange { justify-content: safe center; padding: 12px 8px 6px; overflow-x: auto; scrollbar-width: thin; }
-.hånd.mange .kortvalg:not(:last-child) { margin-right: calc(var(--hånd) * -.61); }
-.hånd.mange .kortvalg[aria-pressed=true]::after { right: auto; left: -5px; top: -10px; }
+.hånd.mange { justify-content: safe center; gap: 0; padding: 16px 8px 6px; overflow-x: auto; scrollbar-width: thin; }
+.hånd.mange .kortvalg:not(:last-child) { margin-right: max(calc(44px - var(--hånd)), calc(var(--hånd) * -.5)); }
+.hånd:has(:nth-child(4)) .kortvalg[aria-pressed=true]::after { right: auto; left: 19px; top: -6px; }
 .hånd .kortvalg:disabled .kort { filter: brightness(.87); }
 .handlinger { gap: 12px; width: min(490px,100%); margin-top: 2px; }
 .handlinger button { flex: 1; padding: 0 8px; min-height: 50px; border-radius: 13px;
@@ -80,7 +81,6 @@
   .motspiller { padding-inline: 6px; }
   .hånd { gap: 7px; }
   .hånd:not(.mange):has(:nth-child(4)) .kortvalg:not(:last-child) { margin-right: min(0px, calc((100vw - 94px - 6 * var(--hånd))/5)); }
-  .hånd.mange .kortvalg:not(:last-child) { margin-right: calc(var(--hånd) * -.56); }
 }
 @media (max-width: 640px) {
   .spillside { --mot: clamp(31px, 9.7vw, 44px); --egen: clamp(44px, 6.6svh, 60px);
@@ -132,7 +132,7 @@
   .eget { grid-area: 1/2/3/3; }
   .bunker { grid-area: 2/1; }
   .spillside { --mellom: 6px; }
-  .hånd:has(:nth-child(4)) .kortvalg:not(:last-child) { margin-right: -22px; }
+  .hånd:not(.mange):has(:nth-child(4)) .kortvalg:not(:last-child) { margin-right: -22px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .kast:not(.tomplass) { animation: none; }

@@ -13,7 +13,7 @@ Brikken «G» viser hvem som er giver. Håndsymbolet ved navnet viser antall hå
 ## Velge og spille kort
 
 - Ved kortbytte velger du ett håndkort og ett åpent bordkort i valgfri rekkefølge. Bekreft med «Bytt kort». Du kan gjøre flere bytter før du velger «Jeg er klar».
-- Kort du kan spille, har en lys kant. Valgte kort løftes og får en hake. Trykk igjen for å velge bort. Et kort med en annen verdi erstatter utvalget. Bekreft med «Spill kort».
+- Kort du kan spille, har en lys kant. Trykk på ett kort for å velge alle spillbare kort med samme verdi. De løftes og får en hake. Trykk på et enkeltkort for å velge det bort eller legge det til igjen. En annen verdi erstatter utvalget. Knappen viser hvor mange kort du spiller.
 - Et skjult kort velges etter plassering og snus først ved bekreftelse. Siste trekk beskriver kortet og om bunken ble tatt inn eller fjernet. Det siste trekket vises også ved sluttresultatet.
 - Bruk Tab og Enter eller mellomrom for å velge med tastatur. Regler åpnes over bordet og kan lukkes med Escape. Valgte kort blir stående mens du leser.
 
