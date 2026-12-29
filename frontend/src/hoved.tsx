@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/dm-sans';
 import '@fontsource-variable/fraunces';
 import { Ikon, Panel, Regelside, Regelvalg, Topp } from './Felles';
+import { Romchat } from './Romchat';
 import { Kortvifte } from './Kortvifte';
 import { sisteTrekk, Spillebord } from './Spillebord';
 import { adgang, brukRom, standard, type Rom, type Send } from './rom';
@@ -115,7 +116,18 @@ function Feilside({ melding }: { melding: string }) {
 }
 
 function Bordside({ kode, basisadresse }: { kode: string; basisadresse: string }) {
-  const {rom, send, tilkoblet, venter, mistet, feil} = brukRom(kode);
+  const {rom, send, skriv, tilkoblet, venter, mistet, feil} = brukRom(kode);
+  const [chat, settChat] = useState(false);
+  const [lest, settLest] = useState<string>();
+  const [bred, settBred] = useState(() => matchMedia('(min-width: 1180px)').matches);
+  useEffect(() => {
+    const skjerm = matchMedia('(min-width: 1180px)');
+    const endre = () => settBred(skjerm.matches);
+    skjerm.addEventListener('change', endre);
+    return () => skjerm.removeEventListener('change', endre);
+  }, []);
+  const siste = rom?.meldinger.at(-1);
+  useEffect(() => { if (chat) settLest(siste?.id); }, [chat, siste?.id]);
   const [regler, settRegler] = useState(false);
   const [fire, settFire] = useState(() => localStorage.getItem('fireFarger') === 'ja');
   if (mistet) return <Feilside melding={mistet} />;
@@ -123,15 +135,25 @@ function Bordside({ kode, basisadresse }: { kode: string; basisadresse: string }
   const spill = rom.spill;
   const spiller = spill && spill.fase !== 'FERDIG';
   const låst = !tilkoblet || venter;
-  return <div className={spiller ? 'spillside' : ''}>
-    <Topp visRegler={() => settRegler(true)} barn={spiller && <>
+  const ulest = siste && siste.avsenderId !== rom.minId && siste.id !== lest && !chat;
+  const samtale = chat && <Romchat minId={rom.minId} meldinger={rom.meldinger} send={skriv}
+    tilkoblet={tilkoblet} feil={rom.chatfeil} />;
+  return <div className={spiller ? 'romside spillside' : 'romside'}>
+    <Topp visRegler={() => settRegler(true)} barn={<>{spiller && <>
       <span className="bordkode">{kode}</span>
       <button className="lenke" aria-pressed={fire} title="Fire kortfarger" aria-label="Fire kortfarger"
         onClick={() => { localStorage.setItem('fireFarger', fire ? 'nei' : 'ja'); settFire(!fire); }}>
-        <Ikon navn="farge" /></button></>} />
+        <Ikon navn="farge" /></button></>}
+      <button className={'lenke' + (ulest ? ' ulest' : '')} aria-label={ulest ? 'Chat, ny melding' : 'Chat'}
+        aria-pressed={chat} onClick={() => settChat(!chat)}><Ikon navn="chat" /><span>Chat</span></button>
+    </>} />
     {(!tilkoblet || feil) && <div className="varsel" role="alert">{!tilkoblet ? 'Nettbrudd. Kobler til igjen …' : feil}</div>}
+    <div className={chat && bred ? 'med-chat' : ''}>
     {spiller ? <Spillebord rom={rom} spill={spill} send={send} låst={låst} fire={fire} /> :
       <Venterom basisadresse={basisadresse} rom={rom} send={send} låst={låst} />}
+    {chat && (bred ? <aside className="sidechat">{samtale}</aside> :
+      <Panel tittel="Romchat" lukk={() => settChat(false)}>{samtale}</Panel>)}
+    </div>
     {regler && <Panel tittel="Spilleregler" lukk={() => settRegler(false)}>
       <Regelside regler={spill?.regler ?? rom.regler} /></Panel>}
   </div>;

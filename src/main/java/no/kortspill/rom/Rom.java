@@ -25,10 +25,11 @@ final class Rom {
     record Trekk(PlassId plass, String type, List<String> kort, boolean tokInn, boolean fjernet) {}
     record Visning(String kode, long versjon, PlassId vert, PlassId minPlass, List<Deltaker> deltakere,
                    Idiotregler regler, Idiotvisning spill, Trekk sisteTrekk, UUID steg, UUID bekreftet,
-                   String feil) {}
+                   String feil, UUID minId, List<Romchat.Melding> meldinger, String chatfeil) {}
 
     private static final class Plass {
         final PlassId id = new PlassId(UUID.randomUUID());
+        final UUID deltakerId = UUID.randomUUID();
         final String navn;
         UUID steg = UUID.randomUUID();
         UUID bekreftet;
@@ -38,6 +39,7 @@ final class Rom {
         }
     }
 
+    private final Romchat chat = new Romchat();
     private final String kode;
     private final Plass vert;
     private final Map<UUID, Plass> økter = new LinkedHashMap<>();
@@ -86,6 +88,17 @@ final class Rom {
     synchronized void avvis(Mottaker mottaker, String feil) {
         var plass = tilkoblet.get(mottaker);
         if (plass != null) mottaker.leggIKø(visning(plass, feil));
+    }
+
+    synchronized void skriv(Mottaker mottaker, UUID id, String tekst) {
+        var plass = tilkoblet.get(mottaker);
+        if (plass == null) return;
+        try {
+            if (chat.skriv(id, plass.deltakerId, plass.navn, tekst, Instant.now())) oppdater();
+            else mottaker.leggIKø(visning(plass, null));
+        } catch (IllegalArgumentException e) {
+            mottaker.leggIKø(visning(plass, null, e.getMessage()));
+        }
     }
 
     synchronized void utfør(Mottaker mottaker, Handling handling) {
@@ -172,10 +185,15 @@ final class Rom {
     }
 
     private Visning visning(Plass plass, String feil) {
+        return visning(plass, feil, null);
+    }
+
+    private Visning visning(Plass plass, String feil, String chatfeil) {
         var deltakere = økter.values().stream()
                 .map(p -> new Deltaker(p.id, p.navn, tilkoblet.containsValue(p))).toList();
         return new Visning(kode, versjon, vert.id, plass.id, deltakere, regler,
-                parti == null ? null : parti.visningFor(plass.id), sisteTrekk, plass.steg, plass.bekreftet, feil);
+                parti == null ? null : parti.visningFor(plass.id), sisteTrekk, plass.steg, plass.bekreftet,
+                feil, plass.deltakerId, chat.historikk(), chatfeil);
     }
 
     private void oppdater() {

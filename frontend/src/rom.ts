@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { Chatmelding } from './Romchat';
 import type { Kort } from './Kortvisning';
 
 export const standard = { kortbytte: true, sjanse: true, frivilligOpptak: true, fireLike: true };
@@ -17,6 +18,7 @@ export type Spill = {
     kanSnu: number[]; kanSjanse: boolean; kanTaInn: boolean };
 };
 export type Rom = {
+  minId: string; meldinger: Chatmelding[]; chatfeil: string | null;
   kode: string; versjon: number; steg: string; bekreftet: string | null; feil: string | null;
   vert: Id; minPlass: Id; deltakere: Deltaker[]; regler: Regler; spill: Spill | null;
   sisteTrekk: { plass: Id; type: string; kort: string[]; tokInn: boolean; fjernet: boolean } | null;
@@ -112,5 +114,12 @@ export function brukRom(kode: string) {
     settVenter(true);
     nett.send(melding);
   };
-  return { rom, send, tilkoblet, venter, feil, mistet };
+  function skriv(tekst: string) {
+    const nett = forbindelse.current;
+    if (!tilkoblet || nett?.readyState !== WebSocket.OPEN) return;
+    const id = crypto.randomUUID();
+    nett.send(JSON.stringify({ type: 'CHAT', id, tekst }));
+    return id;
+  }
+  return { rom, send, skriv, tilkoblet, venter, feil, mistet };
 }

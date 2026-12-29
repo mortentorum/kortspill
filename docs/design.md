@@ -25,6 +25,10 @@ Motspillernes små kort viser verdien og symbolet midt på kortet. Håndkortene 
 
 Korte bevegelser viser hvilke kort som velges og når et kort lander på bunken. Når enheten ber om redusert bevegelse, slås overgangene av. Haken og teksten beskriver fortsatt hva som skjer.
 
+## Invitasjoner og chat
+
+I venterommet kan du kopiere romkoden eller lenken og vise QR-koden i et eget panel. Snakkeboblen åpner chatten ved siden av bordet fra 1180 pikslers bredde. På smalere skjermer får chatten et eget panel. En gullprikk varsler om nye meldinger. Valgte kort blir stående når du leser eller skriver.
+
 ## Videre utprøving
 
 [Nettlesertestene](../frontend/tester/idiot.spec.ts) bruker Chromium med egne nettleserøkter, berøring og ulike skjermstørrelser. Ved utprøving på fysiske telefoner bør vi særlig vurdere lesbarheten av små kort, hvor lett det er å treffe riktig kort i en stor hånd, og om knappene er innen rekkevidde når nettleserens verktøylinje er synlig.

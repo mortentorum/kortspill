@@ -6,6 +6,7 @@ import io.quarkus.websockets.next.*;
 import jakarta.inject.Inject;
 import java.util.Arrays;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -58,6 +59,10 @@ public class Spillforbindelse {
             var data = json.readTree(tekst);
             if (!data.isObject() || (data.has("posisjon") && !data.get("posisjon").isInt())) {
                 throw new IllegalArgumentException();
+            }
+            if ("CHAT".equals(data.path("type").asText())) {
+                kanal.rom.skriv(kanal, UUID.fromString(data.path("id").asText()), data.path("tekst").textValue());
+                return;
             }
             if ("REGLER".equals(data.path("type").asText())) Romregister.regler(data.get("regler"));
             var handling = json.treeToValue(data, Rom.Handling.class);

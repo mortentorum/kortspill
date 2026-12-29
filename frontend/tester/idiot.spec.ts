@@ -49,6 +49,33 @@ async function kontrollerBredde(side: Page) {
   expect(await side.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 }
 
+test('Chat på mobil og datamaskin bevarer kortvalg, tur og meldinger', async ({ browser }) => {
+  const [vert, gjest] = await opprett(browser, 2);
+  const mobil = gjest.side;
+  await mobil.setViewportSize({ width: 320, height: 568 });
+  await mobil.locator('.hånd button').first().tap();
+  const steg = gjest.siste().steg;
+  await vert.side.getByRole('button', { name: 'Chat' }).click();
+  await expect(vert.side.locator('aside')).toBeVisible();
+  await vert.side.getByLabel('Melding', { exact: true }).fill('<b>Hei!</b>');
+  await vert.side.getByRole('button', { name: 'Send melding' }).click();
+  await mobil.getByRole('button', { name: 'Chat, ny melding' }).tap();
+  await expect(mobil.getByRole('dialog')).toContainText('<b>Hei!</b>');
+  await mobil.setViewportSize({ width: 844, height: 390 });
+  await mobil.getByLabel('Melding', { exact: true }).fill('Hei tilbake');
+  await mobil.getByRole('button', { name: 'Send melding' }).tap();
+  await expect(vert.side.getByRole('log')).toContainText('Hei tilbake');
+  await mobil.getByRole('button', { name: 'Lukk' }).tap();
+  await expect(mobil.locator('.hånd [aria-pressed=true]')).toHaveCount(1);
+  expect(gjest.siste().steg).toBe(steg);
+  await kontrollerBredde(mobil);
+  await kontrollerBredde(vert.side);
+  await mobil.reload();
+  await mobil.getByRole('button', { name: 'Chat' }).tap();
+  await expect(mobil.locator('.romchat__melding')).toHaveCount(2);
+  await Promise.all([mobil.close(), vert.side.close()]);
+});
+
 test('Fem spillere ser alle åpne bordkort på mobil, nettbrett og datamaskin', async ({ browser }) => {
   const spillere = await opprett(browser, 5);
   const mobil = spillere[1].side;

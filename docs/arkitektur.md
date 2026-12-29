@@ -6,7 +6,7 @@
 
 Første versjon lagrer alle partier i serverminnet. Spillerne kan koble seg til igjen så lenge rommet finnes. **Omstart av serverprosessen avslutter alle partier.** Tidsgrenser og rekkefølgen på spillene er foreløpige forslag.
 
-Se [utviklingsplanen](utviklingsplan.md) for hva som er ferdig. Første spillbare versjon har invitasjon med kode og lenke. Romchat, venteliste, spillerbytte, pause og vertsskifte kommer i neste omgang.
+Se [utviklingsplanen](utviklingsplan.md) for hva som er ferdig. Første spillbare versjon har invitasjon med kode og lenke. Venteliste, spillerbytte, pause og vertsskifte kommer i neste omgang.
 
 ## Språk og offentlig kildekode
 
@@ -110,7 +110,7 @@ I Selbuvist kan en celle vise «Meldt 3 · Tok 3» og poengene for runden. Femka
 
 Skjemaet følger partiet gjennom pauser og bytte av enhet. Behold sluttresultatet synlig til neste parti begynner. Ingen historikk på tvers av rom.
 
-**Chatten følger rommet.** Alle med plass kan skrive før, under og mellom partier. Bruk den samme WebSocket-forbindelsen som til spillet. Begrens hver melding til 300 tegn og behold de 100 siste meldingene i minnet. Serveren setter avsender og tidspunkt. Vis ren tekst, begrens meldingsfrekvensen og bruk meldings-ID for å unngå duplikater ved retur.
+**Chatten følger rommet.** Alle med plass kan skrive før, under og mellom partier. Bruk den samme WebSocket-forbindelsen som til spillet. Begrens hver melding til 300 tegn og behold de 100 siste meldingene i minnet. Serveren setter avsender og tidspunkt og tillater fem meldinger per deltaker på ti sekunder. Vis ren tekst, begrens meldingsfrekvensen og bruk meldings-ID for å unngå duplikater ved retur.
 
 ## Sanntid og drift
 

@@ -12,13 +12,16 @@ export interface Chatmelding {
 interface Chategenskaper {
   meldinger: readonly Chatmelding[];
   minId: string;
-  send: (tekst: string) => void;
+  send: (tekst: string) => string | undefined;
+  tilkoblet: boolean;
+  feil: string | null;
 }
 
 const klokkeslett = new Intl.DateTimeFormat('nb-NO', { hour: '2-digit', minute: '2-digit' });
 
-export function Romchat({ meldinger, minId, send }: Chategenskaper) {
+export function Romchat({ meldinger, minId, send, tilkoblet, feil }: Chategenskaper) {
   const [utkast, settUtkast] = useState('');
+  const [sendt, settSendt] = useState<string>();
   const liste = useRef<HTMLDivElement>(null);
   const sisteId = meldinger.at(-1)?.id;
 
@@ -26,11 +29,18 @@ export function Romchat({ meldinger, minId, send }: Chategenskaper) {
     if (liste.current) liste.current.scrollTop = liste.current.scrollHeight;
   }, [sisteId]);
 
+  useEffect(() => {
+    if (!sendt) return;
+    if (meldinger.some(m => m.id === sendt)) {
+      settUtkast('');
+      settSendt(undefined);
+    } else if (feil || !tilkoblet) settSendt(undefined);
+  }, [sendt, meldinger, feil, tilkoblet]);
+
   function sendMelding() {
     const tekst = utkast.trim();
-    if (!tekst) return;
-    send(tekst);
-    settUtkast('');
+    if (!tekst || !tilkoblet || sendt) return;
+    settSendt(send(tekst));
   }
 
   return (
@@ -48,15 +58,16 @@ export function Romchat({ meldinger, minId, send }: Chategenskaper) {
           );
         })}
       </div>
+      {(!tilkoblet || feil) && <p role="alert">{tilkoblet ? feil : 'Kobler til igjen …'}</p>}
       <form className="romchat__skjema" onSubmit={hendelse => {
         hendelse.preventDefault();
         sendMelding();
       }}>
-        <input className="romchat__felt" value={utkast} maxLength={300}
+        <input className="romchat__felt" value={utkast} readOnly={!!sendt} maxLength={300}
                aria-label="Melding" placeholder="Skriv en melding …" autoComplete="off"
                onChange={hendelse => settUtkast(hendelse.target.value)} />
         <button className="romchat__send" type="submit" aria-label="Send melding"
-                disabled={!utkast.trim()}>↵</button>
+                disabled={!utkast.trim() || !tilkoblet || !!sendt}>↵</button>
       </form>
     </section>
   );

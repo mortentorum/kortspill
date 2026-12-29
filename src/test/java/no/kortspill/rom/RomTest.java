@@ -39,6 +39,44 @@ class RomTest {
     }
 
     @Test
+    void chatFølgerRommetUtenÅEndreTrekkEllerBekreftelser() {
+        samleSpillere();
+        var id = UUID.randomUUID();
+        rom.skriv(kari, id, " Hei! ");
+        rom.utfør(kari, kari.handling("START"));
+        var klar = ola.handling("KLAR");
+        var start = kari.sist.bekreftet();
+        rom.skriv(kari, id, " Hei! ");
+        rom.skriv(ola, UUID.randomUUID(), "Hei tilbake");
+        assertThat(ola.sist.meldinger()).extracting(Romchat.Melding::tekst).containsExactly("Hei!", "Hei tilbake");
+        assertThat(ola.sist.meldinger().getFirst().avsenderId()).isEqualTo(kari.sist.minId()).isNotEqualTo(vert);
+        assertThat(kari.sist.bekreftet()).isEqualTo(start);
+        rom.utfør(ola, klar);
+        assertThat(ola.sist.bekreftet()).isEqualTo(klar.id());
+        rom.kobleFra(ola);
+        rom.skriv(ola, UUID.randomUUID(), "Frakoblet");
+        rom.kobleTil(gjest, ola);
+        assertThat(ola.sist.meldinger()).hasSize(2);
+    }
+
+    @Test
+    void chatAvgrenserLengdeFrekvensOgHistorikk() {
+        var chat = new Romchat();
+        for (var tekst : List.of(" ", "x".repeat(301))) {
+            assertThatIllegalArgumentException().isThrownBy(() ->
+                    chat.skriv(UUID.randomUUID(), vert, "Kari", tekst, Instant.EPOCH));
+        }
+        for (int i = 0; i < 5; i++) chat.skriv(UUID.randomUUID(), vert, "Kari", "x".repeat(300), Instant.EPOCH);
+        assertThatIllegalArgumentException().isThrownBy(() ->
+                chat.skriv(UUID.randomUUID(), vert, "Kari", "Hei", Instant.EPOCH.plusSeconds(9)));
+        for (int i = 1; i <= 100; i++) {
+            chat.skriv(UUID.randomUUID(), vert, "Kari", "Nr. " + i, Instant.EPOCH.plusSeconds(i * 10L));
+        }
+        assertThat(chat.historikk()).hasSize(100);
+        assertThat(chat.historikk().getFirst().tekst()).isEqualTo("Nr. 1");
+    }
+
+    @Test
     void invitasjonerKreverEtGyldigOpphavUtenStiEllerBrukerinfo() {
         assertThat(Invitasjon.kontroller(URI.create("https://spill.example/"))).isEqualTo("https://spill.example");
         assertThat(Invitasjon.kontroller(URI.create("http://localhost:8091"))).isEqualTo("http://localhost:8091");

@@ -5,6 +5,7 @@ import { standard, type Regler } from './rom';
 
 const regeltekst = marked.parse(tekst, { async: false });
 const stier = {
+  chat: 'M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9l-6 4v-4a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2ZM8 9h8m-8 4h5',
   qr: 'M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h2v2h4v4h-2m-4 0h.1m6-8h.1',
   bok: 'M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14',
   pil: 'M4 12h16m-6-6 6 6-6 6',
@@ -26,7 +27,7 @@ export function Topp({ barn, visRegler }: { barn?: ReactNode; visRegler?: () => 
   return <header className="topp">
     <a className="merke" href="/"><span aria-hidden>♠</span>Kortspill</a>
     <div className="verktøy">{barn}
-      {visRegler ? <button className="lenke" onClick={visRegler}><Ikon navn="bok" /> Regler</button> :
+      {visRegler ? <button className="lenke" aria-label="Regler" onClick={visRegler}><Ikon navn="bok" /><span>Regler</span></button> :
         <a className="lenke" href="/spilleregler"><Ikon navn="bok" /> Spilleregler</a>}
     </div>
   </header>;
