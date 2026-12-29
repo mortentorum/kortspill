@@ -1,0 +1,181 @@
+package no.kortspill.spill.idiot;
+
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.IntStream;
+import no.kortspill.kort.Kort;
+import no.kortspill.kort.Testkort;
+import no.kortspill.kort.Verdi;
+import no.kortspill.spill.PlassId;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import static no.kortspill.kort.Verdi.*;
+import static no.kortspill.spill.idiot.Idiotvisning.Fase.*;
+import static org.assertj.core.api.Assertions.*;
+
+class IdiotPartiTest {
+    // Spill lave kort først og spar spesialkortene. Velg bare ut fra egen visning.
+    private static final List<Verdi> PRIORITET = List.of(TRE, FIRE, FEM, SEKS, SJU, ÅTTE, NI,
+            KNEKT, DAME, KONGE, ESS, TO, TI);
+
+    @ParameterizedTest(name = "{0} spillere med alle kombinasjoner av husregler")
+    @ValueSource(ints = {2, 3, 4, 5})
+    void helePartierBevarerAlleKortOgGirHverPlassÉnPlassering(int antall) {
+        var plasser = plasser(antall);
+        for (int valg = 0; valg < 16; valg++) {
+            var regler = new Idiotregler((valg & 1) != 0, (valg & 2) != 0, (valg & 4) != 0, (valg & 8) != 0);
+            var giver = plasser.get(valg % antall);
+            var kort = Testkort.stokket(100 * antall + valg);
+            var parti = new Idiot(plasser, giver, regler, kort);
+            var alle = Set.copyOf(kort);
+            if (regler.kortbytte()) {
+                for (var plass : plasser) {
+                    parti.bytt(plass, parti.visningFor(plass).hånd().getFirst().id(), 2);
+                    kontrollerKort(parti, alle);
+                    parti.meldKlar(plass);
+                }
+            }
+            var bord = parti.visningFor(giver);
+            assertThat(bord.påTur()).isEqualTo(plasser.get((valg + 1) % antall));
+            for (int trekk = 0; bord.fase() == SPILL; trekk++) {
+                assertThat(trekk).as("Parti med %s", regler).isLessThan(1000);
+                assertThat(bord.plasseringer()).doesNotContain(bord.påTur());
+                var min = parti.visningFor(bord.påTur());
+                spillTrekk(parti, min);
+                kontrollerKort(parti, alle);
+                bord = parti.visningFor(giver);
+            }
+            assertThat(bord.fase()).isEqualTo(FERDIG);
+            assertThat(bord.påTur()).isNull();
+            assertThat(bord.plasseringer()).containsExactlyInAnyOrderElementsOf(plasser);
+            var idiot = bord.plasseringer().getLast();
+            for (var plass : bord.plasser()) {
+                int igjen = plass.antallPåHånden() + plass.åpne().size() + plass.skjultePosisjoner().size();
+                assertThat(igjen > 0).isEqualTo(plass.plassId().equals(idiot));
+                assertThat(parti.visningFor(plass.plassId()).valg()).isEqualTo(Idiotvisning.Valg.INGEN);
+            }
+            assertThatIllegalArgumentException().isThrownBy(() -> parti.taInn(idiot));
+            var nytt = parti.nyttParti(Idiotregler.STANDARD).visningFor(giver);
+            assertThat(nytt.giver()).isEqualTo(plasser.get((valg + 1) % antall));
+            assertThat(nytt.plasseringer()).isEmpty();
+            assertThat(nytt.regler()).isEqualTo(Idiotregler.STANDARD);
+            assertThat(parti.visningFor(giver)).isEqualTo(bord);
+        }
+    }
+
+    @Test
+    void tilfeldigFørsteGiverBestemmerHvemSomBegynner() {
+        var plasser = plasser(5);
+        var parti = Idiot.start(plasser, Idiotregler.STANDARD);
+        plasser.forEach(parti::meldKlar);
+        var bord = parti.visningFor(plasser.getFirst());
+        assertThat(bord.giver()).isIn(plasser);
+        assertThat(bord.påTur()).isEqualTo(plasser.get((plasser.indexOf(bord.giver()) + 1) % plasser.size()));
+        assertThat(parti.alleKort()).hasSize(52).extracting(Kort::id).doesNotHaveDuplicates();
+    }
+
+    @ParameterizedTest(name = "Gå ut på {0}")
+    @EnumSource(value = Verdi.class, names = {"TO", "TI"})
+    void sisteSpesialkortGirTurenVidereSelvNårBunkenFjernes(Verdi verdi) {
+        var plasser = plasser(3);
+        var kort = Testkort.stokket(53);
+        // Alle tre får samme spesialverdi i den siste skjulte posisjonen.
+        var siste = kort.stream().filter(k -> k.verdi() == verdi).limit(3).toList();
+        kort.removeAll(siste);
+        kort.addAll(6, siste);
+        var parti = new Idiot(plasser, plasser.getLast(), new Idiotregler(false, true, true, true), kort);
+        for (int i = 0; i < 500; i++) {
+            var tur = parti.visningFor(plasser.getFirst()).påTur();
+            var før = parti.visningFor(tur);
+            if (!før.valg().kanSnu().equals(List.of(3))) {
+                spillTrekk(parti, før);
+                continue;
+            }
+            assertThat(parti.snu(tur, 3).verdi()).isEqualTo(verdi);
+            var etter = parti.visningFor(tur);
+            assertThat(etter.plasseringer()).containsExactly(tur);
+            assertThat(etter.påTur()).isEqualTo(plasser.get((plasser.indexOf(tur) + 1) % 3));
+            assertThat(etter.antallIKastebunken()).isEqualTo(verdi == TI ? 0 : før.antallIKastebunken() + 1);
+            return;
+        }
+        fail("Ingen kom til sitt siste skjulte kort");
+    }
+
+    @Test
+    void skjultePosisjonerErFasteOgEtMislykketKortMåSpillesFraHåndenSenere() {
+        var plasser = plasser(3);
+        var regler = new Idiotregler(false, true, false, true);
+        var kort = Testkort.stokket(42);
+        var parti = new Idiot(plasser, plasser.getLast(), regler, kort);
+        for (int i = 0; i < 500; i++) {
+            var tur = parti.visningFor(plasser.getFirst()).påTur();
+            if (tur == null) {
+                break;
+            }
+            var før = parti.visningFor(tur);
+            var valg = før.valg();
+            if (!valg.kanSnu().contains(2)) {
+                spillTrekk(parti, før);
+                continue;
+            }
+            assertThat(før.antallITrekkbunken()).isZero();
+            assertThat(før.hånd()).isEmpty();
+            assertThat(valg.kanTaInn()).isFalse();
+            assertThatIllegalArgumentException().isThrownBy(() -> parti.snu(tur, 4));
+            var snudd = parti.snu(tur, 2);
+            assertThat(snudd).isEqualTo(kort.get(3 + plasser.indexOf(tur)));
+            var etter = parti.visningFor(tur);
+            assertThat(etter.plasser().get(plasser.indexOf(tur)).skjultePosisjoner()).containsExactly(1, 3);
+            if (!etter.hånd().isEmpty()) {
+                assertThat(etter.hånd()).hasSize(før.antallIKastebunken() + 1).contains(snudd, før.øversteKort());
+                assertThat(etter.antallIKastebunken()).isZero();
+                assertThat(etter.påTur()).isNotEqualTo(tur);
+                while (!tur.equals(etter.påTur()) && etter.fase() == SPILL) {
+                    spillTrekk(parti, parti.visningFor(etter.påTur()));
+                    etter = parti.visningFor(tur);
+                }
+                assertThat(etter.påTur()).isEqualTo(tur);
+                assertThat(etter.valg().kanSnu()).isEmpty();
+                assertThatIllegalArgumentException().isThrownBy(() -> parti.snu(tur, 1));
+                return;
+            }
+        }
+        fail("Forventet et skjult kort som ikke passet");
+    }
+
+    private static void spillTrekk(Idiot parti, Idiotvisning min) {
+        var plass = min.minPlass();
+        var valg = min.valg();
+        if (!valg.spillbareKort().isEmpty()) {
+            var egne = min.plasser().stream().filter(p -> p.plassId().equals(plass)).findFirst().orElseThrow();
+            var kilde = min.hånd().isEmpty() ? egne.åpne().values() : min.hånd();
+            var lavest = kilde.stream().filter(k -> valg.spillbareKort().contains(k.id()))
+                    .min(Comparator.comparingInt(k -> PRIORITET.indexOf(k.verdi()))).orElseThrow();
+            var utspill = kilde.stream().filter(k -> k.verdi() == lavest.verdi()).map(Kort::id).toList();
+            parti.spill(plass, utspill);
+        } else if (!valg.kanSnu().isEmpty()) {
+            parti.snu(plass, valg.kanSnu().getFirst());
+        } else if (valg.kanSjanse()) {
+            parti.taSjansen(plass);
+        } else {
+            assertThat(valg.kanTaInn()).isTrue();
+            parti.taInn(plass);
+        }
+    }
+
+    private static void kontrollerKort(Idiot parti, Set<Kort> forventet) {
+        var alle = parti.alleKort();
+        assertThat(alle).hasSize(52);
+        assertThat(new HashSet<>(alle)).isEqualTo(forventet);
+    }
+
+    private static List<PlassId> plasser(int antall) {
+        return IntStream.range(0, antall).mapToObj(i -> new PlassId(new UUID(0, i))).toList();
+    }
+}

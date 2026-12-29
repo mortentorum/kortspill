@@ -1,0 +1,221 @@
+package no.kortspill.spill.idiot;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.Collections;
+import java.util.List;
+import java.util.UUID;
+import no.kortspill.kort.Kort;
+import no.kortspill.kort.Testkort;
+import no.kortspill.kort.Verdi;
+import no.kortspill.spill.PlassId;
+import org.junit.jupiter.api.Test;
+
+import static no.kortspill.kort.Verdi.*;
+import static no.kortspill.spill.idiot.Idiotregler.STANDARD;
+import static no.kortspill.spill.idiot.Idiotvisning.Fase.*;
+import static org.assertj.core.api.Assertions.*;
+
+class IdiotTest {
+    private static final PlassId KARI = new PlassId(new UUID(0, 1));
+    private static final PlassId OLA = new PlassId(new UUID(0, 2));
+    private static final PlassId PER = new PlassId(new UUID(0, 3));
+    private static final List<PlassId> PLASSER = List.of(KARI, OLA);
+    private final List<Kort> kort = Testkort.stokket(42);
+
+    @Test
+    void kreverToTilFemForskjelligePlasserOgEnGiverVedBordet() {
+        assertThatIllegalArgumentException().isThrownBy(() -> Idiot.start(List.of(), STANDARD));
+        assertThatIllegalArgumentException().isThrownBy(() -> Idiot.start(List.of(KARI), STANDARD));
+        assertThatIllegalArgumentException().isThrownBy(() -> Idiot.start(List.of(KARI, KARI), STANDARD));
+        var seks = java.util.stream.IntStream.range(0, 6).mapToObj(i -> new PlassId(new UUID(0, i))).toList();
+        assertThatIllegalArgumentException().isThrownBy(() -> Idiot.start(seks, STANDARD));
+        assertThatIllegalArgumentException().isThrownBy(() -> new Idiot(PLASSER, PER, STANDARD, kort));
+    }
+
+    @Test
+    void giverenDelerUtEttOmGangenFraPlassenTilVenstre() {
+        var parti = new Idiot(List.of(KARI, OLA, PER), OLA, STANDARD, kort);
+        var før = parti.visningFor(PER);
+        assertThat(før.giver()).isEqualTo(OLA);
+        assertThat(før.fase()).isEqualTo(KORTBYTTE);
+        assertThat(før.påTur()).isNull();
+        assertThat(før.antallITrekkbunken()).isEqualTo(25);
+        assertThat(før.hånd()).containsExactly(kort.get(18), kort.get(21), kort.get(24));
+        assertThat(før.plasser().get(2).åpne()).containsEntry(1, kort.get(9))
+                .containsEntry(2, kort.get(12)).containsEntry(3, kort.get(15));
+        assertThat(før.plasser()).allSatisfy(plass -> {
+            assertThat(plass.antallPåHånden()).isEqualTo(3);
+            assertThat(plass.skjultePosisjoner()).containsExactly(1, 2, 3);
+        });
+        parti.bytt(PER, kort.get(18).id(), 2);
+        parti.bytt(PER, kort.get(21).id(), 1);
+        assertThat(parti.visningFor(PER).hånd()).containsExactly(kort.get(12), kort.get(9), kort.get(24));
+        assertThat(parti.visningFor(OLA).plasser().get(2).åpne()).containsEntry(2, kort.get(18));
+        assertThat(før.hånd()).contains(kort.get(18));
+        parti.meldKlar(PER);
+        parti.meldKlar(OLA);
+        assertThatIllegalArgumentException().isThrownBy(() -> parti.bytt(PER, kort.get(24).id(), 3));
+        assertThatIllegalArgumentException().isThrownBy(() -> parti.meldKlar(PER));
+        assertThatIllegalArgumentException().isThrownBy(() -> parti.taSjansen(PER));
+        assertThat(parti.visningFor(PER).påTur()).isNull();
+        parti.meldKlar(KARI);
+        assertThat(parti.visningFor(KARI).påTur()).isEqualTo(PER);
+        assertThat(parti.visningFor(KARI).valg()).isEqualTo(Idiotvisning.Valg.INGEN);
+        assertThat(parti.alleKort()).containsExactlyInAnyOrderElementsOf(kort);
+    }
+
+    @Test
+    void personligeMeldingerViserBareEgenHåndOgÅpneKort() throws Exception {
+        var parti = start(STANDARD);
+        var json = new ObjectMapper();
+        for (var plass : PLASSER) {
+            var visning = parti.visningFor(plass);
+            var melding = json.readTree(json.writeValueAsBytes(visning));
+            var synlige = melding.findValuesAsText("id");
+            assertThat(melding.findValues("verdi")).hasSize(9);
+            assertThat(melding.findValues("sort")).hasSize(9);
+            assertThat(melding.findValues("skjultePosisjoner")).allSatisfy(
+                    posisjoner -> assertThat(posisjoner.toString()).isEqualTo("[1,2,3]"));
+            for (int i = 0; i < 52; i++) {
+                String id = kort.get(i).id().toString();
+                if ((i >= 6 && i < 12) || visning.hånd().contains(kort.get(i))) {
+                    assertThat(synlige).contains(id);
+                } else {
+                    assertThat(melding.toString()).doesNotContain(id);
+                }
+            }
+        }
+        assertThatIllegalArgumentException().isThrownBy(() -> parti.visningFor(PER));
+    }
+
+    @Test
+    void ugyldigeTrekkEndrerVerkenTurEllerKort() {
+        leggFra(12, FEM, NI, ESS);
+        var parti = start(STANDARD);
+        var før = PLASSER.stream().map(parti::visningFor).toList();
+        var fem = kort.get(12).id();
+        assertThatIllegalArgumentException().isThrownBy(() -> parti.spill(KARI, List.of()));
+        assertThatIllegalArgumentException().isThrownBy(() -> parti.spill(KARI, List.of(fem, fem)));
+        assertThatIllegalArgumentException().isThrownBy(() -> parti.spill(KARI, List.of(fem, kort.get(14).id())));
+        assertThatIllegalArgumentException().isThrownBy(() -> spill(parti, KARI, 13));
+        assertThatIllegalArgumentException().isThrownBy(() -> spill(parti, KARI, 6));
+        assertThatIllegalArgumentException().isThrownBy(() -> spill(parti, OLA, 13));
+        assertThatIllegalArgumentException().isThrownBy(() -> parti.taInn(KARI));
+        assertThatIllegalArgumentException().isThrownBy(() -> parti.snu(KARI, 1));
+        assertThatIllegalStateException().isThrownBy(() -> parti.nyttParti(STANDARD));
+        assertThat(PLASSER.stream().map(parti::visningFor).toList()).isEqualTo(før);
+        assertThat(parti.alleKort()).containsExactlyInAnyOrderElementsOf(kort);
+    }
+
+    @Test
+    void toerKanLeggesPåEssOgEtterfølgesAvEnTreer() {
+        leggFra(12, ESS, TO, TRE, KONGE);
+        var parti = start(STANDARD);
+        spill(parti, KARI, 12);
+        assertThatIllegalArgumentException().isThrownBy(() -> spill(parti, OLA, 15));
+        spill(parti, OLA, 13);
+        spill(parti, KARI, 14);
+        assertThat(parti.visningFor(OLA).antallIKastebunken()).isEqualTo(3);
+        assertThat(parti.visningFor(OLA).øversteKort()).isEqualTo(kort.get(14));
+    }
+
+    @Test
+    void tierFjernerBunkenOgGirNyttUtspillEtterPåfyll() {
+        leggFra(12, ESS, TI);
+        var parti = start(STANDARD);
+        spill(parti, KARI, 12);
+        spill(parti, OLA, 13);
+        var visning = parti.visningFor(OLA);
+        assertThat(visning.påTur()).isEqualTo(OLA);
+        assertThat(visning.hånd()).hasSize(3).contains(kort.get(19));
+        assertThat(visning.øversteKort()).isNull();
+        assertThat(visning.valg().spillbareKort()).hasSize(3);
+        assertThat(parti.alleKort()).containsExactlyInAnyOrderElementsOf(kort);
+    }
+
+    @Test
+    void fireLikeKanFordelesPåFlereSpillereOgSlåsAv() {
+        leggFra(12, NI, NI, NI, NI);
+        for (boolean fireLike : List.of(true, false)) {
+            var parti = start(new Idiotregler(true, true, true, fireLike));
+            parti.spill(KARI, List.of(kort.get(12).id(), kort.get(14).id()));
+            assertThat(parti.visningFor(KARI).hånd()).contains(kort.get(18), kort.get(19));
+            assertThat(parti.visningFor(OLA).likePåRad()).isEqualTo(2);
+            parti.spill(OLA, List.of(kort.get(13).id(), kort.get(15).id()));
+            assertThat(parti.visningFor(OLA).påTur()).isEqualTo(fireLike ? OLA : KARI);
+            assertThat(parti.visningFor(OLA).antallIKastebunken()).isEqualTo(fireLike ? 0 : 4);
+        }
+    }
+
+    @Test
+    void mislykketSjanseGirBådeKortetOgBunkenSelvOmManKunneSpilt() {
+        leggFra(12, DAME, ESS, FIRE, FEM, NI, SEKS, KONGE, TRE);
+        var parti = start(STANDARD);
+        spill(parti, KARI, 12);
+        assertThat(parti.taSjansen(OLA)).isEqualTo(kort.get(19));
+        assertThat(parti.visningFor(OLA).hånd()).hasSize(5).contains(kort.get(12), kort.get(19));
+        assertThat(parti.visningFor(KARI).påTur()).isEqualTo(KARI);
+        assertThat(parti.visningFor(KARI).antallIKastebunken()).isZero();
+    }
+
+    @Test
+    void vellykketSjanseMedTierGirNyTurOgBeholderHånden() {
+        leggFra(18, TI);
+        var parti = start(STANDARD);
+        var hånd = parti.visningFor(KARI).hånd();
+        assertThat(parti.taSjansen(KARI)).isEqualTo(kort.get(18));
+        var etter = parti.visningFor(KARI);
+        assertThat(etter.hånd()).isEqualTo(hånd);
+        assertThat(etter.påTur()).isEqualTo(KARI);
+        assertThat(etter.antallITrekkbunken()).isEqualTo(33);
+    }
+
+    @Test
+    void frivilligOpptakBeholderHåndenOgGirNesteSpillerTomBunke() {
+        leggFra(12, TRE, ESS);
+        var parti = start(STANDARD);
+        spill(parti, KARI, 12);
+        assertThat(parti.visningFor(OLA).valg().spillbareKort()).contains(kort.get(13).id());
+        parti.taInn(OLA);
+        assertThat(parti.visningFor(OLA).hånd()).hasSize(4).contains(kort.get(12), kort.get(13));
+        assertThat(parti.visningFor(KARI).øversteKort()).isNull();
+        assertThat(parti.visningFor(KARI).påTur()).isEqualTo(KARI);
+    }
+
+    @Test
+    void utenFrivilligOpptakMåSpillerenMangleLovligeKortForÅTaInn() {
+        leggFra(12, DAME, ESS, FIRE, FEM, NI, SEKS, TRE);
+        var parti = start(new Idiotregler(false, false, false, false));
+        assertThatIllegalArgumentException().isThrownBy(() -> parti.bytt(KARI, kort.get(12).id(), 1));
+        spill(parti, KARI, 12);
+        assertThatIllegalArgumentException().isThrownBy(() -> parti.taSjansen(OLA));
+        assertThatIllegalArgumentException().isThrownBy(() -> parti.taInn(OLA));
+        spill(parti, OLA, 13);
+        parti.taInn(KARI);
+        assertThat(parti.visningFor(KARI).hånd()).hasSize(5).contains(kort.get(12), kort.get(13));
+        assertThat(parti.visningFor(OLA).påTur()).isEqualTo(OLA);
+    }
+
+    private Idiot start(Idiotregler regler) {
+        var parti = new Idiot(PLASSER, OLA, regler, kort);
+        if (regler.kortbytte()) {
+            PLASSER.forEach(parti::meldKlar);
+        }
+        return parti;
+    }
+
+    private void spill(Idiot parti, PlassId plass, int indeks) {
+        parti.spill(plass, List.of(kort.get(indeks).id()));
+    }
+
+    // Med to spillere starter håndkortene på indeks 12 og trekkbunken på indeks 18.
+    private void leggFra(int start, Verdi... verdier) {
+        for (int i = 0; i < verdier.length; i++) {
+            var verdi = verdier[i];
+            int indeks = start + i;
+            var valgt = kort.stream().filter(k -> k.verdi() == verdi)
+                    .filter(k -> !kort.subList(start, indeks).contains(k)).findFirst().orElseThrow();
+            Collections.swap(kort, indeks, kort.indexOf(valgt));
+        }
+    }
+}

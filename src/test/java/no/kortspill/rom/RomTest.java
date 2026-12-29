@@ -1,0 +1,144 @@
+package no.kortspill.rom;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import no.kortspill.spill.idiot.Idiotregler;
+import no.kortspill.spill.idiot.Idiotvisning;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.*;
+
+class RomTest {
+    private static final class Fane implements Rom.Mottaker {
+        Rom.Visning sist;
+
+        public void leggIKø(Rom.Visning visning) {
+            sist = visning;
+        }
+
+        Rom.Handling handling(String type) {
+            return new Rom.Handling(UUID.randomUUID(), sist.steg(), type, null, null, null);
+        }
+    }
+
+    private final UUID vert = UUID.randomUUID();
+    private final UUID gjest = UUID.randomUUID();
+    private final Fane kari = new Fane();
+    private final Fane ola = new Fane();
+    private final Rom rom = new Rom("ABC123", vert, "Kari", Idiotregler.STANDARD);
+
+    private void samleSpillere() {
+        rom.kobleTil(vert, kari);
+        rom.bliMed(gjest, "Ola");
+        rom.kobleTil(gjest, ola);
+    }
+
+    @Test
+    void bareVertenKanVelgeReglerOgStarteMedToTilFemTilkoblede() {
+        rom.kobleTil(vert, kari);
+        rom.utfør(kari, kari.handling("START"));
+        assertThat(kari.sist.feil()).isNotBlank();
+        rom.bliMed(gjest, "Ola");
+        rom.utfør(kari, kari.handling("START"));
+        assertThat(kari.sist.spill()).isNull();
+        rom.kobleTil(gjest, ola);
+        rom.utfør(ola, ola.handling("START"));
+        assertThat(ola.sist.feil()).isNotBlank();
+        var utenBytte = new Idiotregler(false, true, false, true);
+        rom.utfør(ola, new Rom.Handling(UUID.randomUUID(), ola.sist.steg(), "REGLER", null, null, utenBytte));
+        assertThat(ola.sist.regler()).isEqualTo(Idiotregler.STANDARD);
+        rom.utfør(kari, new Rom.Handling(UUID.randomUUID(), kari.sist.steg(), "REGLER", null, null, utenBytte));
+        rom.utfør(kari, kari.handling("START"));
+        assertThat(ola.sist.spill().fase()).isEqualTo(Idiotvisning.Fase.SPILL);
+        rom.utfør(kari, new Rom.Handling(UUID.randomUUID(), kari.sist.steg(), "REGLER", null, null, Idiotregler.STANDARD));
+        assertThat(kari.sist.feil()).isNotBlank();
+        assertThat(kari.sist.spill().regler()).isEqualTo(utenBytte);
+        assertThatIllegalArgumentException().isThrownBy(() -> rom.bliMed(UUID.randomUUID(), "Per"));
+    }
+
+    @Test
+    void toFanerKanIkkeGjøreSammeTrekkToGanger() throws Exception {
+        samleSpillere();
+        rom.utfør(kari, kari.handling("START"));
+        var klar = ola.handling("KLAR");
+        rom.utfør(kari, kari.handling("KLAR"));
+        rom.utfør(ola, klar);
+        Fane spiller = kari.sist.minPlass().equals(kari.sist.spill().påTur()) ? kari : ola;
+        Fane kopi = new Fane();
+        var sjanse = spiller.handling("SJANSE");
+        rom.kobleTil(spiller == kari ? vert : gjest, kopi);
+        var start = new CountDownLatch(1);
+        try (var tråder = Executors.newVirtualThreadPerTaskExecutor()) {
+            var oppgaver = List.of(spiller, kopi).stream().map(fane -> tråder.submit(() -> {
+                start.await();
+                rom.utfør(fane, sjanse);
+                return true;
+            })).toList();
+            start.countDown();
+            for (var oppgave : oppgaver) oppgave.get();
+        }
+        assertThat(kopi.sist.bekreftet()).isEqualTo(sjanse.id());
+        assertThat(kopi.sist.spill().antallITrekkbunken()).isEqualTo(33);
+        rom.utfør(kopi, new Rom.Handling(UUID.randomUUID(), sjanse.steg(), "SJANSE", null, null, null));
+        assertThat(kopi.sist.feil()).isNotBlank();
+        assertThat(kopi.sist.spill().antallITrekkbunken()).isEqualTo(33);
+        rom.kobleFra(spiller);
+        assertThat(kopi.sist.deltakere()).allMatch(Rom.Deltaker::tilkoblet);
+    }
+
+    @Test
+    void bareRiktigØktFårTilbakeHåndenOgTrekket() throws Exception {
+        samleSpillere();
+        rom.utfør(kari, kari.handling("START"));
+        rom.utfør(ola, ola.handling("KLAR"));
+        rom.utfør(kari, kari.handling("KLAR"));
+        var før = kari.sist;
+        var ny = new Fane();
+        rom.kobleFra(kari);
+        assertThat(rom.kobleTil(UUID.randomUUID(), ny)).isFalse();
+        assertThat(ny.sist).isNull();
+        assertThat(ola.sist.deltakere().getFirst().tilkoblet()).isFalse();
+        assertThat(rom.kobleTil(vert, ny)).isTrue();
+        assertThat(ny.sist.spill()).isEqualTo(før.spill());
+        assertThat(ny.sist.steg()).isEqualTo(før.steg());
+        var melding = new ObjectMapper().writeValueAsString(ny.sist);
+        assertThat(melding).doesNotContain(vert.toString(), gjest.toString());
+        ola.sist.spill().hånd().forEach(k -> assertThat(melding).doesNotContain(k.id().toString()));
+        rom.utfør(kari, kari.handling("SJANSE"));
+        assertThat(ny.sist.spill()).isEqualTo(før.spill());
+    }
+
+    @Test
+    void romErUavhengigeOgBareTommeRomUtløper() {
+        samleSpillere();
+        var annet = new Rom("DEF456", vert, "Kari", Idiotregler.STANDARD);
+        var fane = new Fane();
+        annet.kobleTil(vert, fane);
+        var før = fane.sist;
+        rom.utfør(kari, kari.handling("START"));
+        assertThat(fane.sist).isSameAs(før);
+        var senere = Instant.now().plusSeconds(1801);
+        assertThat(annet.utløpt(senere)).isFalse();
+        annet.kobleFra(fane);
+        assertThat(annet.utløpt(senere)).isTrue();
+    }
+
+    @Test
+    void kontrollererOpphavOgAlleHusreglene() throws Exception {
+        assertThat(Romregister.gyldigOpphav("https://spill.example", "spill.example")).isTrue();
+        assertThat(Romregister.gyldigOpphav("https://annet.example", "spill.example")).isFalse();
+        assertThat(Romregister.gyldigOpphav("http://spill.example", "spill.example")).isFalse();
+        assertThat(Romregister.gyldigOpphav(null, "spill.example")).isFalse();
+        var json = new ObjectMapper();
+        var valg = json.valueToTree(Idiotregler.STANDARD);
+        assertThat(Romregister.regler(valg)).isEqualTo(Idiotregler.STANDARD);
+        assertThatIllegalArgumentException().isThrownBy(() -> Romregister.regler(json.createObjectNode()));
+        var ugyldig = json.createObjectNode().put("sjanse", 1).put("kortbytte", true)
+                .put("frivilligOpptak", false).put("fireLike", true);
+        assertThatIllegalArgumentException().isThrownBy(() -> Romregister.regler(ugyldig));
+    }
+}

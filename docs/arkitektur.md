@@ -6,6 +6,8 @@
 
 Første versjon lagrer alle partier i serverminnet. Spillerne kan koble seg til igjen så lenge rommet finnes. **Omstart av serverprosessen avslutter alle partier.** Tidsgrenser og rekkefølgen på spillene er foreløpige forslag.
 
+Se [utviklingsplanen](utviklingsplan.md) for hva som er ferdig. Første spillbare versjon har invitasjon med kode og lenke. QR-kode, romchat, venteliste, spillerbytte, pause og vertsskifte kommer i neste omgang.
+
 ## Språk og offentlig kildekode
 
 Vi bruker norsk bokmål i hele prosjektet. Det gjelder brukergrensesnitt, spilleregler, meldinger, dokumentasjon, kommentarer, tester og navn vi selv velger i koden. Etablerte egennavn og navn som kreves av språk, biblioteker og protokoller, beholder original skrivemåte.
@@ -89,6 +91,17 @@ Spillmodulen er vanlig Java uten avhengigheter til Quarkus eller WebSocket. Den 
 
 **Hvem kan handle nå?** La spillet oppgi lovlige handlinger per plass. Et utspill kan kreve én bestemt spiller, mens en meldefase kan vente på flere. Rommet trenger dermed ingen felles regel om at alle spiller etter tur.
 
+### Giver og spillerekkefølge
+
+**Verten styrer rommet. Giveren er den som deler ut kortene.** På nett utfører serveren selve utdelingen. Spillet knytter giverrollen til en plass (`plassId`) og bestemmer hvem som kan handle. Verten, giveren og spilleren på tur kan være tre forskjellige personer.
+
+Plassene har en fast rekkefølge rundt bordet med klokken. Plassen til venstre for giveren er den neste i denne rekkefølgen, også når nettklienten viser hver spiller nederst på sin egen skjerm. Vis giveren med en liten brikke merket «G» ved plassen. Ved spillerbytte følger giverrollen plassen. Verken gjenoppkobling eller vertsskifte flytter brikken.
+
+Hvert spill avgjør når giverrollen går videre og hvordan den påvirker meldinger og utspill. Et parti kan ha flere runder, og hver utdeling kan ha sin egen giver.
+
+- I [Idiot](spilleregler/idiot.md) er det én utdeling per parti. Spillet trekker tilfeldig blant plassene ved første parti. Spilleren til venstre for giveren begynner etter eventuelt kortbytte. Ved nytt parti i samme rom går giverrollen én plass videre med klokken. Behold derfor forrige givers plass til neste giver er valgt.
+- I Selbuvist kan giverrollen gå videre mellom rundene i samme parti. Spillet kan bruke giverens plass til å bestemme hvem som spiller ut til første stikk, også når alle melder samtidig.
+
 ## Poengskjema og romchat
 
 **Spillet regner, felleskomponenten viser.** Når en runde er avgjort, beregner spillet resultatet og leverer en valgfri tabell med radnavn, kolonner for spillere eller lag, delresultater, summer og eventuell vinner. Registrer resultatet én gang per parti og runde, også når en spiller sender samme svar på nytt.
@@ -100,6 +113,14 @@ Skjemaet følger partiet gjennom pauser og bytte av enhet. Behold sluttresultate
 **Chatten følger rommet.** Alle med plass kan skrive før, under og mellom partier. Bruk den samme WebSocket-forbindelsen som til spillet. Begrens hver melding til 300 tegn og behold de 100 siste meldingene i minnet. Serveren setter avsender og tidspunkt. Vis ren tekst, begrens meldingsfrekvensen og bruk meldings-ID for å unngå duplikater ved retur.
 
 ## Sanntid og drift
+
+**Nettklient og regler.** Vite bygger React-applikasjonen og leser [regelteksten](spilleregler/idiot.md) fra repoet ved bygging. Maven tar med `frontend/dist/` når katalogen finnes. Quarkus leverer nettsiden, også ved direkte besøk på romlenker og regelsider. Java-testene kan kjøres fra en ren utsjekk før nettklienten bygges.
+
+**Rom i første omgang.** `POST /api/rom` oppretter rom. På `/api/rom/{kode}` sjekker GET om økten har plass, og POST slipper spilleren inn før start. Spillerne beholder de samme plassene ved nytt parti. Flere faner med samme økt kan følge samme plass. Plassen er tilkoblet så lenge minst én forbindelse er åpen.
+
+**Trekk og bekreftelser.** Hver plass får et tilfeldig steg i den personlige visningen over `/api/rom/{kode}/spill`. Klienten sender steget tilbake sammen med en unik handlings-ID. Ved kortbytte endres bare steget til spilleren som handlet. Ved spillstart, nytt parti og hvert utspill endres alle steg, også ved ekstratur. Tilkoblinger endrer bare romversjonen. Dermed kan serveren avvise foreldede trekk selv om det er samme spillers tur igjen.
+
+Nettleseren beholder en ubekreftet handling i fanens `sessionStorage`. Ved retur sender den handlingen på nytt hvis steget fortsatt er gyldig og handlingen mangler bekreftelse. Serveren bekrefter siste ID på nytt uten å gjenta handlingen. Eldre handlinger har utløpte steg. Hver forbindelse har en avgrenset sendekø som tømmes utenfor romlåsen.
 
 **Tilgang.** Vanlige HTTP-kall oppretter rom og slipper deltakere inn. Rommene har ingen offentlig oversikt. En tilfeldig øktnøkkel i en egen `Secure`, `HttpOnly`, `SameSite=Lax`-informasjonskapsel uten delt domene knytter nettleseren til plassene dens. Kontroller `Origin` og romtilgang ved tilkobling, og begrens forsøk på å gjette romkoder og opprettelse av rom.
 
@@ -121,7 +142,7 @@ Foreslått opprydding er 30 minutter helt uten tilkoblede spillere. Ved lang ina
 
 Hold spilltilstanden uavhengig av nettverksforbindelser og database. Første versjon skriver ingen spilldata til disk. Ved en senere utvidelse kan rommet legge en uforanderlig kopi av siste tilstand i en avgrenset kø etter hver endring. En bakgrunnsjobb lagrer nyeste versjon per rom uten at spillerne må vente på disken.
 
-For å gjenoppta et parti trengs regler, plasser, vert, kortstokk i riktig rekkefølge, hender, fase, innsendte valg, poeng og informasjon som hindrer dobbeltførte trekk. Ved eventuell lagring må serveren også kunne kjenne igjen gyldige økter etter omstart. Utelat aktive forbindelser, chat og håndhistorikk. Etter omstart står partiet på pause til spillerne har fått tilbake plassene sine.
+For å gjenoppta et parti trengs regler, plasser i riktig rekkefølge, vert, giverens plass, kortstokk i riktig rekkefølge, hender, fase, innsendte valg, poeng og informasjon som hindrer dobbeltførte trekk. Ved eventuell lagring må serveren også kunne kjenne igjen gyldige økter etter omstart. Utelat aktive forbindelser, chat og håndhistorikk. Etter omstart står partiet på pause til spillerne har fått tilbake plassene sine.
 
 En eldre skriving må aldri overskrive en nyere versjon eller gjenopplive et slettet rom. Ved krasj kan de siste trekkene gå tapt. Vis derfor tydelig hvilken runde og tur som ble gjenopprettet.
 
@@ -129,7 +150,9 @@ En eldre skriving må aldri overskrive en nyere versjon eller gjenopplive et sle
 
 1. **Spill et helt parti Idiot på mobil.** Opprett rom, inviter med kode, lenke og QR-kode, velg standardregler eller en husregel og bruk chat. To rom skal fungere samtidig. Kontroller de faktiske meldingene i nettleseren for å bekrefte at ingen mottar skjulte kort.
 
-2. **Test gjenoppkobling og spillerbytte.** Bytt nett midt i et trekk. Gå deretter inn fra en ny telefon med samme navn på et fullt bord. Sjekk at hånden først vises etter at verten har byttet spiller, at poengene er beholdt og at den gamle fanen ikke kan gjøre trekk. Test også vertsskifte og at en spiller med gyldig økt kan få i gang et tomt bord igjen.
+   Spill flere partier etter hverandre. Kontroller at giverrollen går én plass videre med klokken for hvert parti, og at spilleren til venstre for giveren alltid begynner.
+
+2. **Test gjenoppkobling og spillerbytte.** Bytt nett midt i et trekk. Gå deretter inn fra en ny telefon med samme navn på et fullt bord. Sjekk at hånden først vises etter at verten har byttet spiller, at poengene er beholdt og at den gamle fanen ikke kan gjøre trekk. Test også vertsskifte og at en spiller med gyldig økt kan få i gang et tomt bord igjen. Sjekk at giverrollen blir på samme plass gjennom alle byttene.
 
 3. **Prøv Selbuvist og Idiot samtidig.** Bekreft at skjulte meldinger, valgt rundetall, poeng og chat tåler gjenoppkobling. En pause i ett rom skal ikke påvirke det andre. Prøv begge spillene gjennom mellomtjeneren, også etter bytte av intern port.
 

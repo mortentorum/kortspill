@@ -1,0 +1,30 @@
+# Kortbordet i Idiot
+
+Målet er at du med ett blikk ser hvem som har tur, hva som ligger øverst i kastebunken og hvilke kort de andre har på bordet. [Spillereglene](spilleregler/idiot.md) beskriver hvilke valg du kan gjøre.
+
+## Bordet sett fra din plass
+
+Du sitter alltid nederst. Motspillerne står i spillerekkefølge fra venstre mot høyre, med første spiller etter deg øverst til venstre. På smale skjermer fortsetter rekkefølgen på neste rad. Ved fem spillere får alle de tolv åpne motspillerkortene plass uten at du må åpne et panel.
+
+Hver spiller har tre faste kortplasser. Kanten av en kortbakside under et åpent kort viser at et skjult kort ligger der. Når det åpne kortet er brukt, ser du hele baksiden. Når begge er brukt, står plassen tom. Kortene skifter aldri posisjon for å fylle et hull.
+
+Brikken «G» viser hvem som er giver. Håndsymbolet ved navnet viser antall håndkort. En ramme markerer motspilleren som har tur. Teksten under bunkene viser hvem som skal spille, også når vi venter på en frakoblet spiller.
+
+## Velge og spille kort
+
+- Ved kortbytte velger du ett håndkort og ett åpent bordkort i valgfri rekkefølge. Bekreft med «Bytt kort». Du kan gjøre flere bytter før du velger «Jeg er klar».
+- Kort du kan spille, har en lys kant. Valgte kort løftes og får en hake. Trykk igjen for å velge bort. Et kort med en annen verdi erstatter utvalget. Bekreft med «Spill kort».
+- Et skjult kort velges etter plassering og snus først ved bekreftelse. Siste trekk beskriver kortet og om bunken ble tatt inn eller fjernet. Det siste trekket vises også ved sluttresultatet.
+- Bruk Tab og Enter eller mellomrom for å velge med tastatur. Regler åpnes over bordet og kan lukkes med Escape. Valgte kort blir stående mens du leser.
+
+## Størrelse og uttrykk
+
+Den grønne bakgrunnen har en svak tekstur. Lyse kort, mørke tall og røde symboler gir kontrast mot bordet. Fargeknappen veksler mellom to og fire kortfarger. Sortene har også hvert sitt symbol. Skrifttypene Fraunces og DM Sans leveres sammen med nettsiden.
+
+Motspillernes små kort viser verdien og symbolet midt på kortet. Håndkortene viser dem i hjørnene slik at de kan overlappe. Store hender kan rulles sidelengs uten at resten av bordet flytter seg. I liggende mobilformat deler motspillerne og bunkene venstre side, mens hånden og knappene står til høyre.
+
+Korte bevegelser viser hvilke kort som velges og når et kort lander på bunken. Når enheten ber om redusert bevegelse, slås overgangene av. Haken og teksten beskriver fortsatt hva som skjer.
+
+## Videre utprøving
+
+[Nettlesertestene](../frontend/tester/idiot.spec.ts) bruker Chromium med egne nettleserøkter, berøring og ulike skjermstørrelser. Ved utprøving på fysiske telefoner bør vi særlig vurdere lesbarheten av små kort, hvor lett det er å treffe riktig kort i en stor hånd, og om knappene er innen rekkevidde når nettleserens verktøylinje er synlig.

@@ -5,6 +5,8 @@
 /frontend/dist/
 /frontend/*.tsbuildinfo
 /frontend/.vite/
+/frontend/test-results/
+/frontend/playwright-report/
 
 # Lokale innstillinger, logger og nøkler
 .idea/

@@ -1,0 +1,139 @@
+import { useState } from 'react';
+import { Kortvisning, type Kort } from './Kortvisning';
+import type { Deltaker, Plass, Rom, Send, Spill } from './rom';
+import './bord.css';
+
+type Borddata = { rom: Rom; spill: Spill; send: Send; låst: boolean; fire: boolean };
+
+function Bordkort({ plass, fire, valgt = [], posisjon, valg, velg }: {
+  plass: Plass; fire: boolean; valgt?: string[]; posisjon?: number;
+  valg?: Spill['valg']; velg?: (nr: number, kort?: Kort) => void;
+}) {
+  return <div className="bordkort">{[1,2,3].map(nr => {
+    const kort = plass.åpne[nr];
+    const bakside = plass.skjultePosisjoner.includes(nr);
+    if (!kort && !bakside) return <span key={nr} className="tomplass" />;
+    const merket = posisjon === nr || !!(kort && valgt.includes(kort.id));
+    const lovlig = valg && (kort ? valg.kanBytte || valg.spillbareKort.includes(kort.id) : valg.kanSnu.includes(nr));
+    const innhold = <>
+      {bakside && kort && <span className="under" aria-hidden><Kortvisning /></span>}
+      <Kortvisning kort={kort} fireFarger={fire} skala={valg ? 1 : 0.65} />
+    </>;
+    return valg ? <button key={nr} className="kortvalg" aria-pressed={merket}
+      aria-label={kort ? undefined : 'Skjult kort ' + nr} disabled={!lovlig}
+      onClick={() => velg?.(nr, kort)}>{innhold}</button> :
+      <span className="kortplass" key={nr}>{innhold}</span>;
+  })}</div>;
+}
+
+function Navn({ deltaker, plass, spill, egen }: {
+  deltaker: Deltaker; plass: Plass; spill: Spill; egen?: boolean;
+}) {
+  const ferdig = spill.plasseringer.findIndex(p => p.id === plass.plassId.id);
+  return <div className="spillernavn">
+    {plass.plassId.id === spill.giver.id && <span className="giver" title="Giver" aria-label="Giver">G</span>}
+    <strong title={deltaker.navn}>{egen ? 'Du' : deltaker.navn}</strong>
+    {!deltaker.tilkoblet ? <small>Frakoblet</small> : ferdig >= 0 ? <small>{ferdig+1}. plass</small> :
+      spill.fase === 'KORTBYTTE' && plass.klar ? <small>✓ Klar</small> :
+        <span className="håndtall" aria-label={plass.antallPåHånden+' på hånden'}>{plass.antallPåHånden}</span>}
+  </div>;
+}
+
+export function sisteTrekk(rom: Rom) {
+  const trekk = rom.sisteTrekk;
+  if (!trekk) return '';
+  const hvem = trekk.plass.id === rom.minPlass.id ? 'Du' : rom.deltakere.find(d => d.plass.id === trekk.plass.id)?.navn;
+  if (trekk.type === 'TA_INN') return hvem + ' tok inn bunken';
+  const verb = trekk.type === 'SNU' ? ' snudde ' : trekk.type === 'SJANSE' ? ' sjanset og trakk ' : ' la ';
+  return hvem + verb + trekk.kort.join(' ') + (trekk.tokInn ? ' og tok inn bunken' : trekk.fjernet ? ' og fjernet bunken' : '');
+}
+
+const rang = ['TRE','FIRE','FEM','SEKS','SJU','ÅTTE','NI','KNEKT','DAME','KONGE','ESS','TO','TI'];
+
+function EgetOmråde({ rom, spill, send, fire, låst, egen, beskjed }: Borddata & { egen: Plass; beskjed: string }) {
+  const [valgt, settValgt] = useState<Kort[]>([]);
+  const [posisjon, settPosisjon] = useState<number>();
+  const { valg } = spill;
+  const bytte = spill.fase === 'KORTBYTTE';
+  const kanBytte = valg.kanBytte && valgt.length === 1 && posisjon !== undefined;
+  const hånd = [...spill.hånd].sort((a, b) => rang.indexOf(a.verdi) - rang.indexOf(b.verdi));
+  const markert = valgt.map(k => k.id);
+  function velg(kort: Kort) {
+    if (markert.includes(kort.id)) settValgt(valgt.filter(k => k.id !== kort.id));
+    else if (bytte || valgt[0]?.verdi !== kort.verdi) settValgt([kort]);
+    else settValgt([...valgt, kort]);
+  }
+  const velgBord = (nr: number, kort?: Kort) => {
+    if (bytte || !kort) settPosisjon(posisjon === nr ? undefined : nr);
+    else velg(kort);
+  };
+  const hjelp = !valg.kanBytte ? beskjed : kanBytte ? 'Bekreft byttet eller velg andre kort' :
+    valgt.length ? 'Velg et åpent kort å bytte med' : posisjon ? 'Velg et kort fra hånden' :
+      'Velg et håndkort og et bordkort for å bytte';
+  return <section className="eget" aria-label="Dine kort">
+    <div className="turtekst" aria-live="polite">
+      <h2>{bytte ? egen.klar ? 'Du er klar' : 'Bytt kort' : beskjed}</h2>
+      <span>{bytte ? hjelp : sisteTrekk(rom) || 'Spill ett eller flere kort med samme verdi'}</span>
+    </div>
+    <div className="egenplass">
+      <Navn deltaker={rom.deltakere.find(d => d.plass.id === rom.minPlass.id)!} plass={egen} spill={spill} egen />
+      <Bordkort plass={egen} fire={fire} valgt={markert} posisjon={posisjon} valg={valg} velg={velgBord} />
+    </div>
+    {hånd.length > 0 && <div className={'hånd' + (hånd.length > 6 ? ' mange' : '')} aria-label="Din hånd">
+      {hånd.map(kort => <button className="kortvalg" key={kort.id}
+        disabled={!valg.kanBytte && !valg.spillbareKort.includes(kort.id)}
+        aria-pressed={markert.includes(kort.id)} onClick={() => velg(kort)}>
+        <Kortvisning kort={kort} fireFarger={fire} />
+      </button>)}
+    </div>}
+    <div className="handlinger">
+      {bytte ? <>
+        <button disabled={!kanBytte || låst} onClick={() => posisjon && send({ type:'BYTT', kort: markert, posisjon })}>Bytt kort</button>
+        <button className="gull" disabled={!valg.kanMeldeKlar || låst || kanBytte}
+          onClick={() => send({ type: 'KLAR' })}>{egen.klar ? 'Klar ✓' : 'Jeg er klar'}</button>
+      </> : <>
+        <button disabled={!valg.kanTaInn || låst} onClick={() => send({ type: 'TA_INN' })}>Ta inn</button>
+        {spill.regler.sjanse && spill.antallITrekkbunken > 0 &&
+          <button disabled={!valg.kanSjanse || låst} onClick={() => send({ type: 'SJANSE' })}>Sjanse</button>}
+        {valg.kanSnu.length > 0 ? <button className="gull" disabled={!posisjon || låst}
+          onClick={() => posisjon && send({ type: 'SNU', posisjon })}>Snu kort</button> :
+          <button className="gull" disabled={!valgt.length || låst}
+            onClick={() => send({ type: 'SPILL', kort: markert })}>Spill {valgt.length || ''} kort</button>}
+      </>}
+    </div>
+  </section>;
+}
+
+export function Spillebord(data: Borddata) {
+  const { rom, spill, fire } = data;
+  const indeks = spill.plasser.findIndex(p => p.plassId.id === rom.minPlass.id);
+  const andre = [...spill.plasser.slice(indeks+1), ...spill.plasser.slice(0, indeks)];
+  const egen = spill.plasser[indeks];
+  const tur = rom.deltakere.find(d => d.plass.id === spill.påTur?.id);
+  const minTur = tur?.plass.id === rom.minPlass.id;
+  const venter = rom.deltakere.filter((_, i) => !spill.plasser[i].klar);
+  const { valg } = spill;
+  const beskjed = spill.fase === 'KORTBYTTE' ? 'Venter på ' + venter.map(d => d.navn).join(', ') :
+    !tur?.tilkoblet ? 'Venter på ' + tur?.navn : !minTur ? tur.navn + ' har tur' :
+    valg.kanSnu.length ? 'Velg et skjult kort' :
+    !valg.spillbareKort.length ? valg.kanSjanse ? 'Ta inn eller ta sjansen' : 'Ta inn bunken' : 'Din tur';
+  return <main className="spillebord">
+    <section aria-label="Motspillere" className={'motspillere antall-' + andre.length}>
+      {andre.map(p => <div key={p.plassId.id} className={'motspiller' + (tur?.plass.id === p.plassId.id ? ' aktiv' : '')}>
+        <Navn deltaker={rom.deltakere.find(d => d.plass.id === p.plassId.id)!} plass={p} spill={spill} />
+        <Bordkort plass={p} fire={fire} />
+      </div>)}
+    </section>
+    <section className="bunker" aria-label="Bunkene">
+      <div><span className={spill.antallITrekkbunken ? 'bunke stablet' : 'bunke tomplass'}>
+        {spill.antallITrekkbunken > 0 && <Kortvisning />}</span>
+        <span>Trekk · {spill.antallITrekkbunken}</span></div>
+      <div><span key={JSON.stringify(rom.sisteTrekk)} className={'bunke kast' +
+        (spill.øversteKort ? spill.antallIKastebunken > 1 ? ' stablet' : '' : ' tomplass')}>
+        {spill.øversteKort && <Kortvisning kort={spill.øversteKort} fireFarger={fire} />}
+        {spill.likePåRad > 1 && <b>{spill.likePåRad} like</b>}</span>
+        <span>Kast · {spill.antallIKastebunken}</span></div>
+    </section>
+    <EgetOmråde key={rom.steg} {...data} egen={egen} beskjed={beskjed} />
+  </main>;
+}

@@ -2,37 +2,49 @@
 
 Nettbaserte kortspill for vennegjenger. Målet er å kunne velge spill og husregler, dele en romkode eller en lenke og spille sammen uten konto.
 
-Prosjektet har en kortmodell med tester og React-komponenter for kort og romchat. Spill, nettside og kommunikasjon mellom spillere er ennå ikke implementert.
+Idiot kan spilles av 2–5 personer i nettleseren. Opprett et rom, velg husregler og del lenken eller romkoden. Rommene lever i serverminnet. Omstart avslutter alle partier.
 
-[Les arkitekturen](docs/arkitektur.md) for spillflyt, tilgang til kort, gjenoppkobling og teknologivalg.
+## Spilleregler og utvikling
+
+- [Slik spiller du Idiot](docs/spilleregler/idiot.md) forklarer spillet med eksempler og husregler.
+- [Utviklingsplanen](docs/utviklingsplan.md) viser veien til første spillbare versjon og hvordan vi skal teste på mobil og datamaskin.
+- [Arkitekturen](docs/arkitektur.md) beskriver spillflyt, tilgang til kort, gjenoppkobling og teknologivalg.
+- [Kortbordet](docs/design.md) viser hvordan du velger kort og hvordan bordet tilpasses små skjermer.
 
 ## Bygg og test
 
 Bruk JDK 25 og Node.js 26.15.1 med npm 11.21.3. Maven Wrapper henter Maven ved første kjøring.
 
-Kjør fra prosjektroten for å teste kortmodellen og bygge Quarkus-tjenesten.
+Kjør fra prosjektroten. Bygg nettklienten først slik at Maven pakker nettsiden og regelteksten sammen med Quarkus.
 
 ```sh
+(cd frontend && npm ci && npm run build)
 ./mvnw verify
+java -Dquarkus.http.host=127.0.0.1 -jar target/quarkus-app/quarkus-run.jar
 ```
 
-Bruk `mvnw.cmd` i Windows. Standardporten er 8091 og kan endres med `QUARKUS_HTTP_PORT`.
+Åpne [localhost:8091](http://localhost:8091). Prøv to plasser med et vanlig vindu og et privat vindu. Faner i samme nettleserøkt deler plass i rommet. Bruk `mvnw.cmd` i Windows. Porten kan endres med `QUARKUS_HTTP_PORT`. Utenfor lokal maskin må tjenesten ha HTTPS og WSS.
 
-Bygg nettkomponentene fra prosjektroten med følgende kommandoer.
+Under utvikling kan du kjøre `./mvnw quarkus:dev` fra roten og `npm run dev` fra `frontend/` i hver sin terminal. Vite videresender `/api` med WebSocket til port 8091. Bygg nettklienten og kjør Maven på nytt før du tester den pakkede versjonen.
+
+### Nettlesertester
+
+Etter bygging kan du kjøre Playwright fra `frontend/`. Første gang trenger du også Chromium.
 
 ```sh
-cd frontend
-npm ci
-npm run build
+npx playwright install chromium --only-shell
+npm test
 ```
 
-Bygget kontrollerer typene og skriver JavaScript og stilark til `frontend/dist/`.
+Testene starter den pakkede tjenesten på lokal port 8092 med egne rom. Den vanlige tjenesten på port 8091 kan kjøre samtidig.
 
 ## Prosjektstruktur
 
 - [Kortmodellen](src/main/java/no/kortspill/kort) støtter flere kortstokker og et valgfritt antall jokere. Kall `stokk()` før utdeling.
-- [Testene](src/test/java/no/kortspill/kort) kontrollerer blant annet at to like kort har hver sin identitet.
-- [Nettkomponentene](frontend/src) viser kort og meldinger. Et skjult kort vises uten kortdata.
+- [Spillmotoren for Idiot](src/main/java/no/kortspill/spill/idiot) håndterer utdeling, husregler, lovlige handlinger, personlige visninger og resultat.
+- [Testene](src/test/java/no/kortspill) kontrollerer blant annet kortidentitet, skjulte opplysninger og hele partier med alle kombinasjoner av husregler.
+- [Rom og nettkommunikasjon](src/main/java/no/kortspill/rom) håndterer plasser, økter og forbindelser.
+- [Nettklienten](frontend/src) viser venterom, regler, spillebord og resultat.
 - [Arbeidsreglene](AGENTS.md) beskriver språkvalg og hva som skal kontrolleres ved endringer.
 
 Apache Maven Wrapper er distribuert under [Apache License 2.0](.mvn/wrapper/LICENSE). Se [opphavsmerknaden](.mvn/wrapper/NOTICE).

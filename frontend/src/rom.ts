@@ -1,0 +1,111 @@
+import { useEffect, useRef, useState } from 'react';
+import type { Kort } from './Kortvisning';
+
+export const standard = { kortbytte: true, sjanse: true, frivilligOpptak: true, fireLike: true };
+export type Regler = typeof standard;
+export type Id = { id: string };
+export type Deltaker = { plass: Id; navn: string; tilkoblet: boolean };
+export type Plass = {
+  plassId: Id; klar: boolean; antallPåHånden: number;
+  åpne: Record<number, Kort | undefined>; skjultePosisjoner: number[];
+};
+export type Spill = {
+  fase: 'KORTBYTTE' | 'SPILL' | 'FERDIG'; giver: Id; påTur: Id | null; regler: Regler;
+  hånd: Kort[]; plasser: Plass[]; plasseringer: Id[];
+  antallITrekkbunken: number; antallIKastebunken: number; øversteKort: Kort | null; likePåRad: number;
+  valg: { kanBytte: boolean; kanMeldeKlar: boolean; spillbareKort: string[];
+    kanSnu: number[]; kanSjanse: boolean; kanTaInn: boolean };
+};
+export type Rom = {
+  kode: string; versjon: number; steg: string; bekreftet: string | null; feil: string | null;
+  vert: Id; minPlass: Id; deltakere: Deltaker[]; regler: Regler; spill: Spill | null;
+  sisteTrekk: { plass: Id; type: string; kort: string[]; tokInn: boolean; fjernet: boolean } | null;
+};
+export type Handling =
+  | { type: 'START' | 'KLAR' | 'SJANSE' | 'TA_INN' }
+  | { type: 'REGLER'; regler: Regler }
+  | { type: 'SPILL'; kort: string[] }
+  | { type: 'BYTT'; kort: string[]; posisjon: number }
+  | { type: 'SNU'; posisjon: number };
+export type Send = (handling: Handling) => void;
+
+export async function adgang(kode: string, data?: { navn: string; regler: Regler }) {
+  const svar = await fetch('/api/rom' + (kode ? '/' + encodeURIComponent(kode) : ''), data ? {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data),
+  } : {});
+  const resultat = await svar.json();
+  if (!svar.ok) throw new Error(resultat.feil ?? 'Kunne ikke åpne rommet.');
+  return resultat as { kode: string; harPlass: boolean };
+}
+
+type Forespørsel = Handling & { id: string; steg: string };
+
+export function brukRom(kode: string) {
+  const [rom, settRom] = useState<Rom>();
+  const [feil, settFeil] = useState('');
+  const [mistet, settMistet] = useState('');
+  const [tilkoblet, settTilkoblet] = useState(false);
+  const [venter, settVenter] = useState(false);
+  const forbindelse = useRef<WebSocket | null>(null);
+  const nøkkel = 'trekk-' + kode;
+  useEffect(() => {
+    let avsluttet = false;
+    let forsøk = 0;
+    let versjon = -1;
+    let tid: number;
+    function kobleTil() {
+      const protokoll = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const nett = new WebSocket(protokoll + '//' + location.host + '/api/rom/' + kode + '/spill');
+      forbindelse.current = nett;
+      let første = true;
+      nett.onmessage = hendelse => {
+        if (avsluttet) return;
+        const neste = JSON.parse(hendelse.data) as Rom;
+        if (neste.versjon < versjon) return;
+        versjon = neste.versjon;
+        forsøk = 0;
+        settTilkoblet(true);
+        settRom(neste);
+        settFeil(neste.feil ?? '');
+        const lagret = sessionStorage.getItem(nøkkel);
+        if (lagret) {
+          const sendt = JSON.parse(lagret) as Forespørsel;
+          if (sendt.id === neste.bekreftet || sendt.steg !== neste.steg || neste.feil) {
+            sessionStorage.removeItem(nøkkel);
+            settVenter(false);
+          } else if (første) {
+            settVenter(true);
+            nett.send(lagret);
+          }
+        }
+        første = false;
+      };
+      nett.onclose = hendelse => {
+        if (avsluttet) return;
+        settTilkoblet(false);
+        if ([4403, 4404].includes(hendelse.code)) {
+          sessionStorage.removeItem(nøkkel);
+          settMistet(hendelse.code === 4404 ? 'Rommet finnes ikke lenger.' : 'Du har ikke tilgang til rommet.');
+          return;
+        }
+        tid = window.setTimeout(kobleTil, Math.min(500 * 2 ** forsøk++, 8000));
+      };
+    }
+    kobleTil();
+    return () => {
+      avsluttet = true;
+      window.clearTimeout(tid);
+      forbindelse.current?.close();
+    };
+  }, [kode, nøkkel]);
+
+  const send: Send = handling => {
+    const nett = forbindelse.current;
+    if (!rom || !tilkoblet || nett?.readyState !== WebSocket.OPEN || sessionStorage.getItem(nøkkel)) return;
+    const melding = JSON.stringify({ ...handling, id: crypto.randomUUID(), steg: rom.steg });
+    sessionStorage.setItem(nøkkel, melding);
+    settVenter(true);
+    nett.send(melding);
+  };
+  return { rom, send, tilkoblet, venter, feil, mistet };
+}

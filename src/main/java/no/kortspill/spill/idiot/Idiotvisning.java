@@ -1,0 +1,28 @@
+package no.kortspill.spill.idiot;
+
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import no.kortspill.kort.Kort;
+import no.kortspill.spill.PlassId;
+
+/** Øyeblikksbilde for én plass. Bare mottakerens hånd er med. */
+public record Idiotvisning(
+        PlassId minPlass, PlassId giver, Fase fase, PlassId påTur,
+        int regelversjon, Idiotregler regler, List<Plass> plasser, List<Kort> hånd,
+        int antallITrekkbunken, int antallIKastebunken, Kort øversteKort, int likePåRad,
+        List<PlassId> plasseringer, Valg valg) {
+
+    public enum Fase { KORTBYTTE, SPILL, FERDIG }
+
+    /** Posisjonene 1–3 beholdes også når nabokort spilles ut. */
+    public record Plass(PlassId plassId, boolean klar, int antallPåHånden,
+                        Map<Integer, Kort> åpne, List<Integer> skjultePosisjoner) {}
+
+    /** Spillbare kort med samme verdi kan kombineres i ett utspill. */
+    public record Valg(boolean kanBytte, boolean kanMeldeKlar, List<UUID> spillbareKort,
+                       List<Integer> kanSnu, boolean kanSjanse, boolean kanTaInn) {
+        static final Valg INGEN = new Valg(false, false, List.of(), List.of(), false, false);
+        static final Valg KORTBYTTE = new Valg(true, true, List.of(), List.of(), false, false);
+    }
+}
