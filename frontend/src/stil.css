@@ -87,6 +87,7 @@ summary::-webkit-details-marker { display: none; }
 .midt .papir { width: min(100%,460px); display: grid; gap: 20px; text-align: center; }
 .etikett { font-size: .79rem; text-transform: uppercase; font-weight: 750; letter-spacing: .14em; }
 .venterom .etikett + h1 { margin-top: -10px; }
+.sluttresultat h2 { font-size: 1.5rem; margin-bottom: 4px; overflow-wrap: anywhere; }
 .invitasjon { display: grid; justify-items: center; background: #e9e9db; padding: 17px 10px 9px; border-radius: 14px; }
 .qr { display: grid; justify-items: center; gap: 10px; padding: 20px; overflow-wrap: anywhere; }
 .qr canvas { max-width: 100%; height: auto !important; border-radius: 10px; }

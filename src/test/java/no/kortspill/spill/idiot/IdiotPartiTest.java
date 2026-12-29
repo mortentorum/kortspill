@@ -24,6 +24,34 @@ class IdiotPartiTest {
     private static final List<Verdi> PRIORITET = List.of(TRE, FIRE, FEM, SEKS, SJU, ÅTTE, NI,
             KNEKT, DAME, KONGE, ESS, TO, TI);
 
+    @Test
+    void sisteSkjulteKortPåTomBunkeAvslutterPartietForBegge() {
+        var plasser = plasser(2);
+        var kari = plasser.getFirst();
+        var ola = plasser.getLast();
+        var parti = new Idiot(plasser, ola, Idiotregler.STANDARD, Testkort.stokket(40));
+        plasser.forEach(parti::meldKlar);
+        // Ola tar inn hver gang, slik at Kari alltid spiller på tom bunke.
+        while (!parti.visningFor(kari).valg().kanSnu().equals(List.of(2, 3))) {
+            spillTrekk(parti, parti.visningFor(kari));
+            if (parti.visningFor(ola).valg().kanTaInn()) parti.taInn(ola);
+        }
+        assertThat(parti.snu(kari, 2).verdi()).isEqualTo(SJU);
+        parti.taInn(ola);
+        assertThat(parti.visningFor(kari).antallIKastebunken()).isZero();
+        assertThat(parti.visningFor(kari).valg().kanSnu()).containsExactly(3);
+
+        parti.snu(kari, 3);
+
+        for (var plass : plasser) {
+            var resultat = parti.visningFor(plass);
+            assertThat(resultat.fase()).isEqualTo(FERDIG);
+            assertThat(resultat.påTur()).isNull();
+            assertThat(resultat.valg()).isEqualTo(Idiotvisning.Valg.INGEN);
+            assertThat(resultat.plasseringer()).containsExactly(kari, ola);
+        }
+    }
+
     @ParameterizedTest(name = "{0} spillere med alle kombinasjoner av husregler")
     @ValueSource(ints = {2, 3, 4, 5})
     void helePartierBevarerAlleKortOgGirHverPlassÉnPlassering(int antall) {
@@ -50,6 +78,11 @@ class IdiotPartiTest {
                 spillTrekk(parti, min);
                 kontrollerKort(parti, alle);
                 bord = parti.visningFor(giver);
+                var medKort = bord.plasser().stream()
+                        .filter(p -> p.antallPåHånden() > 0 || !p.åpne().isEmpty() || !p.skjultePosisjoner().isEmpty())
+                        .count();
+                assertThat(bord.fase()).as("Spillere med kort igjen: %d", medKort)
+                        .isEqualTo(medKort == 1 ? FERDIG : SPILL);
             }
             assertThat(bord.fase()).isEqualTo(FERDIG);
             assertThat(bord.påTur()).isNull();

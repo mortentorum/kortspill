@@ -68,7 +68,10 @@ function Venterom({ rom, send, låst, basisadresse }: { basisadresse: string; ro
   return <main className="midt"><div className="papir venterom">
     <span className="etikett">♠ &nbsp; Idiot</span>
     <h1>{ferdig ? 'Partiet er over' : 'Venterom'}</h1>
-    {ferdig ? <p>{sisteTrekk(rom)}</p> : <Invitasjon kode={rom.kode} basisadresse={basisadresse} />}
+    {ferdig ? <div className="sluttresultat" role="status">
+      <h2>{deltakere[0].plass.id === rom.minPlass.id ? 'Du' : deltakere[0].navn} vant!</h2>
+      <p>{sisteTrekk(rom)}</p>
+    </div> : <Invitasjon kode={rom.kode} basisadresse={basisadresse} />}
     <h3>{ferdig ? 'Resultat' : 'Ved bordet · ' + deltakere.length + ' av 5'}</h3>
     <ol>{deltakere.map((d, i) => <li key={d.plass.id}>
       {ferdig ? <b>{i+1}.</b> : <span className={'prikk' + (d.tilkoblet ? '' : ' borte')} />}

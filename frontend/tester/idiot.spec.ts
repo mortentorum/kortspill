@@ -221,6 +221,9 @@ async function spillFerdig(spillere: Awaited<ReturnType<typeof opprett>>) {
   const [vert] = spillere;
   for (let i = 0; i < 1000; i++) {
     const spill = vert.siste().spill!;
+    const medKort = spill.plasser.filter(p =>
+      p.antallPåHånden || Object.keys(p.åpne).length || p.skjultePosisjoner.length);
+    expect(spill.fase).toBe(medKort.length === 1 ? 'FERDIG' : 'SPILL');
     if (spill.fase === 'FERDIG') break;
     const aktiv = spillere.find(s => s.siste().minPlass.id === spill.påTur?.id)!;
     const før = aktiv.siste().versjon;
@@ -236,6 +239,10 @@ async function spillFerdig(spillere: Awaited<ReturnType<typeof opprett>>) {
   }
   for (const spiller of spillere) {
     await expect(spiller.side.getByText('Partiet er over')).toBeVisible();
+    const rom = spiller.siste();
+    const vinner = rom.spill!.plasseringer[0];
+    const hvem = vinner.id === rom.minPlass.id ? 'Du' : rom.deltakere.find(d => d.plass.id === vinner.id)!.navn;
+    await expect(spiller.side.getByRole('heading', { name: hvem + ' vant!' })).toBeInViewport();
     expect(spiller.siste().spill!.plasseringer).toEqual(vert.siste().spill!.plasseringer);
   }
 }

@@ -72,7 +72,7 @@ Hver gang du får kort på hånden igjen, må du spille dem ut før du kan forts
 
 Når du har spilt det siste kortet ditt og ikke har flere kort på hånden eller bordet, er du ferdig. Du kan gå ut på alle kort, også en toer eller en tier.
 
-Dere hopper over alle som er ferdige. Så snart bare én spiller har kort igjen, er partiet over. Den spilleren blir idiot.
+Er dere to, er partiet over straks én av dere går ut. Er dere flere, hopper dere over dem som er ferdige og spiller videre til bare én har kort igjen. Den siste blir idiot og skal ikke spille ut resten av kortene sine.
 
 > **Du går ut på en tier**
 >
