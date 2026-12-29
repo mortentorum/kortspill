@@ -6,7 +6,7 @@
 
 Første versjon lagrer alle partier i serverminnet. Spillerne kan koble seg til igjen så lenge rommet finnes. **Omstart av serverprosessen avslutter alle partier.** Tidsgrenser og rekkefølgen på spillene er foreløpige forslag.
 
-Se [utviklingsplanen](utviklingsplan.md) for hva som er ferdig. Første spillbare versjon har invitasjon med kode og lenke. Spillerne kan også bruke chat, invitere med QR-kode og overta en plass fra ventelisten.
+Se [utviklingsplanen](utviklingsplan.md) for hva som er ferdig. Spillerne kan invitere med kode, lenke og QR-kode, bruke romchat og overta en plass fra ventelisten. Verten kan bytte spillere, sette partiet på pause og gi rollen videre.
 
 ## Språk og offentlig kildekode
 

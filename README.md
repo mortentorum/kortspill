@@ -2,7 +2,14 @@
 
 Nettbaserte kortspill for vennegjenger. Målet er å kunne velge spill og husregler, dele en romkode eller en lenke og spille sammen uten konto.
 
-Idiot kan spilles av 2–5 personer i nettleseren. Opprett et rom, velg husregler og del lenken eller romkoden. Rommene lever i serverminnet. Omstart avslutter alle partier.
+Idiot kan spilles av 2–5 personer i nettleseren. Opprett et rom, velg husregler og del romkode, lenke eller QR-kode. Rommene lever i serverminnet. Omstart avslutter alle partier.
+
+## Ved bordet
+
+- Åpne snakkeboblen for å chatte. Bare spillere med plass ser kortbordet og chatten.
+- Åpne «Rom og spillere» med ikonet som viser to personer. Her kan alle hente en ny invitasjon. Verten kan sette spillet på pause, gi vertsrollen videre og avslutte partiet.
+- Ved nettbrudd kommer du tilbake med samme nettleserøkt. På ny telefon åpner du romlenken på nytt. Be verten velge «Bytt spiller» på den gamle plassen og bekrefte navnet ditt fra ventelisten. Du beholder kortene og turen.
+- Verten kan ta med ventende på ledige plasser ved neste utdeling. Etter 90 sekunder uten vert går rollen til neste tilkoblede spiller rundt bordet. Hvis alle faller ut, blir den første som kommer tilbake på en eksisterende plass, vert.
 
 ## Spilleregler og utvikling
 
@@ -29,6 +36,8 @@ java -Dquarkus.http.host=127.0.0.1 -jar target/quarkus-app/quarkus-run.jar
 
 Som standard bruker begge adressen i nettleseren. Sett `kortspill.basisadresse` i [application.properties](src/main/resources/application.properties) eller overstyr den ved oppstart med `KORTSPILL_BASISADRESSE=https://spill.example`. Bruk offentlig HTTPS-adresse uten sti. Nettleseren lager QR-koden lokalt. En telefon kan bare åpne invitasjonen hvis adressen leder til samme kjørende tjeneste. `localhost` på telefonen peker på telefonen selv.
 
+Ved drift bak en mellomtjener må den videresende opprinnelig `Host` med eventuell port og støtte WebSocket på `/api/rom/{kode}/spill`. Bruk samme prosess for hele rommet. Endring av basisadressen påvirker bare invitasjoner. API-kall og spillforbindelser bruker adressen spilleren besøker.
+
 ### Lokal utvikling
 
 Under utvikling kan du kjøre `./mvnw quarkus:dev` fra roten og `npm run dev` fra `frontend/` i hver sin terminal. Vite videresender `/api` med WebSocket til port 8091. Bygg nettklienten og kjør Maven på nytt før du tester den pakkede versjonen.
@@ -43,7 +52,7 @@ npx playwright install webkit
 npm test
 ```
 
-Testene starter den pakkede tjenesten på lokal port 8092 med egne rom. Den vanlige tjenesten på port 8091 kan kjøre samtidig.
+Testene starter den pakkede tjenesten på lokal port 8092 med egne rom. Den vanlige tjenesten på port 8091 kan kjøre samtidig. Testene dekker hele partier, kort på små skjermer, tilgang ved spillerbytte, pause, chat og avlesing av QR-koden. For å prøve en offentlig invitasjonsadresse lokalt kan du kjøre `KORTSPILL_BASISADRESSE=https://spill.example npm test -- invitasjon`. Testen leser av bildet i nettleseren uten å åpne lenken.
 
 ## Prosjektstruktur
 
