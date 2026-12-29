@@ -8,7 +8,8 @@ test('WebKit beholder samme plass i et rom opprettet i Chromium', async ({ page,
 
   const nettleser = await webkit.launch();
   try {
-    const gjest = await nettleser.newPage({ baseURL });
+    const gjest = await nettleser.newPage({ baseURL, isMobile: true, hasTouch: true,
+      viewport: { width: 390, height: 844 } });
     await gjest.goto(page.url());
     await gjest.getByLabel('Ditt navn').fill('Ola');
     await gjest.locator('form .primær').click();
@@ -22,7 +23,14 @@ test('WebKit beholder samme plass i et rom opprettet i Chromium', async ({ page,
     await expect(page.getByText('Ved bordet · 2 av 5')).toBeVisible();
     await page.getByText('Start spillet').click();
     await expect(gjest.getByText('Jeg er klar')).toBeVisible();
-    await gjest.getByText('Jeg er klar').click();
+    await gjest.locator('.hånd button').first().tap();
+    await gjest.getByRole('button', { name: 'Chat' }).tap();
+    await gjest.getByLabel('Melding', { exact: true }).fill('Klar!');
+    await gjest.getByRole('button', { name: 'Send melding' }).tap();
+    await expect(gjest.getByRole('log')).toContainText('Klar!');
+    await gjest.getByRole('button', { name: 'Lukk' }).tap();
+    await expect(gjest.locator('.hånd [aria-pressed=true]')).toHaveCount(1);
+    await gjest.getByText('Jeg er klar').tap();
     await page.getByText('Jeg er klar').click();
     await expect(gjest.getByText('Spill kort')).toBeVisible();
   } finally {

@@ -20,8 +20,8 @@ export function Invitasjon({ kode, basisadresse }: { kode: string; basisadresse:
     <button className="kode" aria-label={'Kopier romkode ' + kode} onClick={() => kopier(kode)}>
       {kode}<Ikon navn={kopiert === kode ? 'valgt' : 'kopier'} /></button>
     <button className="lenke" onClick={() => kopier(lenke)}><Ikon navn="del" />
-      {kopiert === lenke ? 'Lenken er kopiert' : 'Kopier invitasjonslenke'}</button>
-    <button className="lenke" onClick={() => settVisKode(true)}><Ikon navn="qr" /> Vis QR-kode</button>
+      {kopiert === lenke ? 'Kopiert!' : <span>Kopier <span className="lang">invitasjons</span>lenke</span>}</button>
+    <button className="lenke" onClick={() => settVisKode(true)}><Ikon navn="qr" /><span><span className="lang">Vis </span>QR-kode</span></button>
     {visKode && <Panel tittel="Inviter til rommet" lukk={() => settVisKode(false)}>
       <div className="qr">
         <QRCodeCanvas value={lenke} size={280} marginSize={4} level="M" role="img" aria-label="QR-kode til rommet" />

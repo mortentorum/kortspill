@@ -40,6 +40,12 @@ async function opprett(nettleser: Browser, antall: number, utenBytte = false) {
     await spiller.side.locator('.venterom').waitFor();
     spillere.push(spiller);
   }
+  if (antall === 5) {
+    await vert.side.setViewportSize({ width: 320, height: 568 });
+    await expect(vert.side.getByText('Start spillet')).toBeInViewport({ ratio: 1 });
+    await kontrollerBredde(vert.side);
+    await vert.side.setViewportSize({ width: 1366, height: 768 });
+  }
   await vert.side.getByText('Start spillet').click();
   await Promise.all(spillere.map(s => s.side.locator('.spillebord').waitFor()));
   return spillere;

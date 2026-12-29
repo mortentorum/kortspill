@@ -135,6 +135,16 @@ dialog .regeltekst { padding: 20px clamp(16px,4vw,32px); }
   .introduksjon h1 { font-size: 2.5rem; margin-top: 0; }
   .forside { gap: 14px; padding-top: 0; }
   .inngang { gap: 14px; padding: 18px; }
+  .romside:not(.spillside) .topp { height: 48px; }
+  .romside .midt { padding: 4px 12px 10px; }
+  .midt .venterom { gap: 12px; padding: 16px; }
+  .venterom h1 { font-size: 1.7rem; }
+  .venterom li { padding: 4px; }
+  .venterom .primær, .venterom .regelvalg summary { min-height: 46px; }
+  .venterom .invitasjon { grid-template-columns: 1fr 1fr; padding: 8px 4px 2px; }
+  .venterom .invitasjon > :not(.lenke) { grid-column: 1 / -1; }
+  .venterom .invitasjon .lenke { font-size: .875rem; gap: 4px; }
+  .venterom .invitasjon .lang { display: none; }
 }
 .rompanel { display: grid; gap: 12px; padding: clamp(14px,4vw,26px); overflow-wrap: anywhere; }
 .rompanel .rad { display: flex; gap: 10px; align-items: center; min-height: 42px; border-bottom: 1px solid #153e3426; }
