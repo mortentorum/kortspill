@@ -1,0 +1,136 @@
+# kortspill – arkitektur
+
+**`kortspill` er en norsk nettside for vennegjenger som vil spille kort uten å opprette konto.** Én serverprosess håndterer flere uavhengige rom samtidig. Serveren bruker Java, Quarkus, WebSockets Next og Maven. Nettklienten bruker React, TypeScript og Vite.
+
+**Rommet holder gruppen samlet. Spillet bestemmer reglene.** Rommet håndterer invitasjoner, plasser, vert, tilkoblinger og chat. Hvert spill eier kortene, fasene, husreglene og resultatene. Derfor kan en spiller bytte telefon uten å miste hånden, makkeren eller poengene sine.
+
+Første versjon lagrer alle partier i serverminnet. Spillerne kan koble seg til igjen så lenge rommet finnes. **Omstart av serverprosessen avslutter alle partier.** Tidsgrenser og rekkefølgen på spillene er foreløpige forslag.
+
+## Språk og offentlig kildekode
+
+Vi bruker norsk bokmål i hele prosjektet. Det gjelder brukergrensesnitt, spilleregler, meldinger, dokumentasjon, kommentarer, tester og navn vi selv velger i koden. Etablerte egennavn og navn som kreves av språk, biblioteker og protokoller, beholder original skrivemåte.
+
+Prosjektet kan bli offentlig på GitHub. Kode, dokumentasjon og eksempler skal kunne deles. Bruk oppdiktede eksempeldata. Hold hemmeligheter, personlige filstier og private driftsopplysninger utenfor Git.
+
+## Teknologi og versjoner
+
+Versjonsvalgene ble kontrollert 29. desember 2026. Java, Quarkus og Node.js følger utgaver med langtidsstøtte (LTS). De øvrige verktøyene følger stabile utgaver. Quarkus styrer versjonene på egne utvidelser og JUnit.
+
+| Komponent | Valgt versjon | Bruk |
+| --- | --- | --- |
+| [Java](https://www.oracle.com/java/technologies/downloads/) | **25 LTS** | [Eclipse Temurin 25.0.5.1+2](https://github.com/adoptium/temurin25-binaries/releases/tag/jdk-25.0.5.1+2) lokalt og på serveren. |
+| [Quarkus](https://quarkus.io/releases/) | **3.40.2.1 LTS** | Samme versjon for [plattformens avhengighetsliste og Maven-tillegg](https://quarkus.io/version/3.40/guides/maven-tooling/). WebSockets Next og REST Jackson følger plattformen. |
+| [Apache Maven](https://maven.apache.org/download.cgi) | **3.10.3** | [Maven Wrapper 3.4.0](https://maven.apache.org/tools/wrapper/download.cgi) bruker samme Maven-versjon lokalt og ved automatisk bygging. |
+| [Node.js](https://nodejs.org/en/download/archive/v26.15.1) | **26.15.1 LTS** | Bruk medfølgende npm 11.21.3 til utvikling og bygging av nettklienten. |
+| [React og React DOM](https://github.com/react/react/releases/tag/v19.3.1) | **19.3.1** | Hold begge pakkene på samme versjon. |
+| [TypeScript](https://registry.npmjs.org/typescript/latest) | **7.1.2** | Bruk streng typekontroll. |
+| [Vite](https://registry.npmjs.org/vite/latest) | **8.4.6** | Bruk [@vitejs/plugin-react 6.4.0](https://github.com/vitejs/vite-plugin-react/releases). |
+| [JUnit Jupiter](https://raw.githubusercontent.com/quarkusio/quarkus/3.40.2.1/bom/application/pom.xml) | **6.1.3** | Følger Quarkus via [quarkus-junit](https://quarkus.io/version/3.40/guides/getting-started-testing/). Bruk [AssertJ 3.27.7](https://github.com/assertj/assertj/releases) til testene. |
+
+Kjør bygg og tester før oppgraderinger tas inn. [Quarkus 3.40 har støtte til 30. september 2027](https://quarkus.io/releases/). Vurder neste utgave med langtidsstøtte i god tid før det.
+
+## Fra invitasjon til første trekk
+
+1. Kari skriver navnet sitt, velger Idiot og ser et ferdig regelsett. Hun kan endre enkelte husregler før hun trykker «Opprett rom». Hun blir automatisk vert.
+
+2. Forsiden viser ingen liste over rom. Kari deler romkoden `K7MT4P`, en lenke eller en QR-kode med vennene sine. Ola åpner lenken eller skriver koden på forsiden, velger navn og kommer inn i rommet.
+
+3. Alle ser hvem som er med og hvilke regler som gjelder. Når spillet har nok deltakere, trykker Kari «Start». Da låses reglene og antall plasser for partiet. Verten kan fortsatt bytte hvem som sitter på en plass.
+
+4. Etter partiet kan gruppen spille igjen i samme rom. Nye deltakere kan komme inn i rommet underveis og bli med i neste parti. Ingen trenger konto, passord eller app.
+
+## Når noen faller ut
+
+**Vi venter som standard.** Når spillet trenger svar fra en frakoblet spiller, viser bordet «Venter på Ola» og setter eventuelle frister for ham på pause. De andre kan fortsatt chatte og gjøre det spillet tillater.
+
+### Slik får Ola tilbake plassen
+
+1. **Med samme økt** kommer Ola automatisk tilbake på plassen sin, også etter bytte av nettverk eller IP-adresse. Serveren sender ham den oppdaterte hånden og spillstatusen. Verten trenger ikke gjøre noe.
+
+2. **Uten den gamle økten** bruker Ola den vanlige romkoden, lenken eller QR-koden og skriver samme navn eller et annet. Han kommer inn i rommet som ventende, selv om bordet er fullt. Verten ser for eksempel «Ola · frakoblet» ved bordet og «Ola · venter» i rommet.
+
+3. **Verten velger «Bytt spiller»** på den gamle plassen og velger Ola fra ventelisten. Ola overtar hånden, turen, poengene og tidligere valg. Samme funksjon kan brukes hvis en venn skal spille videre for ham.
+
+Bare spillere med plass får se spillet og chatten. Navnet er til visning. Hvis flere venter med samme navn, kan verten be den som skal inn, velge et tydeligere navn før byttet.
+
+### Hvem er vert?
+
+Den som oppretter rommet, blir vert og kan gi rollen videre, bytte spillere, starte et parti, sette det på pause og avslutte det. Verten får samme innsyn i kortene som en vanlig spiller.
+
+Hvis verten faller ut og fortsatt er borte etter 90 sekunder, overtar neste tilkoblede spiller i seterekkefølge. Den nye verten beholder rollen når den gamle kommer tilbake.
+
+Hvis hele bordet er frakoblet, blir den første som kommer tilbake med en gyldig økt for en av plassene, vert. Det gjelder så lenge rommet finnes. Ventende kan aldri bli vert i et pågående parti. Hvis ingen har en gyldig økt igjen, oppretter gruppen et nytt rom.
+
+### Én spiller per plass
+
+Hånd, tur og poeng følger en fast plassidentifikator (`plassId`). Ved spillerbytte sjekker serveren at verten fortsatt har rollen, at mottakeren venter i rommet og at plassen ikke har endret seg. Den flytter tilgangen i én operasjon. En gammel fane kan dermed verken gjøre trekk eller koble den nye spilleren fra.
+
+Vertens rettigheter gjelder bare i eget rom. Tjenesten har ingen brukerkontoer, sentral administrasjon, varige resultatlister eller håndhistorikk.
+
+## Hva hvert spill må kunne bestemme
+
+Spillmodulen er vanlig Java uten avhengigheter til Quarkus eller WebSocket. Den validerer spillertall og regelvalg, deler ut kort, behandler handlinger og lager en visning for hver deltaker. Klienten får vite hvilke handlinger spilleren kan velge. Serveren kontrollerer alltid valget på nytt.
+
+**Husregler finnes fra første spill.** Hver modul leverer et komplett standardsett, også når den ennå ikke har synlige valg. Nye valg beskrives med navn, forklaring, type, standardverdi og tillatte verdier. Et felles skjema kan vise dem under «Tilpass regler». Serveren kontrollerer kombinasjoner mot blant annet antall spillere. Ved start får partiet en låst kopi med regelversjon. Endringer gjelder neste parti.
+
+- **[Idiot](https://www.kortspillguiden.no/spill/idiot/)** har håndkort, åpne bordkort og skjulte bordkort. Når Ola velger det midterste skjulte kortet, sender mobilen bare posisjonen. Selv Ola får først vite verdien når serveren snur kortet.
+
+- **[Boms](https://www.kortspillguiden.no/spill/presidenten/)** kan bruke plasseringene fra forrige runde til å styre kortbytte. Antall jokere er et naturlig valg for verten.
+
+- **[Selbuvist](https://kortregler.no/selbuvist)** kan la alle melde stikk i skjul og vise meldingene samlet. Verten kan velge antall runder innenfor det spillet tillater.
+
+- **[Amerikaner](https://www.kortspilleren.no/regler/amerikaner/)** trenger meldinger, trumf og en makker som kan skifte fra runde til runde. Spillet avgjør når makkerens identitet blir synlig.
+
+- **[Femkamp](https://norske-kortspill.no/spill/femkamp)** kan skifte mål og poengregler mellom delspill mens gruppen beholder ett felles poengskjema.
+
+- **[Kontraktrummy (Contract Rummy)](https://www.pagat.com/rummy/ctrummy.html)** trenger to kortstokker, jokere og ulike kontrakter per runde. Liverpool er en mulig variant. Vi må avklare hvilke kontrakter og regler for å ta kort fra kastebunken gruppen bruker.
+
+**To spar ess må kunne skilles fra hverandre.** Gi hvert fysisk kort en unik ID i partiet, også hver joker. Skill kortets identitet fra verdi og sort. Hvert spill bestemmer kortrekkefølge og hva en joker kan erstatte. Skjulte kort vises som antall eller posisjoner uten identifiserende kortdata.
+
+**Hvem kan handle nå?** La spillet oppgi lovlige handlinger per plass. Et utspill kan kreve én bestemt spiller, mens en meldefase kan vente på flere. Rommet trenger dermed ingen felles regel om at alle spiller etter tur.
+
+## Poengskjema og romchat
+
+**Spillet regner, felleskomponenten viser.** Når en runde er avgjort, beregner spillet resultatet og leverer en valgfri tabell med radnavn, kolonner for spillere eller lag, delresultater, summer og eventuell vinner. Registrer resultatet én gang per parti og runde, også når en spiller sender samme svar på nytt.
+
+I Selbuvist kan en celle vise «Meldt 3 · Tok 3» og poengene for runden. Femkamp kan bruke én rad per delspill. Rummy kan rangere laveste sum først. Boms kan vise plasseringer, og Idiot kan nøye seg med et sluttresultat. Spillene bestemmer selv hvordan summer, delte plasser og seiersvilkår beregnes.
+
+Skjemaet følger partiet gjennom pauser og bytte av enhet. Behold sluttresultatet synlig til neste parti begynner. Ingen historikk på tvers av rom.
+
+**Chatten følger rommet.** Alle med plass kan skrive før, under og mellom partier. Bruk den samme WebSocket-forbindelsen som til spillet. Begrens hver melding til 300 tegn og behold de 100 siste meldingene i minnet. Serveren setter avsender og tidspunkt. Vis ren tekst, begrens meldingsfrekvensen og bruk meldings-ID for å unngå duplikater ved retur.
+
+## Sanntid og drift
+
+**Tilgang.** Vanlige HTTP-kall oppretter rom og slipper deltakere inn. Rommene har ingen offentlig oversikt. En tilfeldig øktnøkkel i en egen `Secure`, `HttpOnly`, `SameSite=Lax`-informasjonskapsel uten delt domene knytter nettleseren til plassene dens. Kontroller `Origin` og romtilgang ved tilkobling, og begrens forsøk på å gjette romkoder og opprettelse av rom.
+
+**Spillflyt.** Klienten sender handlinger over WebSocket. Etter hver godkjente endring sender serveren straks en komplett, personlig visning til hver spiller ved bordet. Ved gjenoppkobling brukes samme melding. Klienten viser siste versjon og forkaster eldre svar. Klienten trenger ikke spørre etter oppdateringer med faste mellomrom.
+
+**Samtidige trekk.** [Quarkus behandler normalt meldinger i rekkefølge per forbindelse](https://quarkus.io/guides/websockets-next-reference/). To spillere har hver sin forbindelse. Derfor behandler hvert rom én endring om gangen under en egen lås. Et parti Boms kan fortsette mens et annet bord behandler et trekk i Idiot. Serveren lager visningene under låsen og sender dem i rekkefølge uten å holde låsen mens den venter på nettet.
+
+Bruk samme handlings-ID ved nye forsøk. Serveren husker behandlede handlinger per plass og knytter dem til riktig parti og tur eller meldefase. Et gammelt trekk kan aldri brukes i en ny runde. To spillere kan melde samtidig selv om den første meldingen endrer bordets versjonsnummer. Hold chat og tilkoblingsstatus adskilt fra turen, slik at en ny chatmelding aldri gjør et lovlig trekk ugyldig.
+
+### Flere tjenester på samme server
+
+`kortspill` kjører som en egen tjeneste med eget vertsnavn, egen logg og egen konfigurasjon. Lytteadresse og port kan endres uten ny bygging med [Quarkus’ miljøvariabler](https://quarkus.io/guides/all-config/) `QUARKUS_HTTP_HOST` og `QUARKUS_HTTP_PORT`.
+
+La en mellomtjener håndtere HTTPS og WSS. Bruk relative API-adresser og nettleserens vertsnavn for spillforbindelsen, lenker og QR-koder. Mellomtjeneren må støtte [oppgradering til WebSocket](https://nginx.org/en/docs/http/websocket.html). Bruk ping og pong for å oppdage brutte forbindelser. Tidsgrensen for inaktivitet må være lengre enn intervallet mellom disse meldingene.
+
+Foreslått opprydding er 30 minutter helt uten tilkoblede spillere. Ved lang inaktivitet med åpne faner varsles deltakerne før sletting og kan velge «Behold rommet». Begrens antall rom, meldingsstørrelse og køer per forbindelse. Et utløpt eller tapt rom gir tydelig beskjed og valg om å opprette et nytt. Stopp automatiske nye tilkoblingsforsøk når rommet er borte.
+
+## Mulig utvidelse for å gjenoppta partier etter omstart
+
+Hold spilltilstanden uavhengig av nettverksforbindelser og database. Første versjon skriver ingen spilldata til disk. Ved en senere utvidelse kan rommet legge en uforanderlig kopi av siste tilstand i en avgrenset kø etter hver endring. En bakgrunnsjobb lagrer nyeste versjon per rom uten at spillerne må vente på disken.
+
+For å gjenoppta et parti trengs regler, plasser, vert, kortstokk i riktig rekkefølge, hender, fase, innsendte valg, poeng og informasjon som hindrer dobbeltførte trekk. Ved eventuell lagring må serveren også kunne kjenne igjen gyldige økter etter omstart. Utelat aktive forbindelser, chat og håndhistorikk. Etter omstart står partiet på pause til spillerne har fått tilbake plassene sine.
+
+En eldre skriving må aldri overskrive en nyere versjon eller gjenopplive et slettet rom. Ved krasj kan de siste trekkene gå tapt. Vis derfor tydelig hvilken runde og tur som ble gjenopprettet.
+
+## Hvordan vi kontrollerer at arkitekturen fungerer
+
+1. **Spill et helt parti Idiot på mobil.** Opprett rom, inviter med kode, lenke og QR-kode, velg standardregler eller en husregel og bruk chat. To rom skal fungere samtidig. Kontroller de faktiske meldingene i nettleseren for å bekrefte at ingen mottar skjulte kort.
+
+2. **Test gjenoppkobling og spillerbytte.** Bytt nett midt i et trekk. Gå deretter inn fra en ny telefon med samme navn på et fullt bord. Sjekk at hånden først vises etter at verten har byttet spiller, at poengene er beholdt og at den gamle fanen ikke kan gjøre trekk. Test også vertsskifte og at en spiller med gyldig økt kan få i gang et tomt bord igjen.
+
+3. **Prøv Selbuvist og Idiot samtidig.** Bekreft at skjulte meldinger, valgt rundetall, poeng og chat tåler gjenoppkobling. En pause i ett rom skal ikke påvirke det andre. Prøv begge spillene gjennom mellomtjeneren, også etter bytte av intern port.
+
+4. **Utvid én spillmodul om gangen.** Velg videre rekkefølge etter hva gruppen vil spille. Test to identiske kort og flere jokere i kortmodellen før Rummy. Avklar lokale regler med et eksempelparti per spill før poeng og lovlige handlinger låses.

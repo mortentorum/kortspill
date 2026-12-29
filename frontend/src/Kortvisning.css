@@ -1,0 +1,123 @@
+.kort {
+  box-sizing: border-box;
+  font-size: 16px;
+  position: relative;
+  width: 52px;
+  height: 74px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-weight: 600;
+  overflow: hidden;
+}
+
+.kort--forside {
+  background:
+    radial-gradient(ellipse at 30% 20%, #fff9e9 0%, #f2e9d0 40%, #dbcf9e 100%);
+  border: 1px solid rgba(30, 25, 15, 0.35);
+  box-shadow:
+    0 2px 5px rgb(0 0 0 / 25%),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.6),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.kort--forside::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.18;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.3  0 0 0 0 0.25  0 0 0 0 0.15  0 0 0 0.5 0'/></filter><rect width='100%' height='100%' filter='url(%23p)'/></svg>");
+  background-size: 120px 120px;
+}
+
+.kort--rød   { color: #b8342a; }
+.kort--svart { color: #1a1a1a; }
+.kort--blå  { color: #1c4f85; }
+.kort--grønn { color: #2d6b3a; }
+
+.kort--bakside {
+  background: repeating-linear-gradient(
+      45deg,
+      #174a2c 0px,
+      #174a2c 6px,
+      #0b241a 6px,
+      #0b241a 12px
+    );
+  border: 1px solid #8a6a28;
+  box-shadow:
+    0 2px 5px rgb(0 0 0 / 25%),
+    inset 0 0 0 2px #0e2418,
+    inset 0 0 0 3px #8a6a28,
+    inset 0 0 0 4px #0e2418;
+  position: relative;
+}
+
+.kort--bakside::after {
+  content: '♠';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #8a6a28;
+  font-size: 1.3em;
+  opacity: 0.8;
+}
+
+.kort__hjørne {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  font-family: Georgia, serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.kort__hjørne--øverst {
+  top: 3px;
+  left: 5px;
+}
+
+.kort__hjørne--nederst {
+  bottom: 3px;
+  right: 5px;
+  transform: rotate(180deg);
+}
+
+.kort__hjørne .kort__verdi {
+  font-size: 0.72em;
+}
+
+.kort__hjørne .kort__sort {
+  font-size: 0.62em;
+  margin-top: 1px;
+}
+
+.kort__midt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.55em;
+  line-height: 1;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.15));
+}
+
+.kort--lite .kort__hjørne {
+  display: none;
+}
+
+.kort--lite .kort__midt {
+
+  flex-direction: column;
+  font-size: 1em;
+  gap: 1px;
+}
+
+.kort--lite .kort__midt .kort__verdi { font-size: 1.05em; font-weight: 700; }
+.kort--lite .kort__midt .kort__sort { font-size: 1.15em; }

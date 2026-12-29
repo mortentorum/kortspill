@@ -1,0 +1,22 @@
+# Bygg og avhengigheter
+/target/
+/.quarkus/
+/frontend/node_modules/
+/frontend/dist/
+/frontend/*.tsbuildinfo
+/frontend/.vite/
+
+# Lokale innstillinger, logger og nøkler
+.idea/
+.vscode/
+*.iml
+.DS_Store
+.env
+.env.*
+!.env.example
+*.log
+*.db
+*.pem
+*.key
+*.p12
+*.jks
