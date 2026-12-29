@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import type { Kort } from '../src/Kortvisning';
 import type { Handling, Rom } from '../src/rom';
 
@@ -74,3 +74,59 @@ test.describe('Kortvalg på mobil', () => {
     await expect(page.getByRole('button', { name: 'Bytt kort' })).toBeEnabled();
   });
 });
+
+test('Dobbeltklikk på et valgt bordkort spiller det tilpassede utvalget én gang', async ({ page }) => {
+  const sendt = await visKort(page, [], storHånd.slice(0, 3));
+  const kort = page.locator('.egenplass button');
+  await kort.first().click();
+  await kort.nth(1).click();
+  await kort.last().dblclick();
+  await expect.poll(() => sendt).toMatchObject([{ type: 'SPILL', kort: ['KLØVERTRE', 'HJERTERTRE'] }]);
+});
+
+test('Raske tastetrykk velger og velger bort uten å spille', async ({ page }) => {
+  const sendt = await visKort(page, [storHånd[0]]);
+  const kort = page.locator('.hånd button');
+  await kort.press('Enter');
+  await kort.press('Enter');
+  await expect(kort).toHaveAttribute('aria-pressed', 'false');
+  expect(sendt).toHaveLength(0);
+});
+
+async function dobbelttrykk(kort: Locator) {
+  const { x, y } = (await kort.boundingBox())!;
+  // Trykk på samme sted mens kortet løftes.
+  await kort.page().touchscreen.tap(x + 20, y + 30);
+  await kort.page().touchscreen.tap(x + 20, y + 30);
+}
+
+for (const nettlesertype of ['chromium', 'webkit'] as const) {
+  test.describe('Dobbelttrykk i ' + nettlesertype, () => {
+    test.use({
+      page: async ({ playwright, baseURL }, bruk) => {
+        const nettleser = await playwright[nettlesertype].launch();
+        try {
+          await bruk(await nettleser.newPage({ baseURL, isMobile: true, hasTouch: true,
+            viewport: { width: 390, height: 844 } }));
+        } finally {
+          await nettleser.close();
+        }
+      },
+    });
+
+    test('To trykk på samme kort spiller alle like fra en stor hånd', async ({ page }) => {
+      const sendt = await visKort(page, storHånd);
+      await dobbelttrykk(page.locator('.hånd button').first());
+      await expect.poll(() => sendt).toMatchObject([{
+        type: 'SPILL', kort: ['KLØVERTRE', 'RUTERTRE', 'HJERTERTRE', 'SPARTRE'],
+      }]);
+    });
+
+    test('Dobbelttrykk på et skjult kort sender bare valgt posisjon', async ({ page }) => {
+      const sendt = await visKort(page, []);
+      await dobbelttrykk(page.getByRole('button', { name: 'Skjult kort 2' }));
+      await expect.poll(() => sendt).toMatchObject([{ type: 'SNU', posisjon: 2 }]);
+      expect(sendt[0]).not.toHaveProperty('kort');
+    });
+  });
+}

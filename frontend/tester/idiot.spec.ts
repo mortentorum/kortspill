@@ -229,7 +229,9 @@ async function spillFerdig(spillere: Awaited<ReturnType<typeof opprett>>) {
     const før = aktiv.siste().versjon;
     const valg = aktiv.siste().spill!.valg;
     const side = aktiv.side;
-    if (valg.spillbareKort.length || valg.kanSnu.length) {
+    if (valg.kanSnu.length === 1) {
+      await side.getByRole('button', { name: 'Skjult kort ' + valg.kanSnu[0] }).dblclick();
+    } else if (valg.spillbareKort.length || valg.kanSnu.length) {
       await side.locator('.eget .kortvalg:enabled').first().click();
       await side.locator('.handlinger .gull').click();
     } else {

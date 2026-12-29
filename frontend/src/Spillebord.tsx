@@ -1,13 +1,14 @@
-import { useState } from 'react';
+import { useRef, useState, type MouseEvent } from 'react';
 import { Kortvisning, type Kort } from './Kortvisning';
-import type { Deltaker, Plass, Rom, Send, Spill } from './rom';
+import type { Deltaker, Handling, Plass, Rom, Send, Spill } from './rom';
 import './bord.css';
 
 type Borddata = { rom: Rom; spill: Spill; send: Send; låst: boolean; fire: boolean };
+type Korttrykk = MouseEvent<HTMLButtonElement>;
 
 function Bordkort({ plass, fire, valgt = [], posisjon, valg, velg }: {
   plass: Plass; fire: boolean; valgt?: string[]; posisjon?: number;
-  valg?: Spill['valg']; velg?: (nr: number, kort?: Kort) => void;
+  valg?: Spill['valg']; velg?: (e: Korttrykk, nr: number, kort?: Kort) => void;
 }) {
   return <div className="bordkort">{[1,2,3].map(nr => {
     const kort = plass.åpne[nr];
@@ -21,7 +22,7 @@ function Bordkort({ plass, fire, valgt = [], posisjon, valg, velg }: {
     </>;
     return valg ? <button key={nr} className="kortvalg" aria-pressed={merket}
       aria-label={kort ? undefined : 'Skjult kort ' + nr} disabled={!lovlig}
-      onClick={() => velg?.(nr, kort)}>{innhold}</button> :
+      onClick={e => velg?.(e, nr, kort)}>{innhold}</button> :
       <span className="kortplass" key={nr}>{innhold}</span>;
   })}</div>;
 }
@@ -53,23 +54,39 @@ const rang = ['TRE','FIRE','FEM','SEKS','SJU','ÅTTE','NI','KNEKT','DAME','KONGE
 function EgetOmråde({ rom, spill, send, fire, låst, egen, beskjed }: Borddata & { egen: Plass; beskjed: string }) {
   const [valgt, settValgt] = useState<Kort[]>([]);
   const [posisjon, settPosisjon] = useState<number>();
+  const forrigeTrykk = useRef<{ knapp: HTMLButtonElement; tid: number; trekk: Handling } | null>(null);
   const { valg } = spill;
   const bytte = spill.fase === 'KORTBYTTE';
   const kanBytte = valg.kanBytte && valgt.length === 1 && posisjon !== undefined;
   const hånd = [...spill.hånd].sort((a, b) => rang.indexOf(a.verdi) - rang.indexOf(b.verdi));
   const markert = valgt.map(k => k.id);
-  function velg(kort: Kort) {
-    if (markert.includes(kort.id)) settValgt(valgt.filter(k => k.id !== kort.id));
-    else if (bytte) settValgt([kort]);
-    else if (valgt[0]?.verdi === kort.verdi) settValgt([...valgt, kort]);
-    else {
-      const kilde = hånd.length ? hånd : Object.values(egen.åpne);
-      settValgt(kilde.filter((k): k is Kort => k?.verdi === kort.verdi && valg.spillbareKort.includes(k.id)));
+  function dobbelttrykk(e: Korttrykk, trekk: Handling) {
+    const forrige = forrigeTrykk.current;
+    forrigeTrykk.current = null;
+    if (bytte || låst || e.detail === 0) return false;
+    if (forrige?.knapp === e.currentTarget && e.timeStamp - forrige.tid <= 350) {
+      send(forrige.trekk);
+      return true;
     }
+    forrigeTrykk.current = { knapp: e.currentTarget, tid: e.timeStamp, trekk };
+    return false;
   }
-  const velgBord = (nr: number, kort?: Kort) => {
-    if (bytte || !kort) settPosisjon(posisjon === nr ? undefined : nr);
-    else velg(kort);
+  function kortEtterTrykk(kort: Kort) {
+    if (markert.includes(kort.id)) return valgt.filter(k => k.id !== kort.id);
+    if (bytte) return [kort];
+    if (valgt[0]?.verdi === kort.verdi) return [...valgt, kort];
+    const kilde = hånd.length ? hånd : Object.values(egen.åpne);
+    return kilde.filter((k): k is Kort => k?.verdi === kort.verdi && valg.spillbareKort.includes(k.id));
+  }
+  function velg(e: Korttrykk, kort: Kort) {
+    const neste = kortEtterTrykk(kort);
+    // Ved dobbelttrykk på et valgt kort spiller vi utvalget fra før første trykk.
+    const utspill = markert.includes(kort.id) ? markert : neste.map(k => k.id);
+    if (!dobbelttrykk(e, { type: 'SPILL', kort: utspill })) settValgt(neste);
+  }
+  const velgBord = (e: Korttrykk, nr: number, kort?: Kort) => {
+    if (!bytte && kort) velg(e, kort);
+    else if (!dobbelttrykk(e, { type: 'SNU', posisjon: nr })) settPosisjon(posisjon === nr ? undefined : nr);
   };
   const hjelp = !valg.kanBytte ? beskjed : kanBytte ? 'Bekreft byttet eller velg andre kort' :
     valgt.length ? 'Velg et åpent kort å bytte med' : posisjon ? 'Velg et kort fra hånden' :
@@ -79,7 +96,7 @@ function EgetOmråde({ rom, spill, send, fire, låst, egen, beskjed }: Borddata 
       {rom.pause ? <><h2>Pause</h2><span>{rom.vert.id === rom.minPlass.id
         ? 'Fortsett fra «Rom og spillere»' : 'Venter på at verten fortsetter'}</span></> : <>
       <h2>{bytte ? egen.klar ? 'Du er klar' : 'Bytt kort' : beskjed}</h2>
-      <span>{bytte ? hjelp : sisteTrekk(rom) || 'Spill ett eller flere kort med samme verdi'}</span></>}
+      <span>{bytte ? hjelp : sisteTrekk(rom) || 'Trykk for å velge. Dobbelttrykk for å spille.'}</span></>}
     </div>
     <div className="egenplass" inert={rom.pause}>
       <Navn deltaker={rom.deltakere.find(d => d.plass.id === rom.minPlass.id)!} plass={egen} spill={spill} egen />
@@ -88,7 +105,7 @@ function EgetOmråde({ rom, spill, send, fire, låst, egen, beskjed }: Borddata 
     {hånd.length > 0 && <div className={'hånd' + (hånd.length > 6 ? ' mange' : '')} aria-label="Din hånd">
       {hånd.map(kort => <button className="kortvalg" key={kort.id}
         disabled={rom.pause || (!valg.kanBytte && !valg.spillbareKort.includes(kort.id))}
-        aria-pressed={markert.includes(kort.id)} onClick={() => velg(kort)}>
+        aria-pressed={markert.includes(kort.id)} onClick={e => velg(e, kort)}>
         <Kortvisning kort={kort} fireFarger={fire} />
       </button>)}
     </div>}
