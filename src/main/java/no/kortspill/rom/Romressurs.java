@@ -25,7 +25,8 @@ public class Romressurs {
         if (!tillatt()) return feil(429, "For mange forsøk. Vent litt.");
         var rom = register.finn(kode);
         if (rom == null) return feil(404, "Rommet finnes ikke lenger.");
-        return Response.ok(Map.of("basisadresse", invitasjon.basisadresse, "deltar", rom.deltar(Romregister.økt(nøkkel))))
+        return Response.ok(Map.of("basisadresse", invitasjon.basisadresse, "spillId", rom.spillId(),
+                        "deltar", rom.deltar(Romregister.økt(nøkkel))))
                 .header("Cache-Control", "no-store").build();
     }
 
@@ -60,7 +61,8 @@ public class Romressurs {
         }
         try {
             if (kode == null) {
-                kode = register.opprett(økt, navn, Romregister.regler(data.get("regler")));
+                var spill = Spillregister.opprett(data.path("spillId").textValue(), data.get("regler"));
+                kode = register.opprett(økt, navn, spill);
             } else {
                 var rom = register.finn(kode);
                 if (rom == null) return feil(404, "Fant ikke rommet. Kontroller koden.");

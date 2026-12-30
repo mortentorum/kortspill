@@ -30,7 +30,7 @@ function Forside({ invitasjon = '' }: { invitasjon?: string }) {
       if (venter) return;
       settVenter(true);
       try {
-        const svar = await adgang(bliMed ? kode : '', { navn, regler });
+        const svar = bliMed ? await adgang(kode, { navn }) : await adgang('', { navn, spillId: 'idiot', regler });
         location.assign('/rom/' + svar.kode);
       } catch (e) {
         settFeil(e instanceof Error ? e.message : 'Kunne ikke åpne rommet.');

@@ -64,10 +64,9 @@ public class Spillforbindelse {
                 kanal.rom.skriv(kanal, UUID.fromString(data.path("id").asText()), data.path("tekst").textValue());
                 return;
             }
-            if ("REGLER".equals(data.path("type").asText())) Romregister.regler(data.get("regler"));
             var handling = json.treeToValue(data, Rom.Handling.class);
             if (handling != null && handling.kort() != null &&
-                    (handling.kort().size() > 4 || handling.kort().stream().anyMatch(java.util.Objects::isNull))) {
+                    handling.kort().stream().anyMatch(java.util.Objects::isNull)) {
                 throw new IllegalArgumentException();
             }
             kanal.rom.utfør(kanal, handling);

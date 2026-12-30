@@ -43,7 +43,7 @@ Kjør bygg og tester før oppgraderinger tas inn. [Quarkus 3.40 har støtte til 
 
 ## Plan for spillvalg
 
-I dag kan vi spille Idiot. [Boms](spilleregler/boms.md) er neste spill. Dette er forslaget til hvordan vi utvider fra ett til flere spill.
+I dag tilbyr `GET /api/spill` bare Idiot. [Boms](spilleregler/boms.md) er neste spill. Forsiden og spillbytte i samme rom er planlagt til begge er spillbare.
 
 **Forsiden viser spillene.** Hvert spill får en trykkbar logo, navn, spillertall, en kort beskrivelse og en lenke til reglene. Behold kortviften for Idiot. For Boms foreslår vi kløver 3 med en gullkrone mellom en toer og en joker i samme stil. Logoen åpner `/spill/idiot` eller `/spill/boms` med dagens skjema for å opprette rom. «Bytt spill» lar spilleren velge på nytt i skjemaet og beholde navnet sitt.
 
@@ -64,10 +64,10 @@ Rommet har et valgt spill. Hvert parti har ett fast spill og ett låst regelsett
 3. **Venterom.** Rommet bruker modulens grenser ved innmelding, valg fra ventelisten og start. Vis bare valg for maskiner når spillet har en strategi. Verten kan justere husreglene før start. Modulen kontrollerer valgene mot de faktiske plassene ved start og låser reglene for hele partiet.
 4. **Spill.** Rommet behandler felles handlinger som pause og spillerbytte. Modulen tolker spilltrekk, kontrollerer dem og lager én personlig visning per plass. Nettklienten bruker `spillId` til å velge riktig bord, resultat og regeltekst. Ved gjenoppkobling brukes nøyaktig samme valg.
 
-### Hva må endres i dagens kode?
+### Skillet mellom rom og spill
 
-- Flytt tolkningen av Idiot-regler fra `Romregister` og spilltrekkene fra `Rom` til en egen del for Idiot. La nettlaget lese JSON og sende typede handlinger til vanlig Java. Rommet trenger å vite hvilke plasser som kan handle, hvilke steg som skal fornyes og om partiet er ferdig. Hvert spill bestemmer betydningen av et trekk.
-- Behold invitasjon, venteliste, chat, økter, meldingskø og låsing felles. Alle spill bruker samme format for romkoder og samme adressesti, `/api/rom/{kode}/spill`. Rommets gjeldende spillvalg avgjør hvilken modul som får behandle et godkjent trekk.
+- `Spillregister` oppretter ett `Romspill` per rom. `Idiotbord` tolker husregler og trekk, kaller spillmotoren i vanlig Java og velger maskinstrategi. Rommet trenger å vite hvilke plasser som kan handle, hvilke steg som skal fornyes og om partiet er ferdig. Hvert spill bestemmer betydningen av et trekk.
+- Behold invitasjon, venteliste, chat, økter, meldingskø og låsing felles. Alle spill bruker samme format for romkoder og samme adressesti, `/api/rom/{kode}/spill`. Rommets gjeldende spillvalg avgjør hvilken modul som godkjenner trekket.
 - Del typene i `frontend/src/rom.ts` i felles romdata og spillspesifikke regler, handlinger og visninger. La `spillId` avgjøre hvilke typer som hører sammen. Gjenbruk kortvisningen og la hvert spill ha sitt eget bord. Les `docs/spilleregler/<spillId>.md` ved bygging både for panelet ved bordet og for direkte besøk på `/spilleregler/<spillId>`.
 
 ## Når noen faller ut

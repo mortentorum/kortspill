@@ -21,7 +21,7 @@ export type Spill = {
 export type Rom = {
   fristMs: number | null; pause: boolean; ventende: Ventende[]; minId: string; meldinger: Chatmelding[]; chatfeil: string | null;
   kode: string; versjon: number; steg: string; bekreftet: string | null; feil: string | null;
-  vert: Id; minPlass: Id; deltakere: Deltaker[]; regler: Regler; spill: Spill | null;
+  spillId: 'idiot'; vert: Id; minPlass: Id; deltakere: Deltaker[]; regler: Regler; spill: Spill | null;
   sisteTrekk: { plass: Id; type: string; kort: string[]; tokInn: boolean; fjernet: boolean } | null;
 };
 export type Handling =
@@ -38,7 +38,7 @@ export type Handling =
   | { type: 'SNU'; posisjon: number };
 export type Send = (handling: Handling) => void;
 
-export async function adgang(kode: string, data?: { navn: string; regler: Regler }) {
+export async function adgang(kode: string, data?: { navn: string } | { navn: string; spillId: Rom['spillId']; regler: Regler }) {
   const adresse = '/api/rom' + (kode ? '/' + encodeURIComponent(kode) : '');
   const forespørsel = data ? {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data),
@@ -52,7 +52,7 @@ export async function adgang(kode: string, data?: { navn: string; regler: Regler
   throw new Error('Nettleseren må tillate informasjonskapsler for at du skal kunne bli med.');
 }
 
-type Venteside = Pick<Rom, 'kode' | 'versjon' | 'minId' | 'meldinger'> & {
+type Venteside = Pick<Rom, 'spillId' | 'kode' | 'versjon' | 'minId' | 'meldinger'> & {
   minPlass: null; steg: null; bekreftet: null; feil: null;
 };
 

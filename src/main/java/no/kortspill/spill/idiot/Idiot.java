@@ -19,6 +19,12 @@ import no.kortspill.spill.idiot.Idiotvisning.Valg;
 
 /** Ett parti. Rommet behandler én handling om gangen og sender bare personlige visninger. */
 public final class Idiot {
+    public static final int MINST = 2;
+    public static final int MAKS = 5;
+
+    public boolean ferdig() { return fase == Fase.FERDIG; }
+    public PlassId giver() { return giver; }
+
     private final List<PlassId> plasser;
     private final PlassId giver;
     private final Idiotregler regler;
@@ -67,7 +73,7 @@ public final class Idiot {
     }
 
     private static void kontrollerPlasser(List<PlassId> plasser) {
-        if (plasser.size() < 2 || plasser.size() > 5 || new HashSet<>(plasser).size() != plasser.size()) {
+        if (plasser.size() < MINST || plasser.size() > MAKS || new HashSet<>(plasser).size() != plasser.size()) {
             throw new IllegalArgumentException("Idiot krever 2–5 forskjellige plasser");
         }
     }

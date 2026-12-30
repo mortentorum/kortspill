@@ -28,6 +28,8 @@ class RomTest {
             sist = visning;
         }
 
+        Idiotvisning spill() { return (Idiotvisning) sist.spill(); }
+
         Rom.Handling handling(String type) {
             return new Rom.Handling(UUID.randomUUID(), sist.steg(), type, null, null, null);
         }
@@ -37,7 +39,7 @@ class RomTest {
     private final UUID gjest = UUID.randomUUID();
     private final Fane kari = new Fane();
     private final Fane ola = new Fane();
-    private final Rom rom = new Rom("ABC123", vert, "Kari", Idiotregler.STANDARD);
+    private final Rom rom = new Rom("ABC123", vert, "Kari", new Idiotbord());
 
     private void samleSpillere() {
         rom.kobleTil(vert, kari);
@@ -48,7 +50,7 @@ class RomTest {
     private final ArrayDeque<Runnable> kø = new ArrayDeque<>();
 
     private Rom medMaskiner(int antall) {
-        var bord = new Rom("ABC123", vert, "Kari", Idiotregler.STANDARD, Instant::now, new EnkelIdiotstrategi(), kø::add);
+        var bord = new Rom("ABC123", vert, "Kari", new Idiotbord(), Instant::now, kø::add);
         bord.kobleTil(vert, kari);
         for (int i = 0; i < antall; i++) bord.utfør(kari, kari.handling("LEGG_TIL_MASKIN"));
         return bord;
@@ -82,7 +84,7 @@ class RomTest {
         assertThat(kari.sist.feil()).isNotBlank();
         rom.utfør(kari, kari.handling("LEGG_TIL_MASKIN"));
         assertThat(kari.sist.feil()).isNotBlank();
-        assertThat(kari.sist.spill().plasser()).hasSize(4);
+        assertThat(kari.spill().plasser()).hasSize(4);
         rom.utfør(kari, kari.handling("AVSLUTT"));
     }
 
@@ -90,13 +92,13 @@ class RomTest {
     void pauseOgSpillerbytteForkasterPlanlagteTrekk() {
         var bord = medMaskiner(1);
         bord.utfør(kari, kari.handling("START"));
-        var før = kari.sist.spill();
+        var før = kari.spill();
         bord.skriv(kari, UUID.randomUUID(), "Hei!");
         assertThat(kø).hasSize(1);
         bord.utfør(kari, kari.handling("PAUSE"));
         bord.utfør(kari, kari.handling("FORTSETT"));
         kø.remove().run();
-        assertThat(kari.sist.spill()).isEqualTo(før);
+        assertThat(kari.spill()).isEqualTo(før);
         bord.bliMed(gjest, "Ola");
         bord.kobleTil(gjest, ola);
         var maskin = kari.sist.deltakere().getLast();
@@ -104,7 +106,7 @@ class RomTest {
                 maskin.deltakerId(), ola.sist.minId(), null));
         var overtatt = ola.sist;
         assertThat(overtatt.minPlass()).isEqualTo(maskin.plass());
-        assertThat(overtatt.spill().valg().kanBytte()).isTrue();
+        assertThat(ola.spill().valg().kanBytte()).isTrue();
         kø.remove().run();
         assertThat(ola.sist).isSameAs(overtatt);
         assertThat(kø).isEmpty();
@@ -114,13 +116,13 @@ class RomTest {
     void maskinerVenterPåMenneskerOgHolderIkkeRommetÅpent() {
         var bord = medMaskiner(2);
         bord.utfør(kari, kari.handling("START"));
-        var før = kari.sist.spill();
+        var før = kari.spill();
         bord.kobleFra(kari);
         kø.remove().run();
         kø.remove().run();
         assertThat(kø).isEmpty();
         bord.kobleTil(vert, kari);
-        assertThat(kari.sist.spill()).isEqualTo(før);
+        assertThat(kari.spill()).isEqualTo(før);
         assertThat(kø).hasSize(2);
         bord.kobleFra(kari);
         assertThat(bord.utløpt(Instant.now().plusSeconds(1801))).isTrue();
@@ -131,34 +133,34 @@ class RomTest {
         var bord = medMaskiner(4);
         bord.utfør(kari, kari.handling("START"));
         var strategi = new EnkelIdiotstrategi();
-        for (int i = 0; kari.sist.spill().fase() != Idiotvisning.Fase.FERDIG; i++) {
+        for (int i = 0; kari.spill().fase() != Idiotvisning.Fase.FERDIG; i++) {
             assertThat(i).isLessThan(1000);
             if (!kø.isEmpty()) {
                 kø.remove().run();
             } else {
-                var trekk = strategi.velg(kari.sist.spill());
+                var trekk = strategi.velg(kari.spill());
                 bord.utfør(kari, new Rom.Handling(UUID.randomUUID(), kari.sist.steg(), trekk.type().name(),
                         trekk.kort(), trekk.posisjon(), null));
                 assertThat(kari.sist.feil()).isNull();
             }
         }
-        assertThat(kari.sist.spill().plasseringer()).hasSize(5);
+        assertThat(kari.spill().plasseringer()).hasSize(5);
         assertThat(kø).isEmpty();
         var deltakere = kari.sist.deltakere();
-        var giver = kari.sist.spill().giver();
+        var giver = kari.spill().giver();
         var indeks = deltakere.stream().map(Rom.Deltaker::plass).toList().indexOf(giver);
         var neste = deltakere.get((indeks + 1) % 5);
         bord.utfør(kari, fjern(deltakere.get(indeks == 0 ? 2 : indeks).deltakerId()));
-        assertThat(kari.sist.spill()).isNull();
+        assertThat(kari.spill()).isNull();
         bord.utfør(kari, kari.handling("START"));
-        assertThat(kari.sist.spill().giver()).isEqualTo(neste.plass());
-        assertThat(kari.sist.spill().plasser()).hasSize(4);
+        assertThat(kari.spill().giver()).isEqualTo(neste.plass());
+        assertThat(kari.spill().plasser()).hasSize(4);
     }
 
     @Test
     void varslerFørSlettingOgLarEnSpillerBeholdeRommet() {
         var nå = new java.util.concurrent.atomic.AtomicReference<>(Instant.EPOCH);
-        var bord = new Rom("ABC123", vert, "Kari", Idiotregler.STANDARD, nå::get);
+        var bord = new Rom("ABC123", vert, "Kari", new Idiotbord(), nå::get, kø::add);
         bord.kobleTil(vert, kari);
         bord.bliMed(gjest, "Ola");
         bord.kobleTil(gjest, ola);
@@ -193,7 +195,7 @@ class RomTest {
     @Test
     void vertenSkifterEtterNittiSekunderUtenÅpneFanerOgVedReturTilTomtBord() {
         var start = Instant.EPOCH;
-        var bord = new Rom("ABC123", vert, "Kari", Idiotregler.STANDARD, () -> start);
+        var bord = new Rom("ABC123", vert, "Kari", new Idiotbord(), () -> start, kø::add);
         var kopi = new Fane();
         bord.kobleTil(vert, kari);
         bord.kobleTil(vert, kopi);
@@ -204,7 +206,7 @@ class RomTest {
         bord.bliMed(tredje, "Per");
         bord.kobleTil(tredje, per);
         bord.utfør(kari, kari.handling("START"));
-        var før = ola.sist.spill();
+        var før = ola.spill();
         bord.kobleFra(kari);
         bord.vedlikehold(start.plusSeconds(91));
         assertThat(ola.sist.vert()).isEqualTo(kari.sist.minPlass());
@@ -215,7 +217,7 @@ class RomTest {
         assertThat(ola.sist.vert()).isEqualTo(ola.sist.minPlass());
         bord.kobleTil(vert, kari);
         assertThat(kari.sist.vert()).isEqualTo(ola.sist.minPlass());
-        assertThat(ola.sist.spill()).isEqualTo(før);
+        assertThat(ola.spill()).isEqualTo(før);
         var venter = UUID.randomUUID();
         bord.bliMed(venter, "Lise");
         bord.kobleTil(venter, new Fane());
@@ -236,7 +238,7 @@ class RomTest {
             rom.utfør(ola, ola.handling(type));
             assertThat(ola.sist.feil()).isNotBlank();
         }
-        var før = ola.sist.spill();
+        var før = ola.spill();
         var gammel = ola.handling("KLAR");
         rom.utfør(kari, kari.handling("PAUSE"));
         rom.utfør(ola, ola.handling("KLAR"));
@@ -251,7 +253,7 @@ class RomTest {
         rom.utfør(ola, ola.handling("FORTSETT"));
         rom.utfør(ola, gammel);
         assertThat(ola.sist.feil()).isNotBlank();
-        assertThat(ola.sist.spill()).isEqualTo(før);
+        assertThat(ola.spill()).isEqualTo(før);
     }
 
     @Test
@@ -266,7 +268,7 @@ class RomTest {
         var økt = UUID.randomUUID();
         rom.bliMed(økt, "Ola");
         rom.kobleTil(økt, ny);
-        assertThat(ny.sist.spill()).isNull();
+        assertThat(ny.spill()).isNull();
         assertThat(ny.sist.meldinger()).isEmpty();
         assertThat(ny.sist.deltakere()).isEmpty();
         assertThat(ola.sist.ventende()).isEmpty();
@@ -276,28 +278,28 @@ class RomTest {
         var til = ny.sist.minId();
         rom.utfør(ola, new Rom.Handling(UUID.randomUUID(), før.steg(), "BYTT_SPILLER", null, null, null, fra, til, null));
         assertThat(ola.sist.feil()).isNotBlank();
-        assertThat(ny.sist.spill()).isNull();
+        assertThat(ny.spill()).isNull();
         var bytte = new Rom.Handling(UUID.randomUUID(), kari.sist.steg(), "BYTT_SPILLER", null, null, null, fra, til, null);
         rom.utfør(kari, bytte);
-        assertThat(ny.sist.spill()).isEqualTo(før.spill());
+        assertThat(ny.spill()).isEqualTo(før.spill());
         assertThat(ny.sist.minPlass()).isEqualTo(før.minPlass());
         assertThat(ny.sist.steg()).isNotEqualTo(før.steg());
         assertThat(ny.sist.meldinger().getFirst().avsenderId()).isNotEqualTo(til);
-        assertThat(ola.sist.spill()).isNull();
+        assertThat(ola.spill()).isNull();
         assertThat(kopi.sist.meldinger()).isEmpty();
         var ventevisning = kopi.sist;
         rom.utfør(ola, gammelHandling);
         rom.skriv(kopi, UUID.randomUUID(), "Ikke tillatt");
         rom.kobleFra(ola);
         rom.kobleTil(gjest, ola);
-        assertThat(ola.sist.spill()).isNull();
-        assertThat(ny.sist.spill()).isEqualTo(før.spill());
+        assertThat(ola.spill()).isNull();
+        assertThat(ny.spill()).isEqualTo(før.spill());
         assertThat(ny.sist.deltakere()).allMatch(Rom.Deltaker::tilkoblet);
         assertThat(ny.sist.meldinger()).hasSize(1);
         rom.utfør(kari, new Rom.Handling(UUID.randomUUID(), kari.sist.steg(), "BYTT_SPILLER", null, null, null, fra, til, null));
         assertThat(kari.sist.feil()).isNotBlank();
         rom.utfør(ny, ny.handling("KLAR"));
-        assertThat(ny.sist.spill().valg().kanMeldeKlar()).isFalse();
+        assertThat(ny.spill().valg().kanMeldeKlar()).isFalse();
         assertThat(kopi.sist).isSameAs(ventevisning);
     }
 
@@ -356,19 +358,20 @@ class RomTest {
         assertThat(kari.sist.feil()).isNotBlank();
         rom.bliMed(gjest, "Ola");
         rom.utfør(kari, kari.handling("START"));
-        assertThat(kari.sist.spill()).isNull();
+        assertThat(kari.spill()).isNull();
         rom.kobleTil(gjest, ola);
         rom.utfør(ola, ola.handling("START"));
         assertThat(ola.sist.feil()).isNotBlank();
+        var json = new ObjectMapper();
         var utenBytte = new Idiotregler(false, true, false, true, false);
-        rom.utfør(ola, new Rom.Handling(UUID.randomUUID(), ola.sist.steg(), "REGLER", null, null, utenBytte));
+        rom.utfør(ola, new Rom.Handling(UUID.randomUUID(), ola.sist.steg(), "REGLER", null, null, json.valueToTree(utenBytte)));
         assertThat(ola.sist.regler()).isEqualTo(Idiotregler.STANDARD);
-        rom.utfør(kari, new Rom.Handling(UUID.randomUUID(), kari.sist.steg(), "REGLER", null, null, utenBytte));
+        rom.utfør(kari, new Rom.Handling(UUID.randomUUID(), kari.sist.steg(), "REGLER", null, null, json.valueToTree(utenBytte)));
         rom.utfør(kari, kari.handling("START"));
-        assertThat(ola.sist.spill().fase()).isEqualTo(Idiotvisning.Fase.SPILL);
-        rom.utfør(kari, new Rom.Handling(UUID.randomUUID(), kari.sist.steg(), "REGLER", null, null, Idiotregler.STANDARD));
+        assertThat(ola.spill().fase()).isEqualTo(Idiotvisning.Fase.SPILL);
+        rom.utfør(kari, new Rom.Handling(UUID.randomUUID(), kari.sist.steg(), "REGLER", null, null, json.valueToTree(Idiotregler.STANDARD)));
         assertThat(kari.sist.feil()).isNotBlank();
-        assertThat(kari.sist.spill().regler()).isEqualTo(utenBytte);
+        assertThat(kari.spill().regler()).isEqualTo(utenBytte);
         rom.bliMed(UUID.randomUUID(), "Per");
         assertThat(kari.sist.deltakere()).hasSize(2);
     }
@@ -380,7 +383,7 @@ class RomTest {
         var klar = ola.handling("KLAR");
         rom.utfør(kari, kari.handling("KLAR"));
         rom.utfør(ola, klar);
-        Fane spiller = kari.sist.minPlass().equals(kari.sist.spill().påTur()) ? kari : ola;
+        Fane spiller = kari.sist.minPlass().equals(kari.spill().påTur()) ? kari : ola;
         Fane kopi = new Fane();
         var sjanse = spiller.handling("SJANSE");
         rom.kobleTil(spiller == kari ? vert : gjest, kopi);
@@ -395,10 +398,10 @@ class RomTest {
             for (var oppgave : oppgaver) oppgave.get();
         }
         assertThat(kopi.sist.bekreftet()).isEqualTo(sjanse.id());
-        assertThat(kopi.sist.spill().antallITrekkbunken()).isEqualTo(33);
+        assertThat(kopi.spill().antallITrekkbunken()).isEqualTo(33);
         rom.utfør(kopi, new Rom.Handling(UUID.randomUUID(), sjanse.steg(), "SJANSE", null, null, null));
         assertThat(kopi.sist.feil()).isNotBlank();
-        assertThat(kopi.sist.spill().antallITrekkbunken()).isEqualTo(33);
+        assertThat(kopi.spill().antallITrekkbunken()).isEqualTo(33);
         rom.kobleFra(spiller);
         assertThat(kopi.sist.deltakere()).allMatch(Rom.Deltaker::tilkoblet);
     }
@@ -416,19 +419,19 @@ class RomTest {
         assertThat(ny.sist).isNull();
         assertThat(ola.sist.deltakere().getFirst().tilkoblet()).isFalse();
         assertThat(rom.kobleTil(vert, ny)).isTrue();
-        assertThat(ny.sist.spill()).isEqualTo(før.spill());
+        assertThat(ny.spill()).isEqualTo(før.spill());
         assertThat(ny.sist.steg()).isEqualTo(før.steg());
         var melding = new ObjectMapper().writeValueAsString(ny.sist);
         assertThat(melding).doesNotContain(vert.toString(), gjest.toString());
-        ola.sist.spill().hånd().forEach(k -> assertThat(melding).doesNotContain(k.id().toString()));
+        ola.spill().hånd().forEach(k -> assertThat(melding).doesNotContain(k.id().toString()));
         rom.utfør(kari, kari.handling("SJANSE"));
-        assertThat(ny.sist.spill()).isEqualTo(før.spill());
+        assertThat(ny.spill()).isEqualTo(før.spill());
     }
 
     @Test
     void romErUavhengigeOgBareTommeRomUtløper() {
         samleSpillere();
-        var annet = new Rom("DEF456", vert, "Kari", Idiotregler.STANDARD);
+        var annet = new Rom("DEF456", vert, "Kari", new Idiotbord());
         var fane = new Fane();
         annet.kobleTil(vert, fane);
         var før = fane.sist;
@@ -460,10 +463,10 @@ class RomTest {
         assertThat(Romregister.gyldigOpphav(null, "spill.example")).isFalse();
         var json = new ObjectMapper();
         var valg = json.valueToTree(Idiotregler.STANDARD);
-        assertThat(Romregister.regler(valg)).isEqualTo(Idiotregler.STANDARD);
-        assertThatIllegalArgumentException().isThrownBy(() -> Romregister.regler(json.createObjectNode()));
+        assertThat(Idiotbord.regler(valg)).isEqualTo(Idiotregler.STANDARD);
+        assertThatIllegalArgumentException().isThrownBy(() -> Idiotbord.regler(json.createObjectNode()));
         var ugyldig = json.createObjectNode().put("sjanse", 1).put("kortbytte", true)
                 .put("frivilligOpptak", false).put("fireLike", true).put("spillViderePåToer", false);
-        assertThatIllegalArgumentException().isThrownBy(() -> Romregister.regler(ugyldig));
+        assertThatIllegalArgumentException().isThrownBy(() -> Idiotbord.regler(ugyldig));
     }
 }

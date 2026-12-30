@@ -1,6 +1,5 @@
 package no.kortspill.rom;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import io.quarkus.runtime.ShutdownEvent;
 import io.quarkus.runtime.StartupEvent;
 import io.vertx.core.Vertx;
@@ -12,7 +11,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import no.kortspill.spill.idiot.Idiotregler;
 
 @ApplicationScoped
 public class Romregister {
@@ -46,14 +44,14 @@ public class Romregister {
         return forsøk.merge(adresse, 1, Integer::sum) <= 120;
     }
 
-    synchronized String opprett(UUID økt, String navn, Idiotregler regler) {
+    synchronized String opprett(UUID økt, String navn, Romspill spill) {
         if (rom.size() >= 1000) throw new IllegalArgumentException("Ingen ledige rom. Prøv igjen senere.");
         String kode;
         do {
             var tegn = new StringBuilder();
             for (int i = 0; i < 6; i++) tegn.append(TEGN.charAt(tilfeldig.nextInt(TEGN.length())));
             kode = tegn.toString();
-        } while (rom.putIfAbsent(kode, new Rom(kode, økt, navn, regler)) != null);
+        } while (rom.putIfAbsent(kode, new Rom(kode, økt, navn, spill)) != null);
         return kode;
     }
 
@@ -78,16 +76,5 @@ public class Romregister {
         if (vert == null || opphav == null) return false;
         return opphav.equals("https://" + vert) || (opphav.equals("http://" + vert)
                 && vert.matches("(localhost|127[.]0[.]0[.]1|\\[::1\\])(:[0-9]+)?"));
-    }
-
-    static Idiotregler regler(JsonNode valg) {
-        if (valg == null || !valg.isObject() || valg.size() != 5 || !valg.path("kortbytte").isBoolean()
-                || !valg.path("sjanse").isBoolean() || !valg.path("frivilligOpptak").isBoolean()
-                || !valg.path("fireLike").isBoolean() || !valg.path("spillViderePåToer").isBoolean()) {
-            throw new IllegalArgumentException("Velg av eller på for alle husreglene.");
-        }
-        return new Idiotregler(valg.get("kortbytte").asBoolean(), valg.get("sjanse").asBoolean(),
-                valg.get("frivilligOpptak").asBoolean(), valg.get("fireLike").asBoolean(),
-                valg.get("spillViderePåToer").asBoolean());
     }
 }

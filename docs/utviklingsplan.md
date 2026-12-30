@@ -88,12 +88,14 @@ Skriv reglene i `docs/spilleregler/<spill>.md` når spillet utvikles. La nettkli
 ### Rekkefølge
 
 - [ ] **3.1 Prøv reglene med en kortstokk.** Spill minst to runder med samme plasser. Prøv eksemplene nedenfor og før resultatlisten.
-- [ ] **3.2 Skill Idiot fra rommet.** Flytt spillavhengige valg ut av rommet og prøv spillregisteret med Idiot som eneste spill. Kjør dagens tester for rom, nettklient og maskiner.
+- [x] **3.2 Skill Idiot fra rommet.** Flytt spillavhengige valg ut av rommet og prøv spillregisteret med Idiot som eneste spill. Kjør dagens tester for rom, nettklient og maskiner.
 - [ ] **3.3 Lag Boms i vanlig Java.** Test utdeling, utspill, pass, utslag, plasseringer og kortbytte med eksemplene nedenfor.
 - [ ] **3.4 Lag en maskinspiller for Boms.** Bruk samme [maskinstrategi](#maskinspillere-i-boms) til å spille hele partier i automatiske tester og til å fylle ledige plasser i rommet.
 - [ ] **3.5 Koble Boms til rom og nettklient.** Vis Boms i spillvalget når spillerne kan gjennomføre et helt parti. La verten spille alene mot én til fire maskiner eller fylle ledige plasser når venner er med. Prøv spillene i hvert sitt rom samtidig. Sjekk at en invitasjon, en ny fane og gjenoppkobling åpner riktig bord og riktig regeltekst.
 - [ ] **3.6 Prøv mobilbordet.** Start med fem plasser. Vurder seks hvis fem motspillere med lange navn, kortantall, pass, giver og tur er lesbare sammen med bunken, egen hånd og handlingene på 320 × 568 og 844 × 390. Prøv også en hånd med 28 kort ved to spillere, tre jokere og full utdeling.
 - [ ] **3.7 Bytt spill i samme rom.** Velg en logo på forsiden, bytt spill i skjemaet og opprett rom. Prøv Idiot → Boms → Idiot med samme lenke. Kontroller chat, plasser, venteliste og egne regelvalg for hvert spill. Avvis bytte under spill og pause. Kontroller at gamle trekk og resultater ikke følger med.
+
+**Kontroll av 3.2.** Nettklienten bygget med streng typekontroll. Alle 60 Java-tester og 46 nettlesertester besto. Fire nettlesertester måtte kjøres på nytt etter at mange lokale tilkoblinger traff grensen for forsøk per minutt.
 
 ### Maskinspillere i Boms
 

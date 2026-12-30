@@ -17,7 +17,7 @@ async function visKort(side: Page, hånd: Kort[], åpne: Kort[] = [], situasjon:
   const regler = { kortbytte: bytte, sjanse: true, frivilligOpptak: true, fireLike: true, spillViderePåToer: false };
   const skjulte = !hånd.length && !åpne.length;
   const rom: Rom = {
-    kode: 'ABC123', minPlass, vert: minPlass, minId: 'kari', regler, versjon: 1, steg: 'steg',
+    kode: 'ABC123', spillId: 'idiot', minPlass, vert: minPlass, minId: 'kari', regler, versjon: 1, steg: 'steg',
     meldinger: [], ventende: [], pause: false, feil: null, chatfeil: null, fristMs: null,
     sisteTrekk: null, bekreftet: null,
     deltakere: [
