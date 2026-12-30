@@ -128,7 +128,7 @@
   white-space: nowrap; position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%);
   color: #143f32; font-size: .69rem; background: var(--gull); border-radius: 6px; padding: 1px 4px;
 }
-.kast:not(.tomplass) { animation: leggUt .24s ease-out; }
+.bunke.kast:not(.tomplass) { animation: leggUt .24s ease-out; }
 @keyframes leggUt { from { transform: translateY(-12px) rotate(-6deg); opacity: .6; } }
 
 .håndsone {
@@ -235,6 +235,6 @@
   .egenplass { padding-block: 2px 7px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .kast:not(.tomplass) { animation: none; }
+  .bunke.kast:not(.tomplass) { animation: none; }
   .kortvalg { transition: none; }
 }

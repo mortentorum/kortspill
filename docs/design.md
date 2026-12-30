@@ -1,12 +1,18 @@
 # Kortbordene
 
+## Felles kontroller
+
+En gullramme viser hvem som har tur. Har du to eller tre kort, ligger de i en lett bøyd vifte. Store hender kan rulles sidelengs. Trykk for å velge kort, og trykk på et valgt kort for å ta det ut av gruppen. Bekreft med knappen, dobbelttrykk på et kort eller dra utvalget til bunken. Med mus kan du dobbeltklikke. Slipper du utenfor, beholder du utvalget.
+
+Bruk Tab og Enter eller mellomrom for å velge med tastatur. Regler åpnes over bordet og kan lukkes med Escape. Valgte kort blir stående mens du leser.
+
 ## Boms
 
 Du sitter nederst. De andre vises fra venstre mot høyre i spillerekkefølge. Kortviftene viser antall kort, «G» viser giveren og en gullramme markerer turen. Midt på bordet ser du siste utspill, hvilken verdi jokerne fikk og hvor mange like kort som ligger på rad.
 
-Velg kortene ett om gangen og bekreft utspillet. Legger du bare jokere, velger du verdi før du spiller. Når et valg gjør deg til boms med kløver 3, får du en advarsel og knappen endrer tekst til «Bli boms». På høye mobilskjermer får en vanlig hånd plass på to rader. Større hender kan rulles sidelengs.
+Ett trykk velger like vanlige kort opp til antallet du kan spille. Legg til jokere selv. Kløver 3 velges alltid alene. Et ufullstendig par kan ikke sendes. Med bare jokere er standardverdien 2. Velg en annen verdi før du bekrefter hvis du vil spille lavere. Den valgte verdien gjelder også ved dobbelttrykk og drag. Når et valg gjør deg til boms med kløver 3, får du en advarsel og knappen endrer tekst til «Bli boms». På høye mobilskjermer får en vanlig hånd plass på to rader. Større hender kan rulles sidelengs.
 
-Fra andre runde er de pålagte kortene forhåndsvalgt ved kortbytte. Du kan velge en annen sort ved lik verdi. President og visepresident velger selv. Nøytral venter til alle er klare. «Resultater» viser hvor mange ganger hver plass har fått hver tittel.
+Bekreft kortbyttet med «Gi 1 kort» eller «Gi 2 kort». Alle velger fra egen hånd før kortene flyttes. Fra andre runde er de pålagte kortene forhåndsvalgt ved kortbytte. Du kan velge en annen sort ved lik verdi. President og visepresident velger selv. Nøytral venter til alle er klare. «Resultater» viser hvor mange ganger hver plass har fått hver tittel.
 
 ## Idiot
 
@@ -29,7 +35,6 @@ Brikken «G» viser hvem som er giver. Den lille blå kortviften ved navnet vise
 - Bekreft med «Spill kort», dobbeltklikk på kortet eller dra det til kastebunken. Slipper du utenfor, skjer ingenting. På en stor hånd kan du fortsatt rulle sidelengs. Løft kortet opp først når du vil dra det til bunken. På mobil kan du trykke raskt to ganger på samme kort. Har du valgt bort noen av de like kortene, kan du dobbelttrykke på et av de valgte for å spille akkurat dem.
 - Når du velger åpne bordkort som er for lave, viser knappen hvor mange du tar med i tillegg til bunken. «Bare bunken» lar alle bordkortene ligge.
 - Velg et skjult kort og trykk «Snu kort», eller dobbelttrykk på det skjulte kortet. Siste trekk beskriver kortet og om bunken ble tatt inn eller fjernet. Det siste trekket vises også ved sluttresultatet.
-- Bruk Tab og Enter eller mellomrom for å velge med tastatur. Regler åpnes over bordet og kan lukkes med Escape. Valgte kort blir stående mens du leser.
 
 ## Størrelse og uttrykk
 

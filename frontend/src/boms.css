@@ -31,7 +31,6 @@
   .utlagte { animation: legg-ut .2s ease-out; }
   @keyframes legg-ut { from { transform: translateY(-12px) rotate(-4deg); opacity: .5; } }
 }
-.bomshånd.aktiv { border-top-color: var(--gull); }
 .bomstur { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px;
   width: min(100%, 490px); overflow-wrap: anywhere; }
 .bomstur h2 { color: var(--gull); font-size: clamp(1.2rem, 3svh, 1.8rem); }
@@ -40,7 +39,6 @@
 .bomstur .fare { color: #ffcd9d; font-weight: 700; }
 .bomshånd .handlinger label { font-size: .88rem; }
 .bomshånd .handlinger select { margin-left: 6px; }
-.bomshånd .hånd { width: 100%; }
 .bomshånd .kortvalg[aria-pressed=true] { box-shadow: 0 3px 18px #e7ae4d5c; }
 .bomshånd .kortvalg[aria-pressed=true] > .kort { background: #ffe3a4; }
 .bomsresultat { overflow-wrap: anywhere; }
@@ -77,9 +75,9 @@ dialog .bomstall { padding: 14px; }
 
 /* To rader på høye mobiler, med minst 44 piksler å trykke på per kort. */
 @media (min-width: 360px) and (max-width: 700px) and (min-height: 735px) {
-  .bomshånd .hånd.rullbar:has(:nth-child(8)):not(:has(:nth-child(15))) {
+  .bomshånd .hånd:has(:nth-child(8)):not(:has(:nth-child(15))) {
     --hånd: clamp(44px, calc((100vw - 60px) / 7), 65px);
     display: grid; grid-template-columns: repeat(7, var(--hånd)); gap: 12px 3px;
   }
-  .bomshånd .hånd.rullbar .kortvalg:not(:last-child) { min-width: 44px; }
+  .bomshånd .hånd:has(:nth-child(8)):not(:has(:nth-child(15))) .kortvalg:not(:last-child) { min-width: 44px; }
 }

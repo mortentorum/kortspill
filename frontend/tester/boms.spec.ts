@@ -1,3 +1,4 @@
+import { brukMobil, dobbelttrykk, draMedFinger } from './kortbevegelser';
 import { expect, test, type Page } from '@playwright/test';
 import { kløverTre, standardBoms } from '../src/boms';
 import type { Bomsrom, Handling } from '../src/rom';
@@ -26,8 +27,12 @@ async function spillRunde(side: Page, siste: () => Bomsrom) {
       await side.getByRole('button', { name: 'Pass', exact: true }).click();
     } else {
       const kort = spill!.hånd.filter(k => valg.verdi === null ? kløverTre(k) :
-        !kløverTre(k) && (k.verdi === valg.verdi || k.verdi === 'JOKER')).slice(0, valg.antall);
-      for (const k of kort) await side.locator('[data-kort="' + k.id + '"]').click();
+        !kløverTre(k) && (k.verdi === valg.verdi || k.verdi === 'JOKER'))
+        .sort((a,b) => Number(a.verdi === 'JOKER') - Number(b.verdi === 'JOKER')).slice(0, valg.antall);
+      for (const k of kort) {
+        const knapp = side.locator('[data-kort="' + k.id + '"]');
+        if (await knapp.getAttribute('aria-pressed') !== 'true') await knapp.click();
+      }
       if (kort.every(k => k.verdi === 'JOKER')) await side.getByLabel('Jokerverdi').selectOption(valg.verdi!);
       await side.locator('.bomshånd .gull').click();
     }
@@ -198,6 +203,9 @@ test('Boms viser hvem sin tur det er for maskin, venn og frakoblet spiller', asy
   spiller.tilkoblet = false;
   oppdater();
   await expect(tittel).toHaveText('Olgas tur');
+  await expect(page.locator('.bomsplass.aktiv')).toContainText('Olga');
+  await expect(page.getByText('På tur', { exact: true })).toHaveCount(0);
+  await expect(page.locator('.hånd.aktiv')).toHaveCount(0);
   spiller.navn = 'Anders';
   spiller.maskin = false;
   spiller.tilkoblet = true;
@@ -230,8 +238,84 @@ test('Joker alene får valgt verdi og kan også spilles i par med ess', async ({
   await expect(page.getByLabel('Jokerverdi')).toHaveCount(0);
   await expect(page.getByText('Spill 2 kort')).toBeEnabled();
   oppdater();
-  await page.locator('[data-kort=ess]').click();
+  await page.locator('[data-kort=ess]').press('Enter');
   await page.getByLabel('Jokerverdi').selectOption('ESS');
   await page.locator('.bomshånd .gull').click();
   await expect.poll(() => sendt).toMatchObject([{ type: 'SPILL', kort: ['joker'], jokerverdi: 'ESS' }]);
 });
+
+test('Dobbeltklikk spiller hele det valgte paret med joker én gang', async ({ page }) => {
+  const { sendt } = await visBomsbord(page);
+  await page.locator('[data-kort=ess]').click();
+  await page.locator('[data-kort=joker]').click();
+  await page.locator('[data-kort=ess]').dblclick();
+  await expect.poll(() => sendt).toMatchObject([{ type: 'SPILL', kort: ['joker', 'ess'] }]);
+  expect(sendt[0]).not.toHaveProperty('jokerverdi');
+});
+
+test('Dra valgt joker med angitt verdi til tomt bord', async ({ page }) => {
+  const { sendt } = await visBomsbord(page);
+  const joker = page.locator('[data-kort=joker]');
+  await joker.click();
+  await page.getByLabel('Jokerverdi').selectOption('ESS');
+  await joker.dragTo(page.locator('.bomsbunke'));
+  await expect.poll(() => sendt).toMatchObject([{ type: 'SPILL', kort: ['joker'], jokerverdi: 'ESS' }]);
+});
+
+test('Et ufullstendig par kan verken spilles med drag eller dobbeltklikk', async ({ page }) => {
+  const { rom, oppdater, sendt } = await visBomsbord(page);
+  rom.spill!.topp = { plass: rom.deltakere[1].plass, verdi: 'TI', likePåRad: 2,
+    kort: [{ id: 'ti1', verdi: 'TI', sort: 'RUTER' }, { id: 'ti2', verdi: 'TI', sort: 'SPAR' }] };
+  rom.spill!.utspill = [{ verdi: 'ESS', antall: 2 }, { verdi: null, antall: 1 }];
+  oppdater();
+  await expect(page.locator('.utlagte .kort')).toHaveCount(2);
+  const ess = page.locator('[data-kort=ess]');
+  await ess.dblclick();
+  await expect(ess).toHaveAttribute('aria-pressed', 'true');
+  await ess.dragTo(page.locator('.bomsbunke'));
+  await expect(page.locator('.gull')).toBeDisabled();
+  expect(sendt).toHaveLength(0);
+  await page.locator('[data-kort=joker]').dragTo(page.locator('.bomsbunke'));
+  await expect.poll(() => sendt).toMatchObject([{ type: 'SPILL', kort: ['ess', 'joker'] }]);
+});
+
+test('Like kort velges samlet og kan velges bort enkeltvis i Boms', async ({ page }) => {
+  const { rom, oppdater, sendt } = await visBomsbord(page);
+  rom.spill!.hånd[0] = { id: 'ess2', sort: 'RUTER', verdi: 'ESS' };
+  oppdater();
+  const andre = page.locator('[data-kort=ess2]');
+  await andre.click();
+  await expect(page.locator('.hånd [aria-pressed=true]')).toHaveCount(2);
+  await page.locator('[data-kort=ess]').click();
+  await andre.dblclick();
+  await expect.poll(() => sendt).toMatchObject([{ type: 'SPILL', kort: ['ess2'] }]);
+});
+
+test.describe('Dra kort i Boms på mobil', () => {
+  test.use({ isMobile: true, hasTouch: true, viewport: { width: 320, height: 568 } });
+
+  test('Avbrutt drag beholder utvalget, og nytt drag spiller paret', async ({ page }) => {
+    const { sendt } = await visBomsbord(page);
+    const ess = page.locator('[data-kort=ess]');
+    await ess.tap();
+    await page.locator('[data-kort=joker]').tap();
+    await draMedFinger(ess, page.locator('.bomsbunke'), true);
+    await expect(page.locator('.kortvalg[aria-pressed=true]')).toHaveCount(2);
+    expect(sendt).toHaveLength(0);
+    await draMedFinger(ess, page.locator('.bomsbunke'));
+    await expect.poll(() => sendt).toMatchObject([{ type: 'SPILL', kort: ['joker', 'ess'] }]);
+  });
+});
+
+for (const nettlesertype of ['chromium', 'webkit'] as const) {
+  test.describe('Kortvifte i Boms i ' + nettlesertype, () => {
+    brukMobil(nettlesertype);
+    test('Tre kort ligger i vifte og dobbelttrykk spiller kløver 3', async ({ page }) => {
+      const { sendt } = await visBomsbord(page);
+      const tre = page.locator('.hånd.aktiv.vifte [data-kort=tre]');
+      await expect(tre).toHaveCSS('rotate', '7deg');
+      await dobbelttrykk(tre);
+      await expect.poll(() => sendt).toMatchObject([{ type: 'SPILL', kort: ['tre'] }]);
+    });
+  });
+}

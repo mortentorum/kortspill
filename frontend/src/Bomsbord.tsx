@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Ikon, MotspillersTur, Panel } from './Felles';
+import { brukKortkontroll, Drakort, Håndkort } from './Kortkontroll';
 import { Kortvisning, tegn, type Kort } from './Kortvisning';
 import { kanBytte, kløverTre, muligeUtspill, pålagteKort, styrke, type Boms, type Bomsplass, type Rolle, type Verdi } from './boms';
 import type { Bomsrom, Id, Send } from './rom';
@@ -73,11 +74,11 @@ export function Runderesultat({ rom, spill, send, låst }: Omit<Borddata, 'fire'
 
 function Motspiller({ rom, spill, plass }: Pick<Borddata, 'rom' | 'spill'> & { plass: Bomsplass }) {
   const d = deltaker(rom, plass.plassId);
-  const tur = spill.påTur?.id === plass.plassId.id;
+  const tur = !rom.pause && spill.påTur?.id === plass.plassId.id;
   const rolle = plass.plassering ? null : plass.rolle;
   const status = plass.plassering ? (spill.automatiskBoms?.id === plass.plassId.id ? 'Boms' : plass.plassering + '. plass') :
     !d.maskin && !d.tilkoblet ? 'Frakoblet' : spill.fase === 'KORTBYTTE' ? plass.venterPåBytte ? 'Velger kort' : 'Klar' :
-      plass.passet ? 'Pass' : tur ? 'På tur' : '';
+      plass.passet ? 'Pass' : '';
   return <div className={'bomsplass' + (tur ? ' aktiv' : '') + (plass.passet || plass.plassering ? ' ute' : '')}>
     <div className="liten-vifte" aria-label={plass.antallPåHånden + ' kort'}>
       {plass.antallPåHånden > 0 && <><Kortvisning /><Kortvisning /><Kortvisning /><b>{plass.antallPåHånden}</b></>}
@@ -99,7 +100,7 @@ function Bunke({ rom, spill, fire }: Pick<Borddata, 'rom' | 'spill' | 'fire'>) {
   const forklaring = !sist ? 'Første utspill er fritt' : pass ? pass + ' passet' :
     spill.automatiskBoms?.id === sist.plass.id ? navn(rom, sist.plass) + ' ble boms med kløver 3' :
     navn(rom, sist.plass) + ' slo ut bunken med ' + utspillstekst(sist);
-  return <div className="bomsbunke">
+  return <div className="bomsbunke kast">
     {spill.fase === 'KORTBYTTE' ? <>
       <Ikon navn="folk" />
       <h2>Kortbytte</h2>
@@ -140,14 +141,15 @@ function Hånd({ rom, spill, send, låst, fire }: Borddata) {
       bytte.antall === 1 ? 'Velg ett kort.' : 'Velg to kort.' :
     spill.fase === 'KORTBYTTE' ? 'Kortene byttes når alle er klare.' :
     egen.plassering ? 'Du er ferdig · ' + egen.plassering + '. plass' : egen.passet ? 'Du har passet denne bunken.' :
-    !tur ? 'Vent på tur.' : tap ? 'Kløver 3 gjør deg til boms med dette trekket.' :
+    !tur ? 'Vent på tur.' : hånd.length === 1 && kløverTre(hånd[0]) ?
+      'Spiller du kløver 3 som siste kort, blir du boms.' :
     valgte.some(kløverTre) ? 'Du får spille ut på nytt.' :
     !spill.utspill.length ? 'Ingen kort passer. Velg pass.' : !spill.topp ? 'Velg ett kort eller flere like.' :
     valgte.length && !klar ? 'Velg ' + (spill.topp.kort.length - valgte.length) + ' kort til av samme verdi.' :
     spill.utspill.every(v => v.verdi === null) ? 'Spill kløver 3 eller pass.' :
     'Legg ' + utspillstekst(spill.topp) + ' eller høyere' + (hånd.some(kløverTre) ? ', eller spill kløver 3.' : '.');
 
-  function velg(k: Kort) {
+  function kortEtterTrykk(k: Kort) {
     if (valgte.includes(k)) return valgte.filter(v => v !== k);
     const flere = [...valgte, k];
     if (bytte) {
@@ -155,31 +157,35 @@ function Hånd({ rom, spill, send, låst, fire }: Borddata) {
       const byttUt = valgte.findIndex(v => kanBytte(bytte, [...valgte.filter(a => a !== v), k]));
       return byttUt < 0 ? [k] : valgte.map((v,i) => i === byttUt ? k : v);
     }
-    return muligeUtspill(spill, flere).length ? flere : [k];
+    if (valgte.length && muligeUtspill(spill, flere).length) return flere;
+    // Velg like kort innenfor antallet på bordet. Jokere legges til av spilleren selv.
+    if (kløverTre(k) || k.verdi === 'JOKER') return [k];
+    const like = hånd.filter(v => v !== k && v.verdi === k.verdi && !kløverTre(v));
+    return [k, ...like].slice(0, spill.topp?.kort.length ?? 4);
   }
+
+  function utspill(kort: Kort[]) {
+    const bareJokere = kort.every(k => k.verdi === 'JOKER');
+    if (!muligeUtspill(spill, kort).some(v => v.antall === kort.length && (!bareJokere || joker === v.verdi))) return;
+    return { type: 'SPILL' as const, kort: kort.map(k => k.id), jokerverdi: bareJokere ? joker : undefined };
+  }
+
+  const kontroll = brukKortkontroll({ låst, send, valgte, settValgte, kortEtterTrykk, utspill: tur ? utspill : undefined });
 
   function bekreft() {
-    const kort = valgte.map(k => k.id);
-    if (bytte) send({ type: 'BYTT', kort });
-    else send({ type: 'SPILL', kort, jokerverdi: bareJokere ? joker : undefined });
+    const trekk = bytte ? { type: 'BYTT' as const, kort: valgte.map(k => k.id) } : utspill(valgte);
+    if (trekk) send(trekk);
   }
 
-  return <section className={'håndsone bomshånd' + (tur || bytte ? ' aktiv' : '')}>
+  return <section className="håndsone bomshånd" {...kontroll.hendelser}>
+    {kontroll.visning && <Drakort visning={kontroll.visning} bytte={false} fire={fire} />}
     <div className="bomstur" role="status">
       <h2>{tittel}</h2>
       <span>{spill.giver.id === rom.minPlass.id && <Giver />} {egen.rolle && titler[egen.rolle][1] + ' · '}{hånd.length} kort</span>
       <p className={tap ? 'fare' : ''}>{hjelp}</p>
     </div>
-    {hånd.length > 0 && <div className="hånd rullbar" aria-label="Din hånd">
-      {hånd.map(k => {
-        const valgt = valgte.includes(k);
-        const lovlig = bytte ? kanBytte(bytte, [k]) : muligeUtspill(spill, [k]).length > 0;
-        return <button className="kortvalg" key={k.id} aria-pressed={valgt} disabled={låst || !lovlig}
-          data-kort={k.id} onClick={() => settValgte(velg(k))}>
-          <Kortvisning kort={k} fireFarger={fire} />
-        </button>;
-      })}
-    </div>}
+    <Håndkort kort={hånd} kontroll={kontroll} aktiv={tur && !rom.pause} fire={fire}
+      kanVelges={k => !låst && (bytte ? kanBytte(bytte, [k]) : muligeUtspill(spill, [k]).length > 0)} />
     {(tur || bytte) && <div className="handlinger">
       {bytte ? <button onClick={() => settValgte([])} disabled={!valgte.length || låst}>Fjern valg</button> :
         <button disabled={låst || !spill.topp} onClick={() => send({ type: 'PASS' })}>Pass</button>}

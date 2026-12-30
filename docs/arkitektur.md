@@ -71,6 +71,14 @@ Rommet har et valgt spill. Hvert parti har ett fast spill og ett låst regelsett
 - Boms har en egen status `RUNDE_FERDIG`. Verten kan velge `NESTE_RUNDE` med samme plasser og regler eller `AVSLUTT` for å gå tilbake til venterommet. Ved kortbytte fornyes bare steget til spilleren som leverte sitt valg, frem til siste valg utløser det samlede byttet. Da får alle nye steg. `SPILL` sender kort-ID-er og `jokerverdi` når alle valgte kort er jokere. `PASS` og `BYTT` behandles i samme kø som maskinens trekk.
 - I `frontend/src/rom.ts` avgjør `spillId` om klienten mottar `Idiotrom` eller `Bomsrom`. De deler romdata og kortvisning, og har egne regler, spillervisninger og bord. Nettklienten leser `docs/spilleregler/<spillId>.md` ved bygging både for panelet ved bordet og for direkte besøk på `/spilleregler/<spillId>`.
 
+### Felles kortkontroll i nettklienten
+
+Spillene bruker samme kortvisning, turtekst og gullramme. [Kortkontroll.tsx](../frontend/src/Kortkontroll.tsx) samler håndkort, vifte, siderulling, dobbeltklikk, dobbelttrykk og dra-og-slipp. [Bordstilene](../frontend/src/bord.css) gir felles markering av kortvalg og slippsted. Endringer i disse modulene gjelder alle spill som bruker dem.
+
+- Spillet gir kontrollen kortene, utvalget og funksjoner for valg og utspill. Det bestemmer gruppen ved første trykk, tar hensyn til serverens lovlige valg og kan avvise et ufullstendig trekk. Idiot kan også angi et mål for bytte mellom hånd og bord.
+- Dobbelttrykk og drag bruker den valgte gruppen slik den var før første trykk. Et avbrutt drag beholder utvalget. Valg med tastatur og bekreftelsesknapp skal alltid fungere. Et nytt steg fra rommet avslutter pågående kortvalg.
+- [Designet](design.md) beskriver forskjellene mellom spillene. Nettlesertestene deler berøringsbevegelser og kontrollerer hvilke trekk hvert spill faktisk sender.
+
 ## Når noen faller ut
 
 **Vi venter som standard.** Når spillet trenger svar fra en frakoblet spiller, viser bordet «Venter på Ola» og setter eventuelle frister for ham på pause. De andre kan fortsatt chatte og gjøre det spillet tillater.

@@ -1,4 +1,5 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { brukMobil, dobbelttrykk, draMedFinger } from './kortbevegelser';
+import { expect, test, type Page } from '@playwright/test';
 import type { Kort } from '../src/Kortvisning';
 import type { Handling, Idiotrom as Rom } from '../src/rom';
 
@@ -47,22 +48,6 @@ async function visKort(side: Page, hånd: Kort[], åpne: Kort[] = [], situasjon:
   await side.goto('/rom/ABC123');
   await side.locator('.spillebord').waitFor();
   return sendt;
-}
-
-async function draMedFinger(fra: Locator, til: Locator, avbryt = false) {
-  const økt = await fra.page().context().newCDPSession(fra.page());
-  const a = (await fra.boundingBox())!;
-  const b = (await til.boundingBox())!;
-  const punkt = (andel: number) => ({
-    x: (a.x + a.width / 2) * (1 - andel) + (b.x + b.width / 2) * andel,
-    y: (a.y + a.height / 2) * (1 - andel) + (b.y + b.height / 2) * andel,
-  });
-  await økt.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [punkt(0)] });
-  for (let i = 1; i <= 8; i++) {
-    await økt.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [punkt(i / 8)] });
-  }
-  await økt.send('Input.dispatchTouchEvent', { type: avbryt ? 'touchCancel' : 'touchEnd', touchPoints: [] });
-  await økt.detach();
 }
 
 test.describe('Kortvalg på mobil', () => {
@@ -236,26 +221,9 @@ test('Raske tastetrykk velger og velger bort uten å spille', async ({ page }) =
   expect(sendt).toHaveLength(0);
 });
 
-async function dobbelttrykk(kort: Locator) {
-  const { x, y } = (await kort.boundingBox())!;
-  // Trykk på samme sted mens kortet løftes.
-  await kort.page().touchscreen.tap(x + 20, y + 30);
-  await kort.page().touchscreen.tap(x + 20, y + 30);
-}
-
 for (const nettlesertype of ['chromium', 'webkit'] as const) {
   test.describe('Kortbevegelser i ' + nettlesertype, () => {
-    test.use({
-      page: async ({ playwright, baseURL }, bruk) => {
-        const nettleser = await playwright[nettlesertype].launch();
-        try {
-          await bruk(await nettleser.newPage({ baseURL, isMobile: true, hasTouch: true,
-            viewport: { width: 390, height: 844 } }));
-        } finally {
-          await nettleser.close();
-        }
-      },
-    });
+    brukMobil(nettlesertype);
 
     test('Et åpent kort kan dras til kastebunken', async ({ page }) => {
       const sendt = await visKort(page, [], [storHånd[0]]);

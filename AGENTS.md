@@ -17,6 +17,12 @@ Les [arkitekturen](docs/arkitektur.md) før du endrer spillmodellen, rom eller n
 - Skill mellom plass, nettleserøkt og forbindelse. Et nettbrudd skal ikke koste noen et trekk.
 - Behandle én endring om gangen per rom. Unngå å holde romlåsen mens du venter på nettverk eller lagring.
 
+## Felles kortbord
+
+- Gi samme handling samme kontroll og uttrykk i alle spill når reglene tillater det. Gjenbruk [kortkontrollen](frontend/src/Kortkontroll.tsx), håndviften, turteksten og gullrammen. Unngå egne kopier av trykk, dobbelttrykk, dra-og-slipp og siderulling.
+- La hvert spill bestemme hvilke kort som velges sammen, hva som er et komplett trekk og hvor kort kan slippes. Behold valg med tastatur og en knapp for å bekrefte trekket.
+- Beskriv nødvendige avvik i [designdokumentet](docs/design.md). Når felles kontroller endres, prøv alle berørte spill med både mus og berøring.
+
 ## Kontroll ved endringer
 
 - Før du committer kodeendringer, kjør `npm ci` og `npm run build` i `frontend/`, deretter `./mvnw verify` fra prosjektroten. Kjør til slutt [nettlesertestene](README.md#nettlesertester) lokalt med `npm test` i `frontend/` mot den pakkede tjenesten.
