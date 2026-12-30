@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+  <defs>
+    <linearGradient id="gull" x2=".23" y2="1">
+      <stop stop-color="#fff6a2"/>
+      <stop offset=".43" stop-color="#ffce4e"/>
+      <stop offset=".75" stop-color="#ec921e"/>
+      <stop offset="1" stop-color="#ffdd6d"/>
+    </linearGradient>
+    <linearGradient id="floyel" x2=".24" y2="1">
+      <stop stop-color="#ff7063"/>
+      <stop offset=".44" stop-color="#cf2334"/>
+      <stop offset="1" stop-color="#850f28"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#592a17" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="url(#gull)" d="M14 50 12 22Q9 13 21 14Q33 15 40 6Q47 15 59 14Q71 13 68 22L66 50V63L69 73 61 74 55 64H25L19 74 11 73 14 62Z"/>
+    <path fill="url(#floyel)" d="M22 49 19 24Q18 20 23 20Q32 21 40 15Q48 21 57 20Q62 20 61 24L58 49Z"/>
+    <path fill="none" stroke="#8b1425" stroke-width="1.5" d="m22 24 26 23M38 18 59 37M58 24 32 47M42 18 21 37"/>
+    <path fill="url(#gull)" d="m29 7 7 5 4-10 5 10 7-5-3 12H32Z" stroke-width="2.2"/>
+    <g fill="#ffd467" stroke="none"><circle cx="40" cy="28" r="2.4"/><circle cx="30" cy="37" r="2.4"/><circle cx="50" cy="37" r="2.4"/></g>
+    <path fill="url(#floyel)" d="M16 51Q17 43 26 43H54Q63 43 64 51L62 58H18Z"/>
+    <path fill="none" stroke="#ff9e80" stroke-width="2" d="M25 48H51"/>
+    <g fill="url(#gull)">
+      <path d="M11 44H21L23 57H57L59 44H69L67 64H13Z"/>
+      <circle cx="15" cy="42" r="8"/><circle cx="65" cy="42" r="8"/>
+    </g>
+    <path fill="#269594" d="m40 55 6 6-6 6-6-6Z" stroke-width="2"/>
+    <path fill="none" stroke="#fff7aa" d="M11 41Q12 38 15 38M61 41Q62 38 65 38"/>
+  </g>
+</svg>

@@ -14,6 +14,12 @@ Ett trykk velger like vanlige kort opp til antallet du kan spille. Legg til joke
 
 Bekreft kortbyttet med «Gi 1 kort» eller «Gi 2 kort». Alle velger fra egen hånd før kortene flyttes. Fra andre runde er de pålagte kortene forhåndsvalgt ved kortbytte. Du kan velge en annen sort ved lik verdi. President og visepresident velger selv. Nøytral venter til alle er klare. «Resultater» viser hvor mange ganger hver plass har fått hver tittel.
 
+### Rollemerker i Boms
+
+Presidenten har en gulltrone, visepresidenten en kontorstol, visebomsen en krakk og bomsen en sprukket porselenstrone. Nøytral vises med tekst. De samme merkene brukes ved bordet, i resultatlisten og i tegnforklaringen.
+
+Begge settene har samme filnavn per rolle. For å bytte fra [tronene](../frontend/src/rollemerker/troner) til [krone, flosshatt, kost og utslitt toalettbørste](../frontend/src/rollemerker/krone-og-kost) kan du endre mappen i de fire bildeimportene i [Bomsbord.tsx](../frontend/src/Bomsbord.tsx).
+
 ## Idiot
 
 Målet er at du med ett blikk ser hvem som har tur, hva som ligger øverst i kastebunken og hvilke kort de andre har på bordet. [Spillereglene](spilleregler/idiot.md) beskriver hvilke valg du kan gjøre.

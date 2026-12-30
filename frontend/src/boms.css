@@ -6,6 +6,10 @@
 .bomsplass { width: min(100%, 180px); min-width: 0; padding: 10px 4px 7px; border: 1px solid transparent; border-radius: 18px; }
 .bomsplass.aktiv { background: #01281e65; border-color: var(--gull); color: var(--gull); }
 .bomsplass small { display: block; min-height: 1.35em; }
+.rollemerke { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; }
+.rollemerke img { width: 26px; height: 26px; }
+:is(.bomsplass, .bomstur) .rollemerke img { filter: drop-shadow(0 0 .6px #fff5d6) drop-shadow(0 1px 1px #092821); }
+.bomstur .rollemerke img, .tegnforklaring img { width: 22px; height: 22px; }
 .bomsplass.ute { opacity: .67; }
 .liten-vifte { --bredde: var(--mot); position: relative; display: grid; place-items: center;
   height: calc(var(--bredde) * 1.5); margin-bottom: 8px; }
@@ -43,12 +47,17 @@
 .bomshånd .kortvalg[aria-pressed=true] > .kort { background: #ffe3a4; }
 .bomsresultat { overflow-wrap: anywhere; }
 .bomsresultat .lenke { justify-content: center; }
+.bomstall { container-type: inline-size; }
 .bomstall table { width: 100%; border-collapse: collapse; text-align: center; }
 .bomstall th { text-align: left; overflow-wrap: anywhere; }
-.bomstall th[scope=col] { width: 14%; text-align: center; font-size: 1.25rem; }
+.bomstall th[scope=col] { width: 14%; text-align: center; }
+.bomstall th img { width: 30px; height: 30px; }
 .bomstall th, .bomstall td { padding: 7px 2px; border-bottom: 1px solid #173d3329; }
 .bomstall small { display: block; font-weight: 500; }
 .tegnforklaring { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 12px; font-size: .8rem; margin-top: 12px; }
+@container (max-width: 390px) {
+  .tegnforklaring { display: grid; grid-template-columns: repeat(2, max-content); }
+}
 dialog .bomstall { padding: 14px; }
 @media (max-width: 600px), (max-height: 540px) {
   .bomsnavn { font-size: .84rem; gap: 2px; }

@@ -128,7 +128,7 @@ Alle begynner uten rolle og med null i alle kolonner. Første runde teller så s
 
 **Eksempel etter to runder med fem spillere.** I første runde var rekkefølgen Kari, Ola, Lise, Per og Mari. Tabellen følger plasseringene i andre runde. Tallene viser begge rundene samlet.
 
-| Spiller | Rolle i runde 2 | 👑 President | 🎩 Visepresident | 🧢 Viseboms | 🥾 Boms |
+| Spiller | Rolle i runde 2 | President | Visepresident | Viseboms | Boms |
 | --- | --- | ---: | ---: | ---: | ---: |
 | Lise | President | 1 | 0 | 0 | 0 |
 | Kari | Visepresident | 1 | 1 | 0 | 0 |
@@ -136,7 +136,7 @@ Alle begynner uten rolle og med null i alle kolonner. Første runde teller så s
 | Mari | Viseboms | 0 | 0 | 1 | 1 |
 | Ola | Boms | 0 | 1 | 0 | 1 |
 
-På mobil kan rollen stå under navnet og ikonene over tallene. Gi ikonene tilgjengelige navn og forklar dem med en kort tegnforklaring. Hver synlig tallkolonne skal summere til antall fullførte runder, også etter gjenoppkobling og spillerbytte. Det er ingen poengsum.
+Rollen står under navnet og [rollemerkene](design.md#rollemerker-i-boms) over tallene. Merkene har tilgjengelige navn og en kort tegnforklaring. Hver synlig tallkolonne skal summere til antall fullførte runder, også etter gjenoppkobling og spillerbytte. Det er ingen poengsum.
 
 ### Eksempler til spilltest
 

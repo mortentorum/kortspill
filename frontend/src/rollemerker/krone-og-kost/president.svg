@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+  <defs>
+    <linearGradient id="gull" x2=".23" y2="1">
+      <stop stop-color="#fff6a2"/>
+      <stop offset=".43" stop-color="#ffce4e"/>
+      <stop offset=".75" stop-color="#ec921e"/>
+      <stop offset="1" stop-color="#ffdd6d"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#552f16" stroke-width="2.8" stroke-linejoin="round">
+    <path d="M10 29 26 19 40 35 55 19 71 29 64 56 17 56Z" fill="#bc472e"/>
+    <path d="M6 21 25 37 40 10 55 37 74 21 65 59H15Z" fill="url(#gull)"/>
+    <path d="m11 30 7 25 9 1-5-15Zm58 0-7 25-9 1 5-15Z" fill="#d57821" stroke="none"/>
+    <path d="M16 55Q40 50 64 55L65 65Q40 61 15 65Z" fill="url(#gull)"/>
+    <path d="M18 57Q40 53 62 57" stroke="#fff4a0" fill="none" stroke-width="2"/>
+    <g fill="#ffda55"><circle cx="7" cy="21" r="4.6"/><circle cx="40" cy="10" r="5"/><circle cx="73" cy="21" r="4.6"/></g>
+    <path d="M40 25 49 38 40 49 31 38Z" fill="#d03136"/><path d="M40 29 34 38H40Z" stroke="none" fill="#ff9a84"/>
+    <g fill="#328381" stroke-width="1.7"><circle cx="21" cy="45" r="3.2"/><circle cx="59" cy="45" r="3.2"/></g>
+  </g>
+</svg>

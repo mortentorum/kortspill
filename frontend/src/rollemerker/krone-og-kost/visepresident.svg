@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+  <defs>
+    <linearGradient id="hatt">
+      <stop stop-color="#142336"/>
+      <stop offset=".29" stop-color="#425872"/>
+      <stop offset=".55" stop-color="#273850"/>
+      <stop offset=".95" stop-color="#101b2c"/>
+    </linearGradient>
+  </defs>
+  <g transform="rotate(-12 40 42)" stroke="#111e2d" stroke-width="2.8" stroke-linejoin="round">
+    <path d="M5 49Q40 40 75 49L74 56Q41 78 6 56Z" fill="#233044"/>
+    <ellipse cx="40" cy="50" rx="35" ry="9" fill="#50627a"/>
+    <path d="M15 16H65L60 51Q42 58 20 51Z" fill="url(#hatt)"/>
+    <path d="M24 21 26 40" stroke="#9aafbd" stroke-width="3"/>
+    <ellipse cx="40" cy="16" rx="25" ry="6" fill="#50617a"/>
+    <path d="M19 40Q40 45 61 40L60 51Q40 58 20 51Z" fill="#ca3d32"/>
+    <path d="M23 44Q36 47 49 46" fill="none" stroke="#ff8c65" stroke-width="2"/>
+    <path d="M49 41H58V51H49Z" fill="#ffda66" stroke="#6e401e" stroke-width="2"/>
+    <path d="M10 54Q40 66 70 54" stroke="#d6e7e3" fill="none" stroke-width="1.5"/>
+  </g>
+</svg>

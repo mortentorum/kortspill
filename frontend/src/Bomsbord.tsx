@@ -4,12 +4,19 @@ import { brukKortkontroll, Drakort, Håndkort } from './Kortkontroll';
 import { Kortvisning, tegn, type Kort } from './Kortvisning';
 import { kanBytte, kløverTre, muligeUtspill, pålagteKort, styrke, type Boms, type Bomsplass, type Rolle, type Verdi } from './boms';
 import type { Bomsrom, Id, Send } from './rom';
+import presidentmerke from './rollemerker/troner/president.svg';
+import visepresidentmerke from './rollemerker/troner/visepresident.svg';
+import visebomsmerke from './rollemerker/troner/viseboms.svg';
+import bomsmerke from './rollemerker/troner/boms.svg';
 import './boms.css';
 
 const titler = {
-  PRESIDENT: ['👑', 'President'], VISEPRESIDENT: ['🎩', 'Visepresident'], NØYTRAL: ['', 'Nøytral'],
-  VISEBOMS: ['🧢', 'Viseboms'], BOMS: ['🥾', 'Boms'],
-} as const;
+  PRESIDENT: { ikon: presidentmerke, navn: 'President' },
+  VISEPRESIDENT: { ikon: visepresidentmerke, navn: 'Visepresident' },
+  NØYTRAL: { ikon: null, navn: 'Nøytral' },
+  VISEBOMS: { ikon: visebomsmerke, navn: 'Viseboms' },
+  BOMS: { ikon: bomsmerke, navn: 'Boms' },
+};
 
 type Borddata = { rom: Bomsrom; spill: Boms; send: Send; låst: boolean; fire: boolean };
 
@@ -29,10 +36,14 @@ function Giver() {
   return <span className="giver" title="Giver" aria-label="Giver">G</span>;
 }
 
-function Rollemerke({ rolle }: { rolle: Rolle | null }) {
+function Rollemerke({ rolle, medTekst = false }: { rolle: Rolle | null; medTekst?: boolean }) {
   if (!rolle) return null;
-  const [ikon, tekst] = titler[rolle];
-  return <span className="rollemerke" aria-label={tekst} title={tekst}>{ikon || tekst}</span>;
+  const { ikon, navn } = titler[rolle];
+  if (!ikon) return navn;
+  return <span className="rollemerke">
+    <img src={ikon} alt={medTekst ? '' : navn} title={medTekst ? undefined : navn} />
+    {medTekst && navn}
+  </span>;
 }
 
 function Resultater({ rom, spill }: Pick<Borddata, 'rom' | 'spill'>) {
@@ -44,11 +55,11 @@ function Resultater({ rom, spill }: Pick<Borddata, 'rom' | 'spill'>) {
       <thead><tr><th>Spiller</th>{roller.map(r => <th key={r} scope="col"><Rollemerke rolle={r} /></th>)}</tr></thead>
       <tbody>{plasser.map(p => <tr key={p.plassId.id}>
         <th scope="row">{p.plassering && spill.fase === 'RUNDE_FERDIG' && p.plassering + '. '}
-          {navn(rom, p.plassId)}{p.rolle && <small>{titler[p.rolle][1]}</small>}</th>
+          {navn(rom, p.plassId)}{p.rolle && <small>{titler[p.rolle].navn}</small>}</th>
         {roller.map(r => <td key={r}>{p.resultat[r] ?? 0}</td>)}
       </tr>)}</tbody>
     </table>
-    <div className="tegnforklaring">{roller.map(r => <span key={r}>{titler[r].join(' ')}</span>)}</div>
+    <div className="tegnforklaring">{roller.map(r => <Rollemerke key={r} rolle={r} medTekst />)}</div>
   </div>;
 }
 
@@ -181,7 +192,10 @@ function Hånd({ rom, spill, send, låst, fire }: Borddata) {
     {kontroll.visning && <Drakort visning={kontroll.visning} bytte={false} fire={fire} />}
     <div className="bomstur" role="status">
       <h2>{tittel}</h2>
-      <span>{spill.giver.id === rom.minPlass.id && <Giver />} {egen.rolle && titler[egen.rolle][1] + ' · '}{hånd.length} kort</span>
+      <span>
+        {spill.giver.id === rom.minPlass.id && <Giver />} {egen.rolle && <><Rollemerke rolle={egen.rolle} medTekst /> · </>}
+        {hånd.length} kort
+      </span>
       <p className={tap ? 'fare' : ''}>{hjelp}</p>
     </div>
     <Håndkort kort={hånd} kontroll={kontroll} aktiv={tur && !rom.pause} fire={fire}

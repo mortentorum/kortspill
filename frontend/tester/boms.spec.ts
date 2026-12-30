@@ -72,6 +72,11 @@ test('Boms på mobil med husregler, maskin, to runder og hemmelig kortbytte', as
   await expect(page.getByRole('heading', { name: 'Kortbytte' })).toBeVisible();
   const spill = siste().spill!;
   expect(spill.giver).toEqual(boms.plassId);
+  const egenRolle = boms.plassId.id === siste().minPlass.id ? 'Boms' : 'President';
+  await expect(page.locator('.bomstur .rollemerke')).toHaveText(egenRolle);
+  await expect(page.locator('.bomsplass').getByRole('img', {
+    name: egenRolle === 'Boms' ? 'President' : 'Boms',
+  })).toBeVisible();
   expect(spill.bytte!.antall).toBe(2);
   if (spill.bytte!.pålagt.length) {
     await expect(page.locator('.kortvalg[aria-pressed=true]')).toHaveCount(2);
@@ -149,7 +154,14 @@ test('Fire maskiner ved bordet og fire roller i resultatlisten', async ({ page }
   await page.getByText('Start spillet').click();
   await expect(page.locator('.bomsplass')).toHaveCount(4);
   await page.getByText('Resultater').click();
-  await expect(page.locator('.bomstall th[scope=col]')).toHaveCount(4);
+  const ikoner = page.locator('.bomstall th[scope=col] img');
+  const roller = ['President', 'Visepresident', 'Viseboms', 'Boms'];
+  await expect(ikoner).toHaveCount(roller.length);
+  await expect(page.locator('.tegnforklaring .rollemerke')).toHaveText(roller);
+  for (const [i, rolle] of roller.entries()) {
+    await expect(ikoner.nth(i)).toHaveAccessibleName(rolle);
+    await ikoner.nth(i).evaluate((bilde: HTMLImageElement) => bilde.decode());
+  }
   await expect(page.locator('.bomstall tbody tr')).toHaveCount(5);
 });
 

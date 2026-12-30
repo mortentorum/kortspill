@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+  <defs>
+    <linearGradient id="gammelt" x2=".85" y2=".23">
+      <stop stop-color="#938466"/>
+      <stop offset=".56" stop-color="#decda0"/>
+      <stop offset="1" stop-color="#f7edcf"/>
+    </linearGradient>
+    <g id="flue" stroke="#362b21" stroke-linejoin="round">
+      <path d="M0 1C-11 0-7-10-3-6L0-1C1-11 11-5 4-1Z" fill="#c2c7ae" stroke-width="1.5"/>
+      <ellipse cx="0" cy="1.8" rx="4.3" ry="2.7" fill="#352b20" transform="rotate(-12)"/>
+    </g>
+  </defs>
+  <g stroke="#3b2c22" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.8">
+    <path fill="#594e3a" d="M9 55Q22 47 54 50L58 54Q54 64 10 63Z"/>
+    <path fill="#ba5340" d="M34 37 45 22Q47 16 55 6Q62-1 68 6Q74 11 64 18L57 23 54 23 53 27 43 42Z"/>
+    <path fill="#efc19a" stroke-width="2.3" d="M58 9Q61 6 64 9Q66 12 61 14Q56 14 58 9Z"/>
+    <path d="M56 16 53 18M48 30 46 33" fill="none" stroke="#7d3326" stroke-width="2"/>
+    <path fill="#9c998b" stroke-width="2" d="M46 18 57 25 52 33 39 28Z"/>
+    <path d="m43 23 10 6" stroke="#585543" stroke-width="2"/>
+    <path d="M19 39Q16 32 9 31M21 37 16 27M14 49 5 45M50 41Q55 36 60 36M51 48 63 44M31 35 27 25" fill="none" stroke-width="2.4"/>
+    <path fill="url(#gammelt)" d="M37 34 32 26 30 35 21 30 23 38 11 35 17 43 6 42 14 50 7 52 17 57 14 61 46 64 52 56 48 53 59 48 49 47 56 39 44 41 47 34 41 37Z"/>
+    <path d="M13 50 21 51 18 46 28 53 29 48 36 53 41 48 41 54 52 51 45 61 19 64Z" fill="#9a774d" stroke="none"/>
+    <path d="m23 43 6 3m-1-10 5 5m5 1-2 4m10-2-5 2m-18 7 4 1" stroke="#796043" fill="none" stroke-width="2.5"/>
+    <path fill="#568883" d="M9 55Q18 60 27 59L31 64 35 59Q49 59 58 54L55 63 53 69Q35 77 16 73L14 66 16 64 12 63Z"/>
+    <path fill="#386461" stroke="none" d="M17 68Q34 71 53 63L52 68Q35 75 17 72Z"/>
+    <path d="m31 63 5 3-3 6" fill="none" stroke-width="2.3"/>
+    <path d="m20 64 3 1m21 2 6-3" fill="none" stroke="#c2b28b" stroke-width="2"/>
+    <path d="M32 20C31 14 26 13 25 17Q25 22 29 19Q32 16 22 12" stroke-width="1.5" stroke-dasharray="2 3" fill="none"/>
+    <use href="#flue" transform="translate(16 11) rotate(18)"/>
+  </g>
+</svg>
