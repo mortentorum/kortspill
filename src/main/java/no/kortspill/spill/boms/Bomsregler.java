@@ -12,7 +12,7 @@ import no.kortspill.spill.boms.Bomsvisning.Valg;
 import static no.kortspill.kort.Verdi.*;
 
 public record Bomsregler(int jokere, boolean trettenKort, boolean treTreere) {
-    public static final int VERSJON = 1;
+    public static final int VERSJON = 2;
     public static final Bomsregler STANDARD = new Bomsregler(0, true, false);
     private static final List<Verdi> RANG = List.of(TRE, FIRE, FEM, SEKS, SJU, ÅTTE, NI, TI, KNEKT, DAME, KONGE, ESS, TO);
 

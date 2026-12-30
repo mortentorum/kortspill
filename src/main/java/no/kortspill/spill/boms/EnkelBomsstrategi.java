@@ -18,12 +18,12 @@ public final class EnkelBomsstrategi implements Bomsstrategi {
 
         var kløver = min.hånd().stream().filter(Bomsregler::kløverTre).findFirst();
         var vanlige = min.utspill().stream().filter(v -> v.verdi() != null).toList();
-        if (kløver.isPresent() && min.kanPasse() && (min.hånd().size() <= 4 || vanlige.isEmpty())) {
+        if (kløver.isPresent() && (min.hånd().size() <= 4 || vanlige.isEmpty()
+                || vanlige.stream().anyMatch(v -> v.antall() == min.hånd().size() - 1))) {
+            if (min.hånd().size() == 1 && min.kanPasse()) return new Bomstrekk.Pass();
             return new Bomstrekk.Spill(List.of(kløver.get().id()));
         }
-        // På tomt bord kan vi måtte gi fra oss turen med ett kort før vi får brukt kløver 3.
         var beste = vanlige.stream()
-                .filter(v -> kløver.isEmpty() || min.hånd().size() == 2 || v.antall() < min.hånd().size() - 1)
                 .min(Comparator.comparingInt((Valg v) -> v.antall() == min.hånd().size() ? 0 : 1)
                         .thenComparingInt(v -> jokereSomTrengs(min.hånd(), v))
                         .thenComparing(Comparator.comparingInt(Valg::antall).reversed()));

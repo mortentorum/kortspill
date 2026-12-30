@@ -27,7 +27,7 @@ Fra andre runde er **bomsen både giver og den som begynner**. Før bomsen spill
 
 ## Når det er din tur
 
-Turen går med klokken. På tomt bord må du spille ut. Legg ett kort, et par, tre like eller fire like. Første utspill bestemmer hvor mange kort hver spiller må legge så lenge bunken ligger på bordet.
+Turen går med klokken. På tomt bord må du spille ut. Legg ett kort, et par, tre like eller fire like. Du kan også åpne med kløver 3 alene. Første utspill bestemmer hvor mange kort hver spiller må legge så lenge bunken ligger på bordet.
 
 De vanlige kortene er, fra lavest til høyest, **3, 4, 5, 6, 7, 8, 9, 10, knekt, dame, konge, ess og 2**. Sorten spiller ingen rolle når du sammenligner kort. **Kløver 3** teller aldri som en vanlig treer.
 
@@ -43,13 +43,17 @@ Når det ligger kort på bordet, har du tre valg.
 
 ## Pass på kløver 3
 
-Bruk kløver 3 mens du har andre kort igjen og det ligger kort på bordet. Da fjerner du bunken og spiller ut på nytt.
+Du kan spille kløver 3 alene både på tomt bord og på en bunke. Har du andre kort igjen, fjerner du bunken og spiller ut på nytt.
 
-**Du blir straks boms** hvis du legger kløver 3 på tomt bord eller sitter igjen med bare kløver 3. Vis kortet, legg resten av hånden til side og stå over resten av runden. De andre spiller videre om de ledige plasseringene.
+**Du blir automatisk boms hvis du spiller kløver 3 som ditt siste kort.** Så lenge kortet fortsatt er på hånden, er du med i runden. Ligger det kort på bordet, kan du passe selv om kløver 3 er det eneste kortet du har. På tomt bord må du spille ut.
+
+> **Du har kløver 3, ruter ess og en joker**
+>
+> Alle andre har passet, og du skal åpne på tomt bord. Du legger kløver 3 og får spille ut igjen. Nå kan du gå ut med esset og jokeren som et par ess.
 
 > **Du har kløver 3 og en femmer igjen**
 >
-> Det ligger en firer på bordet. Spiller du femmeren, blir du boms med én gang fordi du bare har kløver 3 igjen. Spiller du kløver 3 først, fjerner du bunken og kan gå ut på femmeren.
+> Det ligger en firer på bordet. Spiller du kløver 3 først, fjerner du bunken og kan gå ut på femmeren. Legger du femmeren først og alle andre passer, må du åpne med kløver 3 som siste kort og blir boms.
 
 ## Slik bruker du jokere
 
@@ -64,7 +68,6 @@ Legg hele bunken til side med baksiden opp når noe av dette skjer.
 - Alle som fortsatt er med i runden, bortsett fra den som la ut sist, har passet.
 - Noen legger kløver 3.
 - Det ligger minst fire kort av samme verdi på rad øverst i bunken. Dette kalles **utslag**. Jokerne teller som den verdien de ble spilt som.
-- Noen blir automatisk boms.
 
 Når bunken er fjernet, er alle som passet, med igjen. Den som la ut sist, begynner på en ny bunke. Er spilleren ferdig, begynner den første som fortsatt er med, regnet med klokken fra den som la ut sist.
 

@@ -189,12 +189,10 @@ public final class Boms {
         bunke.addAll(kort);
 
         boolean kløverTre = verdi == null;
-        boolean tap = kløverTre && tomtBord || hånd.size() == 1 && Bomsregler.kløverTre(hånd.getFirst());
+        boolean tap = kløverTre && hånd.isEmpty();
         if (tap) {
             automatiskBoms = plass;
             plasseringer.put(plass, plasser.size());
-            lagtTilSide.addAll(hånd);
-            hånd.clear();
         } else if (hånd.isEmpty()) {
             plasseringer.put(plass, nestePlassering());
         }
@@ -202,7 +200,7 @@ public final class Boms {
             avsluttRunde();
             return;
         }
-        gåVidere(plass, tap || kløverTre || regler.utslag(verdi, like));
+        gåVidere(plass, kløverTre || regler.utslag(verdi, like));
     }
 
     private int nestePlassering() {

@@ -208,15 +208,27 @@ test('Boms viser hvem sin tur det er for maskin, venn og frakoblet spiller', asy
   await expect(tittel).toHaveText('Venter på Anders');
 });
 
-test('Joker alene får valgt verdi, og kløver 3 på tomt bord gir varsel', async ({ page }) => {
-  const { sendt, oppdater } = await visBomsbord(page);
+test('Kløver 3 gir bare tapsvarsel når kortet spilles sist', async ({ page }) => {
+  const { rom, oppdater } = await visBomsbord(page);
+  await page.locator('[data-kort=tre]').click();
+  await expect(page.getByText('Spill 1 kort')).toBeEnabled();
+  await expect(page.getByText('Du får spille ut på nytt.')).toBeVisible();
+  rom.steg = 'siste';
+  rom.spill!.hånd = rom.spill!.hånd.filter(k => k.id === 'tre');
+  rom.spill!.utspill = [{ verdi: null, antall: 1 }];
+  oppdater();
+  await expect(page.locator('.kortvalg')).toHaveCount(1);
   await page.locator('[data-kort=tre]').click();
   await expect(page.getByText('Bli boms')).toBeVisible();
+});
+
+test('Joker alene får valgt verdi og kan også spilles i par med ess', async ({ page }) => {
+  const { sendt, oppdater } = await visBomsbord(page);
   await page.locator('[data-kort=joker]').click();
   await expect(page.getByLabel('Jokerverdi')).toHaveValue('TO');
   await page.locator('[data-kort=ess]').click();
   await expect(page.getByLabel('Jokerverdi')).toHaveCount(0);
-  await expect(page.getByText('Bli boms')).toBeVisible();
+  await expect(page.getByText('Spill 2 kort')).toBeEnabled();
   oppdater();
   await page.locator('[data-kort=ess]').click();
   await page.getByLabel('Jokerverdi').selectOption('ESS');

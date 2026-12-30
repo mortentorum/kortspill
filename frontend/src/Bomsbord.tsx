@@ -130,8 +130,7 @@ function Hånd({ rom, spill, send, låst, fire }: Borddata) {
   const hånd = [...spill.hånd].sort((a, b) => styrke(a) - styrke(b));
   const mulige = muligeUtspill(spill, valgte).filter(v => v.antall === valgte.length);
   const bareJokere = mulige.length > 0 && valgte.every(k => k.verdi === 'JOKER');
-  const tap = tur && mulige.length > 0 && ((!spill.topp && valgte.some(kløverTre)) ||
-    (valgte.length === hånd.length - 1 && hånd.some(k => kløverTre(k) && !valgte.includes(k))));
+  const tap = tur && hånd.length === 1 && valgte.some(kløverTre);
   const klar = bytte ? valgte.length === bytte.antall : mulige.length > 0;
   const aktiv = spill.påTur && deltaker(rom, spill.påTur);
   const tittel = rom.pause ? 'Pause' : bytte ? 'Velg kort' : spill.fase === 'KORTBYTTE' ? 'Du er klar' :
@@ -142,6 +141,7 @@ function Hånd({ rom, spill, send, låst, fire }: Borddata) {
     spill.fase === 'KORTBYTTE' ? 'Kortene byttes når alle er klare.' :
     egen.plassering ? 'Du er ferdig · ' + egen.plassering + '. plass' : egen.passet ? 'Du har passet denne bunken.' :
     !tur ? 'Vent på tur.' : tap ? 'Kløver 3 gjør deg til boms med dette trekket.' :
+    valgte.some(kløverTre) ? 'Du får spille ut på nytt.' :
     !spill.utspill.length ? 'Ingen kort passer. Velg pass.' : !spill.topp ? 'Velg ett kort eller flere like.' :
     valgte.length && !klar ? 'Velg ' + (spill.topp.kort.length - valgte.length) + ' kort til av samme verdi.' :
     spill.utspill.every(v => v.verdi === null) ? 'Spill kløver 3 eller pass.' :

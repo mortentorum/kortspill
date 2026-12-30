@@ -120,7 +120,7 @@ Et parti består av så mange runder gruppen ønsker. Hver utdeling er én runde
 - **Kortbytte** skjer samtidig. Serveren kontrollerer de pålagte kortene og lar spilleren velge mellom like høye kort. Alle velger fra sin opprinnelige hånd. Først når alle valg er levert, flytter serveren kortene samlet. Ved nettbrudd skal et bekreftet valg stå fast. Bare mottakeren og den som ga kortene, får vite hvilke kort som skiftet hånd.
 - **Utspill** angir kortene og valgt verdi når utspillet bare består av jokere. Serveren holder rede på antall kort per utspill, siste verdi, antall like på rad og hvem som har passet. En joker beholder sin egen kort-ID. Alle ser hvilken verdi den fikk.
 - **Når noen går ut**, beholder spillet siste utspillers plass, bunken og tidligere pass så lenge minst to er igjen og det ikke er utslag. De som fortsatt kan svare, får tur som vanlig. Hvis alle passer, nullstilles passene før spillet finner første gjenværende spiller med klokken etter den som gikk ut.
-- **Automatisk boms** låser sisteplassen med én gang og fjerner bunken. Vis kløver 3 og hold resten av hånden skjult. De andre spiller videre om de ledige plasseringene til én spiller gjenstår.
+- **Automatisk boms** låser sisteplassen og fjerner bunken når en spiller legger kløver 3 som sitt siste kort. De andre spiller videre om de ledige plasseringene til én spiller gjenstår.
 
 ### Resultatlisten i Boms
 
@@ -150,8 +150,9 @@ På mobil kan rollen stå under navnet og ikonene over tallene. Gi ikonene tilgj
 | Bomsen har kløver 3, to jokere, to toere og et ess. Visebomsen har en joker og et ess som de beste kortene. | Presidenten får begge toerne. Visepresidenten får esset fra visebomsen. Alle tre jokerne og kløver 3 blir hos dem som fikk dem utdelt. |
 | En spiller svarer på en toer med en joker. | Jokeren må være en toer. Neste spiller kan svare med en toer hvis bunken fortsatt ligger. Mot et par kan du ikke bruke én joker i stedet for kløver 3. |
 | To treere etterfølges av to treere, hvorav én er joker. | Fire like fjerner bunken også når «Tre treere gir utslag» er av. Tre enkeltstående treere på rad gir bare utslag med regelen på. |
-| Fire spillere. Kari spiller ut kløver 3 på tomt bord. Ola går ut først, så Per. | Kari er boms, Ola president, Per visepresident og den siste spilleren viseboms. Kari deler ut og begynner neste runde. |
-| To spillere. Én sitter igjen med kløver 3 og en femmer. Det ligger en firer på bordet. | Femmeren først gir umiddelbart tap. Kløver 3 først gir ny bunke og seier med femmeren. |
+| Fire spillere. Kari legger kløver 3 som siste kort. Ola går ut først, så Per. | Kari er boms, Ola president, Per visepresident og den siste spilleren viseboms. Kari deler ut og begynner neste runde. |
+| Kari har kløver 3, et ess og en joker på tomt bord. | Kløver 3 gir nytt utspill. Kari vinner med et par ess. |
+| To spillere. Én sitter igjen med kløver 3 og en femmer. Det ligger en firer på bordet. | Femmeren først gir mulighet til å passe hvis neste spiller svarer. Kløver 3 først gir ny bunke og seier med femmeren. |
 
 ## Kontroller underveis
 

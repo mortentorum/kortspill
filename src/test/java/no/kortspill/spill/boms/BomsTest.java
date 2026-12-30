@@ -232,10 +232,51 @@ class BomsTest {
             spill(KARI, "5");
         } else {
             spill(KARI, "5");
+            assertThat(bord().automatiskBoms()).isNull();
+            assertThat(bord().topp().verdi()).isEqualTo(FEM);
+            assertThat(bord().hånd()).singleElement().matches(Bomsregler::kløverTre);
+            pass(OLA);
+            spill(KARI, "3♣");
             assertThat(bord().automatiskBoms()).isEqualTo(KARI);
         }
         assertThat(bord().fase()).isEqualTo(RUNDE_FERDIG);
         assertThat(bord().plasser().getFirst().rolle()).isEqualTo(kløverFørst ? PRESIDENT : BOMS);
+    }
+
+    @Test
+    void kløverTrePåTomtBordGirNyttUtspillOgSeierMedEssOgJoker() {
+        start(new Bomsregler(1, true, false), "4 4 4 4 5 5 5 5 6 6 A♦ Joker 3♣", "");
+        spill(KARI, "4 4 4 4");
+        spill(KARI, "5 5 5 5");
+        spill(KARI, "6 6");
+        pass(OLA);
+        assertThat(bord().topp()).isNull();
+        var maskin = new EnkelBomsstrategi();
+        parti.utfør(KARI, maskin.velg(bord()));
+        assertThat(bord().sisteUtspill().kort()).singleElement().matches(Bomsregler::kløverTre);
+        assertThat(bord().automatiskBoms()).isNull();
+        assertThat(bord().topp()).isNull();
+        assertThat(bord().påTur()).isEqualTo(KARI);
+        parti.utfør(KARI, maskin.velg(bord()));
+        assertThat(bord().sisteUtspill().verdi()).isEqualTo(ESS);
+        assertThat(bord().plasser().getFirst().rolle()).isEqualTo(PRESIDENT);
+    }
+
+    @Test
+    void bareKløverTreIgjenKanPasseEllerSpilleOgTape() {
+        start(STANDARD, "4 4 4 4 5 5 5 5 6 6 6 6 3♣", "7 8");
+        spill(KARI, "4 4 4 4");
+        spill(KARI, "5 5 5 5");
+        spill(KARI, "6 6 6");
+        pass(OLA);
+        spill(KARI, "6");
+        spill(OLA, "7");
+        assertThat(bord().kanPasse()).isTrue();
+        pass(KARI);
+        assertThat(bord().automatiskBoms()).isNull();
+        spill(OLA, "8");
+        spill(KARI, "3♣");
+        assertThat(bord().automatiskBoms()).isEqualTo(KARI);
     }
 
     @Test
@@ -272,7 +313,7 @@ class BomsTest {
     @Test
     void femSpillereGirUjevnUtdelingOgNøytralStårOverByttet() {
         start(STANDARD, "4 4 4 4 5 5 5 5 6 6 6", "7 7 7 7 8 8 8 8 9 9 9",
-                "10 10 10 10 J J J J Q Q", "3♣", "");
+                "10 10 10 10 J J J J Q Q", "K K K K A A A A 2 3♣", "");
         spill(KARI, "4 4 4 4");
         spill(KARI, "5 5 5 5");
         spill(KARI, "6 6 6");
@@ -284,6 +325,10 @@ class BomsTest {
         spill(PER, "J J J J");
         spill(PER, "Q Q");
         pass(LISE, MARI);
+        spill(LISE, "K K K K");
+        spill(LISE, "A A A A");
+        spill(LISE, "2");
+        pass(MARI);
         spill(LISE, "3♣");
         assertThat(bord().plasser().get(2).rolle()).isEqualTo(NØYTRAL);
         assertThat(bord().plasser().get(2).resultat()).isEmpty();
@@ -304,8 +349,13 @@ class BomsTest {
 
     @Test
     void automatiskBomsReservererSisteplassOgAlleBytterSamtidig() throws Exception {
-        start(new Bomsregler(3, true, false), "3♣", "4 4 4 4 5 5 5 5 6 6 6 6 7 7",
+        start(new Bomsregler(3, true, false), "Q Q Q Q K K K K A A A A 2 3♣", "4 4 4 4 5 5 5 5 6 6 6 6 7 7",
                 "8 8 8 8 9 9 9 9 10 10 10 10 J J", "");
+        spill(KARI, "Q Q Q Q");
+        spill(KARI, "K K K K");
+        spill(KARI, "A A A A");
+        spill(KARI, "2");
+        pass(OLA, PER, LISE);
         spill(KARI, "3♣");
         assertThat(bord().automatiskBoms()).isEqualTo(KARI);
         assertThat(bord().plasser().getFirst().plassering()).isEqualTo(4);
