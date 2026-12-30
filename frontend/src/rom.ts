@@ -6,7 +6,7 @@ export const standard = { kortbytte: true, sjanse: true, frivilligOpptak: true, 
 export type Regler = typeof standard;
 export type Id = { id: string };
 export type Ventende = { deltakerId: string; navn: string };
-export type Deltaker = Ventende & { plass: Id; tilkoblet: boolean };
+export type Deltaker = Ventende & { plass: Id; tilkoblet: boolean; maskin: boolean };
 export type Plass = {
   plassId: Id; klar: boolean; antallPåHånden: number;
   åpne: Record<number, Kort | undefined>; skjultePosisjoner: number[];
@@ -25,6 +25,8 @@ export type Rom = {
   sisteTrekk: { plass: Id; type: string; kort: string[]; tokInn: boolean; fjernet: boolean } | null;
 };
 export type Handling =
+  | { type: 'LEGG_TIL_MASKIN' }
+  | { type: 'FJERN_MASKIN'; fra: string }
   | { type: 'GI_VERT'; til: string }
   | { type: 'BEHOLD' | 'PAUSE' | 'FORTSETT' | 'AVSLUTT' }
   | { type: 'BYTT_SPILLER'; fra: string; til: string }

@@ -20,8 +20,8 @@ async function visKort(side: Page, hånd: Kort[], åpne: Kort[] = [], situasjon:
     meldinger: [], ventende: [], pause: false, feil: null, chatfeil: null, fristMs: null,
     sisteTrekk: null, bekreftet: null,
     deltakere: [
-      { plass: minPlass, deltakerId: 'kari', navn: 'Kari', tilkoblet: true },
-      { plass: annen, deltakerId: 'ola', navn: 'Ola', tilkoblet: true },
+      { plass: minPlass, deltakerId: 'kari', navn: 'Kari', tilkoblet: true, maskin: false },
+      { plass: annen, deltakerId: 'ola', navn: 'Ola', tilkoblet: true, maskin: false },
     ],
     spill: {
       fase: bytte ? 'KORTBYTTE' : 'SPILL', giver: annen, påTur: bytte ? null : minPlass, regler,

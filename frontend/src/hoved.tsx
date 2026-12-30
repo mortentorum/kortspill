@@ -37,7 +37,7 @@ function Forside({ invitasjon = '' }: { invitasjon?: string }) {
         settVenter(false);
       }
     }}>
-      <h2>{invitasjon ? 'Du er invitert!' : 'Spill med venner'}</h2>
+      <h2>{invitasjon ? 'Du er invitert!' : 'Spill alene eller med venner'}</h2>
       {!invitasjon && <div className="faner">
         <button type="button" aria-pressed={!bliMed} onClick={() => bytt(false)}>Opprett rom</button>
         <button type="button" aria-pressed={bliMed} onClick={() => bytt(true)}>Bli med</button>
@@ -52,7 +52,7 @@ function Forside({ invitasjon = '' }: { invitasjon?: string }) {
       <button className="primær" disabled={venter || !navn.trim() || (bliMed && kode.length !== 6)}>
         {venter ? 'Åpner rommet …' : bliMed ? 'Bli med i rommet' : 'Opprett rom'} <Ikon navn="pil" />
       </button>
-      <small>{bliMed ? 'Bruk koden du fikk fra verten.' : 'Del romkoden eller lenken med vennene dine.'}</small>
+      <small>{bliMed ? 'Bruk koden du fikk fra verten.' : 'Inviter venner eller legg til maskinspillere i rommet.'}</small>
     </form>
   </main></>;
 }
@@ -63,8 +63,8 @@ function Venterom({ rom, send, låst, basisadresse }: { basisadresse: string; ro
   const ferdig = rom.spill?.fase === 'FERDIG';
   const deltakere = ferdig ? rom.spill!.plasseringer.map(p => rom.deltakere.find(d => d.plass.id === p.id)!) : rom.deltakere;
   const [valgte, settValgte] = useState<string[]>([]);
-  const nye = valgte.filter(id => rom.ventende.some(d => d.deltakerId === id));
-  const nok = deltakere.length + nye.length >= 2 && deltakere.every(d => d.tilkoblet);
+  const nye = valgte.filter(id => rom.ventende.some(d => d.deltakerId === id)).slice(0, 5 - deltakere.length);
+  const nok = deltakere.length + nye.length >= 2 && deltakere.every(d => d.maskin || d.tilkoblet);
   return <main className="midt"><div className="papir venterom">
     <span className="etikett">♠ &nbsp; Idiot</span>
     <h1>{ferdig ? 'Partiet er over' : 'Venterom'}</h1>
@@ -74,11 +74,16 @@ function Venterom({ rom, send, låst, basisadresse }: { basisadresse: string; ro
     </div> : <Invitasjon kode={rom.kode} basisadresse={basisadresse} />}
     <h3>{ferdig ? 'Resultat' : 'Ved bordet · ' + deltakere.length + ' av 5'}</h3>
     <ol>{deltakere.map((d, i) => <li key={d.plass.id}>
-      {ferdig ? <b>{i+1}.</b> : <span className={'prikk' + (d.tilkoblet ? '' : ' borte')} />}
+      {ferdig ? <b>{i+1}.</b> : d.maskin ? <Ikon navn="maskin" /> : <span className={'prikk' + (d.tilkoblet ? '' : ' borte')} />}
       <strong>{d.navn}{d.plass.id === rom.minPlass.id && ' (deg)'}</strong>
-      {!d.tilkoblet && <small>Frakoblet</small>}
+      {d.maskin ? <small>Maskin</small> : !d.tilkoblet && <small>Frakoblet</small>}
       {ferdig ? i === deltakere.length - 1 && <b>Idiot</b> : d.plass.id === rom.vert.id && <small>Vert</small>}
+      {vert && d.maskin && <button className="fjern-maskin" aria-label={'Fjern ' + d.navn} disabled={låst}
+        onClick={() => send({ type: 'FJERN_MASKIN', fra: d.deltakerId })}><Ikon navn="kryss" /></button>}
     </li>)}</ol>
+    {vert && deltakere.length < 5 && <button className="lenke legg-til-maskin"
+      disabled={låst || deltakere.length + nye.length >= 5} onClick={() => send({ type: 'LEGG_TIL_MASKIN' })}>
+      <Ikon navn="pluss" />Legg til maskinspiller</button>}
     {vert && rom.ventende.length > 0 && deltakere.length < 5 && <fieldset className="nye">
       <legend>Bli med i neste parti</legend>
       {rom.ventende.map(d => <label key={d.deltakerId}>

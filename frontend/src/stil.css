@@ -96,6 +96,10 @@ summary::-webkit-details-marker { display: none; }
 .venterom ol { margin: -10px 0 0; padding: 0; }
 .venterom li { text-align: left; gap: 12px; padding: 8px; }
 .venterom li strong { flex: 1; overflow-wrap: anywhere; }
+.legg-til-maskin { justify-content: center; border: 1px dashed #658177; border-radius: 10px; }
+.fjern-maskin { display: grid; place-items: center; width: 40px; height: 32px; margin: -4px -8px -4px 0; border-radius: 10px; }
+.legg-til-maskin:enabled:hover, .fjern-maskin:enabled:hover { background: #e9e9db; }
+.legg-til-maskin:disabled { opacity: .6; }
 .prikk { height: 10px; width: 10px; border-radius: 50%; background: #288553; }
 .borte { background: #a29681; }
 .varsel { position: fixed; top: 10px; max-width: 94%; left: 50%; transform: translateX(-50%);

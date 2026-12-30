@@ -1,4 +1,5 @@
 import { useRef, useState, type MouseEvent } from 'react';
+import { Ikon } from './Felles';
 import { Kortvisning, type Kort } from './Kortvisning';
 import type { Deltaker, Handling, Plass, Rom, Send, Spill } from './rom';
 import './bord.css';
@@ -37,8 +38,9 @@ function Navn({ deltaker, plass, spill, egen }: {
   const ferdig = spill.plasseringer.findIndex(p => p.id === plass.plassId.id);
   return <div className="spillernavn">
     {plass.plassId.id === spill.giver.id && <span className="giver" title="Giver" aria-label="Giver">G</span>}
+    {deltaker.maskin && <span className="maskin" role="img" aria-label="Maskinspiller" title="Maskinspiller"><Ikon navn="maskin" /></span>}
     <strong title={deltaker.navn}>{egen ? 'Du' : deltaker.navn}</strong>
-    {!deltaker.tilkoblet ? <small>Frakoblet</small> : ferdig >= 0 ? <small>{ferdig+1}. plass</small> :
+    {!deltaker.maskin && !deltaker.tilkoblet ? <small>Frakoblet</small> : ferdig >= 0 ? <small>{ferdig+1}. plass</small> :
       spill.fase === 'KORTBYTTE' && plass.klar ? <small>✓ Klar</small> :
         <span className="håndtall" aria-label={plass.antallPåHånden+' på hånden'}>{plass.antallPåHånden}</span>}
   </div>;
@@ -147,7 +149,7 @@ export function Spillebord(data: Borddata) {
   const venter = rom.deltakere.filter((_, i) => !spill.plasser[i].klar);
   const { valg } = spill;
   const beskjed = spill.fase === 'KORTBYTTE' ? 'Venter på ' + venter.map(d => d.navn).join(', ') :
-    !tur?.tilkoblet ? 'Venter på ' + tur?.navn : !minTur ? tur.navn + ' har tur' :
+    !tur?.maskin && !tur?.tilkoblet ? 'Venter på ' + tur?.navn : !minTur ? tur.navn + ' har tur' :
     valg.kanSnu.length ? 'Velg et skjult kort' :
     !valg.spillbareKort.length ? valg.kanSjanse ? 'Ta inn eller ta sjansen' : 'Ta inn bunken' : 'Din tur';
   return <main className="spillebord">

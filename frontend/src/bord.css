@@ -11,6 +11,8 @@
 .motspiller.aktiv { background: #f2ca8120; border-color: var(--gull); }
 .spillernavn { display: flex; align-items: center; justify-content: center; gap: 8px; line-height: 1.1;
   margin: 0 auto 9px; min-height: 21px; max-width: calc(var(--mot) * 3 + 24px); }
+.spillernavn .maskin { display: flex; color: var(--gull); }
+.spillernavn .maskin svg { width: 1.1em; height: 1.1em; }
 .spillernavn strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .giver { display: inline-grid; place-items: center; background: var(--gull); color: #163b32; border-radius: 50%;
   font-weight: 800; width: 19px; height: 19px; flex: none; font-size: .74rem; }

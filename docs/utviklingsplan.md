@@ -44,6 +44,7 @@ Skriv reglene i `docs/spilleregler/<spill>.md` når spillet utvikles. La nettkli
 - [x] **2.8 Håndter lengre avbrudd.** Vis hvem bordet venter på. Rydd opp i forlatte rom, stopp nye tilkoblingsforsøk til tapte rom og gi spilleren en vei tilbake til forsiden.
 - [ ] **2.9 Gjennomfør testplanen nedenfor.** Bruk Playwright til repeterbare nettlesertester og suppler med fysiske telefoner.
 - [ ] **2.10 Kontroller drift og dokumentasjon.** Test HTTPS og WSS gjennom mellomtjeneren, også med endret intern port. Oppdater README og eventuelle endrede arkitekturbeslutninger. Kontroller bygg fra en ren utsjekk.
+- [x] **2.11 Maskinspillere i Idiot.** Verten kan fylle ledige plasser fra én nettleser. Strategien kan byttes ut og prøves på faste utdelinger med alle kombinasjoner av husregler.
 
 ### Lokale kontroller i omgang 2
 
@@ -71,4 +72,4 @@ Skriv reglene i `docs/spilleregler/<spill>.md` når spillet utvikles. La nettkli
 
 Følg [arbeidsreglene](../AGENTS.md). Kjør `./mvnw verify` ved Java-endringer og `npm ci` etterfulgt av `npm run build` i `frontend/` ved endringer i nettklienten. Kryss av fullførte oppgaver og beskriv hvilke kontroller som er kjørt.
 
-Andre spill, varig lagring, datastyrte motspillere og et felles poengskjema for flere runder kan vente til etter disse to omgangene.
+Andre spill, varig lagring og et felles poengskjema for flere runder kan vente til etter disse to omgangene.

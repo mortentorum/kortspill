@@ -8,11 +8,16 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 import no.kortspill.kort.Kort;
 import no.kortspill.spill.PlassId;
+import no.kortspill.spill.idiot.EnkelIdiotstrategi;
 import no.kortspill.spill.idiot.Idiot;
 import no.kortspill.spill.idiot.Idiotregler;
+import no.kortspill.spill.idiot.Idiotstrategi;
 import no.kortspill.spill.idiot.Idiotvisning;
 
 import static no.kortspill.spill.idiot.Idiotvisning.Fase.*;
@@ -24,7 +29,7 @@ final class Rom {
         void utløp();
     }
 
-    record Deltaker(PlassId plass, UUID deltakerId, String navn, boolean tilkoblet) {}
+    record Deltaker(PlassId plass, UUID deltakerId, String navn, boolean tilkoblet, boolean maskin) {}
     record Ventende(UUID deltakerId, String navn) {}
     record Handling(UUID id, UUID steg, String type, List<UUID> kort, Integer posisjon, Idiotregler regler,
                     UUID fra, UUID til, List<UUID> nye) {
@@ -38,9 +43,9 @@ final class Rom {
                    String feil, UUID minId, List<Romchat.Melding> meldinger, String chatfeil,
                    List<Ventende> ventende, boolean pause, Long fristMs) {}
 
-    private record Person(UUID id, String navn) {
+    private record Person(UUID id, String navn, boolean maskin) {
         Person(String navn) {
-            this(UUID.randomUUID(), navn);
+            this(UUID.randomUUID(), navn, false);
         }
     }
 
@@ -49,6 +54,7 @@ final class Rom {
         Person person;
         UUID steg = UUID.randomUUID();
         UUID bekreftet;
+        UUID planlagtSteg;
 
         Plass(Person person) {
             this.person = person;
@@ -58,11 +64,13 @@ final class Rom {
     private final Romchat chat = new Romchat();
     private final String kode;
     private final Supplier<Instant> klokke;
+    private final Idiotstrategi strategi;
+    private final Executor maskintrekk;
     private Plass vert;
     private Instant vertBorteFra;
     private boolean alleBorte;
     private boolean pause;
-    private PlassId avbruttGiver;
+    private PlassId forrigeGiver;
     private final List<Plass> bord = new ArrayList<>();
     private final Map<UUID, Person> økter = new LinkedHashMap<>();
     private final Map<Mottaker, Person> tilkoblet = new HashMap<>();
@@ -80,6 +88,14 @@ final class Rom {
     }
 
     Rom(String kode, UUID økt, String navn, Idiotregler regler, Supplier<Instant> klokke) {
+        this(kode, økt, navn, regler, klokke, new EnkelIdiotstrategi(),
+                CompletableFuture.delayedExecutor(650, TimeUnit.MILLISECONDS));
+    }
+
+    Rom(String kode, UUID økt, String navn, Idiotregler regler, Supplier<Instant> klokke,
+        Idiotstrategi strategi, Executor maskintrekk) {
+        this.strategi = strategi;
+        this.maskintrekk = maskintrekk;
         this.klokke = klokke;
         sistAktiv = klokke.get();
         tomtFra = sistAktiv;
@@ -243,19 +259,47 @@ final class Rom {
         });
     }
 
+    private void tilbakeTilVenterommet(Idiotvisning før) {
+        if (før == null) return;
+        forrigeGiver = før.giver();
+        parti = null;
+        sisteTrekk = null;
+        nyttStegForAlle();
+    }
+
+    private void leggTilMaskin(Idiotvisning før) {
+        if (bord.size() >= 5) throw new IllegalArgumentException("Bordet er fullt.");
+        var navn = List.of("Ada", "Alfred", "Olga", "Bjarne", "Vera").stream()
+                .filter(n -> bord.stream().noneMatch(p -> p.person.navn.equalsIgnoreCase(n)))
+                .findFirst().orElseThrow();
+        tilbakeTilVenterommet(før);
+        bord.add(new Plass(new Person(UUID.randomUUID(), navn, true)));
+    }
+
+    private void fjernMaskin(Idiotvisning før, UUID id) {
+        var plass = bord.stream().filter(p -> p.person.maskin && p.person.id.equals(id))
+                .findFirst().orElseThrow(() -> new IllegalArgumentException("Velg en maskinspiller ved bordet."));
+        tilbakeTilVenterommet(før);
+        if (plass.id.equals(forrigeGiver)) {
+            // Neste utdeling skal fortsatt gå til plassen etter den som forsvinner.
+            forrigeGiver = bord.get(Math.floorMod(bord.indexOf(plass) - 1, bord.size())).id;
+        }
+        bord.remove(plass);
+    }
+
     private void start(List<UUID> nye) {
         if (bord.size() + nye.size() > 5 || new HashSet<>(nye).size() != nye.size()) {
             throw new IllegalArgumentException("Velg forskjellige spillere til de ledige plassene.");
         }
         var neste = new ArrayList<>(bord);
         for (var id : nye) neste.add(new Plass(ventende(id)));
-        if (neste.size() < 2 || neste.stream().anyMatch(p -> !tilkoblet.containsValue(p.person))) {
-            throw new IllegalArgumentException("Minst to spillere og alle ved bordet må være tilkoblet.");
+        if (neste.size() < 2 || neste.stream().anyMatch(p -> !p.person.maskin && !tilkoblet.containsValue(p.person))) {
+            throw new IllegalArgumentException("Velg minst to spillere. Alle som spiller selv, må være tilkoblet.");
         }
         var plasser = neste.stream().map(p -> p.id).toList();
-        if (avbruttGiver != null) parti = Idiot.startEtter(plasser, avbruttGiver, regler);
+        if (forrigeGiver != null) parti = Idiot.startEtter(plasser, forrigeGiver, regler);
         else parti = parti == null ? Idiot.start(plasser, regler) : parti.nyttParti(plasser, regler);
-        avbruttGiver = null;
+        forrigeGiver = null;
         bord.clear();
         bord.addAll(neste);
         sisteTrekk = null;
@@ -278,8 +322,10 @@ final class Rom {
         }
         var før = parti == null ? null : parti.visningFor(plass.id);
         if (før == null || før.fase() == FERDIG) {
-            if (plass != vert) throw new IllegalArgumentException("Bare verten kan starte eller velge regler.");
+            if (plass != vert) throw new IllegalArgumentException("Bare verten kan endre bordet eller starte partiet.");
             switch (handling.type()) {
+                case "LEGG_TIL_MASKIN" -> leggTilMaskin(før);
+                case "FJERN_MASKIN" -> fjernMaskin(før, handling.fra());
                 case "REGLER" -> {
                     if (handling.regler() == null) throw new IllegalArgumentException("Velg husregler.");
                     regler = handling.regler();
@@ -293,13 +339,9 @@ final class Rom {
         switch (handling.type()) {
             case "PAUSE", "FORTSETT", "AVSLUTT" -> {
                 if (plass != vert) throw new IllegalArgumentException("Bare verten kan styre partiet.");
-                if ("AVSLUTT".equals(handling.type())) {
-                    avbruttGiver = før.giver();
-                    parti = null;
-                    sisteTrekk = null;
-                }
                 pause = "PAUSE".equals(handling.type());
-                nyttStegForAlle();
+                if ("AVSLUTT".equals(handling.type())) tilbakeTilVenterommet(før);
+                else nyttStegForAlle();
                 return;
             }
         }
@@ -349,7 +391,7 @@ final class Rom {
 
     private Visning visning(Plass plass, String feil, String chatfeil) {
         var deltakere = bord.stream().map(p -> new Deltaker(p.id, p.person.id, p.person.navn,
-                tilkoblet.containsValue(p.person))).toList();
+                tilkoblet.containsValue(p.person), p.person.maskin)).toList();
         List<Ventende> ventende = plass != vert ? List.of() : økter.values().stream()
                 .filter(p -> plassFor(p) == null && tilkoblet.containsValue(p))
                 .map(p -> new Ventende(p.id, p.navn)).toList();
@@ -363,11 +405,34 @@ final class Rom {
         frist = null;
     }
 
+    private void planleggMaskintrekk() {
+        if (parti == null || pause || alleBorte || stengt) return;
+        for (var plass : bord) {
+            if (!plass.person.maskin || plass.steg.equals(plass.planlagtSteg)) continue;
+            var min = parti.visningFor(plass.id);
+            if (!min.valg().kanMeldeKlar() && !plass.id.equals(min.påTur())) continue;
+            var steg = plass.steg;
+            plass.planlagtSteg = steg;
+            // Både ventetiden og vurderingen ligger utenfor romlåsen.
+            maskintrekk.execute(() -> utførMaskintrekk(plass, steg, strategi.velg(min)));
+        }
+    }
+
+    private synchronized void utførMaskintrekk(Plass plass, UUID steg, Idiotstrategi.Trekk trekk) {
+        if (!steg.equals(plass.steg) || !plass.person.maskin) return;
+        plass.planlagtSteg = null;
+        if (stengt || alleBorte || pause || parti == null) return;
+        behandle(plass, new Handling(UUID.randomUUID(), steg, trekk.type().name(), trekk.kort(), trekk.posisjon(), null));
+        plass.steg = UUID.randomUUID();
+        oppdater();
+    }
+
     private void oppdater() {
         versjon++;
         tilkoblet.forEach((mottaker, person) -> {
             var plass = plassFor(person);
             if (plass != null) mottaker.leggIKø(visning(plass, null));
         });
+        planleggMaskintrekk();
     }
 }

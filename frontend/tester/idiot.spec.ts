@@ -346,3 +346,39 @@ test('Et trekk som forsvinner på nettet sendes på nytt med samme ID', async ({
   expect(forsøk[0]).toBe(forsøk[1]);
   await Promise.all(spillere.map(s => s.side.close()));
 });
+
+test('Én spiller kan fylle bordet med maskiner og spille fra mobilen', async ({ browser }) => {
+  const vert = await side(browser, true);
+  const mobil = vert.side;
+  await mobil.setViewportSize({ width: 320, height: 568 });
+  await mobil.goto('/');
+  await mobil.getByLabel('Ditt navn').fill('Kari');
+  await mobil.locator('form .primær').tap();
+  const leggTil = mobil.getByRole('button', { name: 'Legg til maskinspiller' });
+  await leggTil.tap();
+  await mobil.getByRole('button', { name: 'Fjern Ada' }).tap();
+  await expect(mobil.getByText('Start spillet')).toBeDisabled();
+  for (let i = 0; i < 4; i++) await leggTil.tap();
+  await expect(leggTil).toHaveCount(0);
+  await expect(mobil.getByText('Ved bordet · 5 av 5')).toBeVisible();
+  await kontrollerBredde(mobil);
+  await expect(mobil.getByText('Start spillet')).toBeInViewport({ ratio: 1 });
+  await mobil.getByText('Start spillet').tap();
+  await expect(mobil.getByRole('img', { name: 'Maskinspiller' })).toHaveCount(4);
+  await expect(mobil.getByText('Frakoblet')).toHaveCount(0);
+  await mobil.getByText('Jeg er klar').tap();
+  await expect(mobil.getByText('Spill kort')).toBeVisible();
+  const meg = vert.siste().minPlass.id;
+  // Hvis verten begynner, gir vi turen videre. En tier kan gi en ekstra tur.
+  const maskinHarSpilt = () => vert.meldinger.some(r => r.sisteTrekk && r.sisteTrekk.plass.id !== meg);
+  while (!maskinHarSpilt() && vert.siste().spill!.påTur?.id === meg) {
+    const før = vert.siste().versjon;
+    await mobil.getByText('Sjanse', { exact: true }).tap();
+    await expect.poll(() => vert.siste().versjon).toBeGreaterThan(før);
+  }
+  await expect.poll(maskinHarSpilt).toBe(true);
+  await kontrollerBredde(mobil);
+  await mobil.getByRole('button', { name: 'Rom og spillere' }).tap();
+  await expect(mobil.getByText('Gi vertsrollen videre')).toHaveCount(0);
+  await mobil.close();
+});

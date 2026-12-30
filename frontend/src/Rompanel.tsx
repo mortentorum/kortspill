@@ -81,7 +81,7 @@ export function Rompanel({ rom, send, låst, basisadresse, lukk }: Valg) {
       <h3>Ved bordet</h3>
       {rom.deltakere.map(d => <div key={d.plass.id} className="rad">
         <strong>{d.navn}{d.deltakerId === rom.minId && ' (deg)'}</strong>
-        {!d.tilkoblet && <small>Frakoblet</small>}
+        {d.maskin ? <small>Maskin</small> : !d.tilkoblet && <small>Frakoblet</small>}
         {d.plass.id === rom.vert.id ? <small>Vert</small> :
           vert && rom.ventende.length > 0 && <button className="lenke" aria-pressed={fra === d.deltakerId}
             onClick={() => { settFra(d.deltakerId); settTil(''); }}>Bytt spiller</button>}
@@ -95,7 +95,8 @@ export function Rompanel({ rom, send, låst, basisadresse, lukk }: Valg) {
               {rom.ventende.map(d => <option key={d.deltakerId} value={d.deltakerId}>{visNavn(d)}</option>)}
             </select>
           </label>
-          <small>Den som overtar, får tilgang til kortene og chatten. {valgt.navn} går til ventelisten.</small>
+          <small>Den som overtar, får tilgang til kortene og chatten.
+            {!valgt.maskin && ' ' + valgt.navn + ' går til ventelisten.'}</small>
           <button className="primær" disabled={!ny || låst} onClick={() => {
             send({ type: 'BYTT_SPILLER', fra, til }); lukk();
           }}>Bekreft bytte</button>

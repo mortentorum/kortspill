@@ -3,10 +3,12 @@ package no.kortspill.rom;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.net.URI;
 import java.time.Instant;
+import java.util.ArrayDeque;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
+import no.kortspill.spill.idiot.EnkelIdiotstrategi;
 import no.kortspill.spill.idiot.Idiotregler;
 import no.kortspill.spill.idiot.Idiotvisning;
 import org.junit.jupiter.api.Test;
@@ -41,6 +43,116 @@ class RomTest {
         rom.kobleTil(vert, kari);
         rom.bliMed(gjest, "Ola");
         rom.kobleTil(gjest, ola);
+    }
+
+    private final ArrayDeque<Runnable> kø = new ArrayDeque<>();
+
+    private Rom medMaskiner(int antall) {
+        var bord = new Rom("ABC123", vert, "Kari", Idiotregler.STANDARD, Instant::now, new EnkelIdiotstrategi(), kø::add);
+        bord.kobleTil(vert, kari);
+        for (int i = 0; i < antall; i++) bord.utfør(kari, kari.handling("LEGG_TIL_MASKIN"));
+        return bord;
+    }
+
+    private Rom.Handling fjern(UUID id) {
+        return new Rom.Handling(UUID.randomUUID(), kari.sist.steg(), "FJERN_MASKIN", null, null, null, id, null, null);
+    }
+
+    @Test
+    void bareVertenKanFylleLedigePlasserMedMaskinerMellomPartier() {
+        samleSpillere();
+        rom.utfør(ola, ola.handling("LEGG_TIL_MASKIN"));
+        assertThat(ola.sist.feil()).isNotBlank();
+        rom.utfør(kari, fjern(ola.sist.minId()));
+        assertThat(kari.sist.feil()).isNotBlank();
+        for (int i = 0; i < 3; i++) rom.utfør(kari, kari.handling("LEGG_TIL_MASKIN"));
+        rom.utfør(kari, kari.handling("LEGG_TIL_MASKIN"));
+        assertThat(kari.sist.feil()).contains("fullt");
+        assertThat(kari.sist.deltakere()).hasSize(5).extracting(Rom.Deltaker::navn).doesNotHaveDuplicates();
+        var maskin = kari.sist.deltakere().getLast();
+        assertThat(maskin.maskin()).isTrue();
+        assertThat(rom.deltar(maskin.deltakerId())).isFalse();
+        rom.utfør(kari, new Rom.Handling(UUID.randomUUID(), kari.sist.steg(), "GI_VERT", null, null, null,
+                null, maskin.deltakerId(), null));
+        assertThat(kari.sist.feil()).isNotBlank();
+        rom.utfør(kari, fjern(maskin.deltakerId()));
+        assertThat(kari.sist.deltakere()).hasSize(4);
+        rom.utfør(kari, kari.handling("START"));
+        rom.utfør(kari, fjern(kari.sist.deltakere().getLast().deltakerId()));
+        assertThat(kari.sist.feil()).isNotBlank();
+        rom.utfør(kari, kari.handling("LEGG_TIL_MASKIN"));
+        assertThat(kari.sist.feil()).isNotBlank();
+        assertThat(kari.sist.spill().plasser()).hasSize(4);
+        rom.utfør(kari, kari.handling("AVSLUTT"));
+    }
+
+    @Test
+    void pauseOgSpillerbytteForkasterPlanlagteTrekk() {
+        var bord = medMaskiner(1);
+        bord.utfør(kari, kari.handling("START"));
+        var før = kari.sist.spill();
+        bord.skriv(kari, UUID.randomUUID(), "Hei!");
+        assertThat(kø).hasSize(1);
+        bord.utfør(kari, kari.handling("PAUSE"));
+        bord.utfør(kari, kari.handling("FORTSETT"));
+        kø.remove().run();
+        assertThat(kari.sist.spill()).isEqualTo(før);
+        bord.bliMed(gjest, "Ola");
+        bord.kobleTil(gjest, ola);
+        var maskin = kari.sist.deltakere().getLast();
+        bord.utfør(kari, new Rom.Handling(UUID.randomUUID(), kari.sist.steg(), "BYTT_SPILLER", null, null, null,
+                maskin.deltakerId(), ola.sist.minId(), null));
+        var overtatt = ola.sist;
+        assertThat(overtatt.minPlass()).isEqualTo(maskin.plass());
+        assertThat(overtatt.spill().valg().kanBytte()).isTrue();
+        kø.remove().run();
+        assertThat(ola.sist).isSameAs(overtatt);
+        assertThat(kø).isEmpty();
+    }
+
+    @Test
+    void maskinerVenterPåMenneskerOgHolderIkkeRommetÅpent() {
+        var bord = medMaskiner(2);
+        bord.utfør(kari, kari.handling("START"));
+        var før = kari.sist.spill();
+        bord.kobleFra(kari);
+        kø.remove().run();
+        kø.remove().run();
+        assertThat(kø).isEmpty();
+        bord.kobleTil(vert, kari);
+        assertThat(kari.sist.spill()).isEqualTo(før);
+        assertThat(kø).hasSize(2);
+        bord.kobleFra(kari);
+        assertThat(bord.utløpt(Instant.now().plusSeconds(1801))).isTrue();
+    }
+
+    @Test
+    void énNettleserKanSpilleMedFireMaskinerOgEndreBordetEtterpå() {
+        var bord = medMaskiner(4);
+        bord.utfør(kari, kari.handling("START"));
+        var strategi = new EnkelIdiotstrategi();
+        for (int i = 0; kari.sist.spill().fase() != Idiotvisning.Fase.FERDIG; i++) {
+            assertThat(i).isLessThan(1000);
+            if (!kø.isEmpty()) {
+                kø.remove().run();
+            } else {
+                var trekk = strategi.velg(kari.sist.spill());
+                bord.utfør(kari, new Rom.Handling(UUID.randomUUID(), kari.sist.steg(), trekk.type().name(),
+                        trekk.kort(), trekk.posisjon(), null));
+                assertThat(kari.sist.feil()).isNull();
+            }
+        }
+        assertThat(kari.sist.spill().plasseringer()).hasSize(5);
+        assertThat(kø).isEmpty();
+        var deltakere = kari.sist.deltakere();
+        var giver = kari.sist.spill().giver();
+        var indeks = deltakere.stream().map(Rom.Deltaker::plass).toList().indexOf(giver);
+        var neste = deltakere.get((indeks + 1) % 5);
+        bord.utfør(kari, fjern(deltakere.get(indeks == 0 ? 2 : indeks).deltakerId()));
+        assertThat(kari.sist.spill()).isNull();
+        bord.utfør(kari, kari.handling("START"));
+        assertThat(kari.sist.spill().giver()).isEqualTo(neste.plass());
+        assertThat(kari.sist.spill().plasser()).hasSize(4);
     }
 
     @Test

@@ -2,7 +2,13 @@
 
 Nettbaserte kortspill for vennegjenger. Målet er å kunne velge spill og husregler, dele en romkode eller en lenke og spille sammen uten konto.
 
-Idiot kan spilles av 2–5 personer i nettleseren. Opprett et rom, velg husregler og del romkode, lenke eller QR-kode. Rommene lever i serverminnet. Omstart avslutter alle partier.
+Idiot kan spilles alene eller med venner, med 2–5 plasser ved bordet. Opprett et rom, velg husregler og del romkode, lenke eller QR-kode. Rommene lever i serverminnet. Omstart avslutter alle partier.
+
+## Spill alene eller fyll ledige plasser
+
+Opprett et rom og trykk «Legg til maskinspiller» én gang per ledig plass du vil fylle. Trykk «Start spillet» når dere er klare. Maskinene bytter kort og spiller selv. De ser bare sin egen hånd og det som er synlig for alle.
+
+Verten kan fjerne en maskin med krysset ved navnet før start eller mellom partier. En venn på ventelisten kan overta en maskinplass underveis via «Rom og spillere» og «Bytt spiller».
 
 ## Ved bordet
 

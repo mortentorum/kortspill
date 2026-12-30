@@ -9,6 +9,8 @@ const stier = {
   qr: 'M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h2v2h4v4h-2m-4 0h.1m6-8h.1',
   bok: 'M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14',
   pil: 'M4 12h16m-6-6 6 6-6 6',
+  maskin: 'M12 3v4M6 7h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3ZM8 12v2m8-2v2m-6 3h4',
+  pluss: 'M5 12h14M12 5v14',
   kryss: 'm6 6 12 12M18 6 6 18',
   kopier: 'M9 9h12v12H9zM15 6V3H3v12h3',
   valgt: 'm4 12 5 5L20 6',
