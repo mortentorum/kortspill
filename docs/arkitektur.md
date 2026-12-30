@@ -33,7 +33,7 @@ Kjør bygg og tester før oppgraderinger tas inn. [Quarkus 3.40 har støtte til 
 
 ## Fra invitasjon til første trekk
 
-1. Kari skriver navnet sitt, velger Idiot og ser et ferdig regelsett. Hun kan endre enkelte husregler før hun trykker «Opprett rom». Hun blir automatisk vert.
+1. Kari velger Idiot, skriver navnet sitt og ser et ferdig regelsett. Hun kan endre enkelte husregler før hun trykker «Opprett rom». Hun blir automatisk vert.
 
 2. Forsiden viser ingen liste over rom. Kari deler romkoden `K7MT4P`, en lenke eller en QR-kode med vennene sine. Ola åpner lenken eller skriver koden på forsiden, velger navn og kommer inn i rommet.
 
@@ -45,9 +45,17 @@ Kjør bygg og tester før oppgraderinger tas inn. [Quarkus 3.40 har støtte til 
 
 I dag kan vi spille Idiot. [Boms](spilleregler/boms.md) er neste spill. Dette er forslaget til hvordan vi utvider fra ett til flere spill.
 
-**Verten velger spill når rommet opprettes.** På forsiden viser vi navn, antall spillere, en kort beskrivelse og en lenke til reglene for hvert spill. Idiot er forhåndsvalgt. Ved bytte av spill vises det nye spillets standardvalg. Navnet spilleren har skrevet, blir stående. Vi tilbyr bare spill som kan startes.
+**Forsiden viser spillene.** Hvert spill får en trykkbar logo, navn, spillertall, en kort beskrivelse og en lenke til reglene. Behold kortviften for Idiot. For Boms foreslår vi kløver 3 med en gullkrone mellom en toer og en joker i samme stil. Logoen åpner `/spill/idiot` eller `/spill/boms` med dagens skjema for å opprette rom. «Bytt spill» lar spilleren velge på nytt i skjemaet og beholde navnet sitt.
 
-**Rommet beholder spillet.** En gjest trenger bare navn og kode eller invitasjonslenke. Resultatet, valget «Spill igjen» og en ny tilkobling gjelder alltid samme spill. Gruppen kan endre husregler mellom partier. Vil den bytte spill, oppretter den et nytt rom. Dermed slipper vi å overføre plasser, maskiner og resultater mellom spill med ulike krav.
+**Gjestene går rett til rommet.** Forsiden har ett felles felt for romkode. En invitasjonslenke hopper over spillvalget. Både koden og lenken virker videre når gruppen bytter spill.
+
+### Bytte spill i samme rom
+
+Rommet har et valgt spill. Hvert parti har ett fast spill og ett låst regelsett. Verten kan bytte spill i venterommet, etter et ferdig parti eller etter å ha avsluttet partiet. I Boms kan verten avslutte partiet ved runderesultatet. En pause åpner ikke for spillbytte.
+
+- **Behold** romkode, vert, chat, deltakere, plasser og venteliste. Husk siste gyldige husregler per spill i rommet. Bruk spillets standardvalg første gang.
+- **Avklar plassene før byttet.** Hvis det er for mange ved bordet, velger verten hvem som skal spille og hvem som skal vente. Verten må ha plass. Mangler det nye spillet en maskinstrategi, må verten fjerne eller erstatte maskinene. Ved avbrutt valg beholder rommet oppsettet.
+- **Bytt samlet.** Serveren kontrollerer vert, steg, partistatus og plasser under romlåsen. Ved godkjent bytte forkastes det gamle partiet med giver, roller og resultater. Alle får nye steg og oppdaterte visninger. Verken et gammelt trekk eller et forsinket maskinvalg skal kunne påvirke det nye spillet.
 
 ### Fra spillvalg til spillebord
 
@@ -59,7 +67,7 @@ I dag kan vi spille Idiot. [Boms](spilleregler/boms.md) er neste spill. Dette er
 ### Hva må endres i dagens kode?
 
 - Flytt tolkningen av Idiot-regler fra `Romregister` og spilltrekkene fra `Rom` til en egen del for Idiot. La nettlaget lese JSON og sende typede handlinger til vanlig Java. Rommet trenger å vite hvilke plasser som kan handle, hvilke steg som skal fornyes og om partiet er ferdig. Hvert spill bestemmer betydningen av et trekk.
-- Behold invitasjon, venteliste, chat, økter, meldingskø og låsing felles. Alle spill bruker samme format for romkoder og samme adressesti, `/api/rom/{kode}/spill`. Valgt modul følger rommet, også når en melding kommer fra en gammel fane.
+- Behold invitasjon, venteliste, chat, økter, meldingskø og låsing felles. Alle spill bruker samme format for romkoder og samme adressesti, `/api/rom/{kode}/spill`. Rommets gjeldende spillvalg avgjør hvilken modul som får behandle et godkjent trekk.
 - Del typene i `frontend/src/rom.ts` i felles romdata og spillspesifikke regler, handlinger og visninger. La `spillId` avgjøre hvilke typer som hører sammen. Gjenbruk kortvisningen og la hvert spill ha sitt eget bord. Les `docs/spilleregler/<spillId>.md` ved bygging både for panelet ved bordet og for direkte besøk på `/spilleregler/<spillId>`.
 
 ## Når noen faller ut
@@ -129,14 +137,16 @@ Plassene har en fast rekkefølge rundt bordet med klokken. Plassen til venstre f
 Hvert spill avgjør når giverrollen går videre og hvordan den påvirker meldinger og utspill. Et parti kan ha flere runder, og hver utdeling kan ha sin egen giver.
 
 - I [Idiot](spilleregler/idiot.md) er det én utdeling per parti. Spillet trekker tilfeldig blant plassene ved første parti. Spilleren til venstre for giveren begynner etter eventuelt kortbytte. Ved nytt parti i samme rom går giverrollen én plass videre med klokken. Behold derfor forrige givers plass til neste giver er valgt. Fjernes giverens maskinplass mellom partier, bruker vi plassen rett før den som utgangspunkt når vi går ett steg videre.
-- I [Boms](spilleregler/boms.md) trekker spillet første giver. Den som har ruter 3, begynner. Er kortet ikke delt ut, begynner plassen til venstre for giveren. Deretter er forrige rundes boms både giver og den som begynner etter kortbyttet. Utdelingen starter alltid til venstre, så giveren kan få ett kort mindre enn andre.
+- I [Boms](spilleregler/boms.md) trekker spillet første giver. Spilleren til venstre for giveren begynner og velger utspill fritt. Deretter er forrige rundes boms både giver og den som begynner etter kortbyttet. Utdelingen starter alltid til venstre, så giveren kan få ett kort mindre enn andre.
 - I Selbuvist kan giverrollen gå videre mellom rundene i samme parti. Spillet kan bruke giverens plass til å bestemme hvem som spiller ut til første stikk, også når alle melder samtidig.
 
 ## Poengskjema og romchat
 
 **Spillet regner, felleskomponenten viser.** Når en runde er avgjort, beregner spillet resultatet og leverer en valgfri tabell med radnavn, kolonner for spillere eller lag, delresultater, summer og eventuell vinner. Registrer resultatet én gang per parti og runde, også når en spiller sender samme svar på nytt.
 
-I Selbuvist kan en celle vise «Meldt 3 · Tok 3» og poengene for runden. Femkamp kan bruke én rad per delspill. Rummy kan rangere laveste sum først. Boms kan vise plasseringer, og Idiot kan nøye seg med et sluttresultat. Spillene bestemmer selv hvordan summer, delte plasser og seiersvilkår beregnes.
+I Selbuvist kan en celle vise «Meldt 3 · Tok 3» og poengene for runden. Femkamp kan bruke én rad per delspill. Rummy kan rangere laveste sum først. Idiot kan nøye seg med et sluttresultat. Spillene bestemmer selv hvordan summer, delte plasser og seiersvilkår beregnes.
+
+I Boms har hver `plassId` én rad i [resultatlisten](utviklingsplan.md#resultatlisten-i-boms). Alle starter uten rolle. Etter hver fullførte runde viser vi plasseringene og teller hvor mange ganger hver plass har fått hver av de fire titlene. Nøytral vises bare i rundens resultat. «Neste runde» beholder tallene. «Nytt parti» og spillbytte nullstiller dem.
 
 Skjemaet følger partiet gjennom pauser og bytte av enhet. Behold sluttresultatet synlig til neste parti begynner. Ingen historikk på tvers av rom.
 

@@ -21,7 +21,7 @@ Velg en **giver** for første runde. Giveren stokker og deler ut ett kort om gan
 - Er dere to eller tre med regelen om 13 kort på, får alle 13 kort. Legg resten til side uten å se på dem.
 - Ellers deler giveren ut alle kortene. Går det ikke opp, får de første spillerne ett kort mer enn de siste.
 
-Ingen trekker nye kort underveis. I første runde beholder alle kortene de har fått. Den som har **ruter 3**, begynner og velger fritt hva som skal spilles ut. Har ingen ruter 3, begynner spilleren til venstre for giveren.
+Ingen trekker nye kort underveis. I første runde starter alle på lik linje, uten roller eller kortbytte. **Spilleren til venstre for giveren begynner** og velger fritt hva som skal spilles ut.
 
 Fra andre runde er **bomsen både giver og den som begynner**. Før bomsen spiller ut, bytter dere kort som beskrevet under «Ny runde og kortbytte».
 
@@ -33,7 +33,7 @@ De vanlige kortene er, fra lavest til høyest, **3, 4, 5, 6, 7, 8, 9, 10, knekt,
 
 Når det ligger kort på bordet, har du tre valg.
 
-- **Legg like mange kort** som den siste som la ut. De må ha samme verdi som hverandre og være minst like høye som kortene du svarer på.
+- **Legg like mange kort** som i forrige utspill. De må ha samme verdi som hverandre og være minst like høye som kortene du svarer på.
 - **Legg kløver 3** alene. Den slår ut hele bunken uansett hvor mange kort de andre spiller om gangen.
 - **Si pass.** Du kan passe selv om du kan spille. Har du ingen kort som passer, må du passe. Stå over til bunken er fjernet.
 
@@ -61,22 +61,32 @@ En joker alene kan på det meste være en toer. Du kan svare på en toer med en 
 
 Legg hele bunken til side med baksiden opp når noe av dette skjer.
 
-- Alle andre har passet.
+- Alle som fortsatt er med i runden, bortsett fra den som la ut sist, har passet.
 - Noen legger kløver 3.
 - Det ligger minst fire kort av samme verdi på rad øverst i bunken. Dette kalles **utslag**. Jokerne teller som den verdien de ble spilt som.
-- Noen går ut eller blir automatisk boms.
+- Noen blir automatisk boms.
 
-Den som la ut sist, begynner på en ny bunke. Er spilleren ferdig, går turen videre med klokken til første spiller som fortsatt er med. Alle som passet, er med igjen.
+Når bunken er fjernet, er alle som passet, med igjen. Den som la ut sist, begynner på en ny bunke. Er spilleren ferdig, begynner den første som fortsatt er med, regnet med klokken fra den som la ut sist.
 
-> **To par gir utslag**
+> **Seks konger gir utslag**
 >
-> Ola legger to åttere. Kari passer. Du legger en åtter og en joker som åtter. Nå ligger det fire åttere på rad. Du fjerner bunken og kan for eksempel begynne med én femmer. Kari kan være med igjen.
+> Ola legger tre konger. Du svarer med den siste kongen og to jokere. Nå ligger det seks konger på rad. Du fjerner bunken og kan for eksempel begynne med én femmer.
 
 Med husregelen **Tre treere gir utslag** holder det med tre treere på rad. En joker spilt som treer teller med. Uten denne regelen kan neste spiller for eksempel svare på tre treere med tre firere.
 
-## Hvem blir president og boms?
+## Når noen går ut
 
-Når du har spilt alle kortene dine, går du ut og får den beste ledige plasseringen. Hopp over alle som er ferdige. Når bare én spiller er med, får denne spilleren den siste ledige plasseringen. Da er runden over.
+Når du har spilt alle kortene dine, går du ut og får den beste ledige plasseringen. Er minst to spillere igjen, **fortsetter de på samme bunke**. Et utslag fjerner fortsatt bunken som vanlig.
+
+> **Kari går ut med to damer**
+>
+> Ola og Per er igjen, i den rekkefølgen. Ola passer. Per svarer med to konger. Siden Ola allerede har passet, får Per begynne på tomt bord.
+>
+> Hvis Per også passer på damene, begynner Ola på tomt bord fordi han sitter først etter Kari. Det gjelder også om Ola allerede hadde passet før Kari la damene.
+
+Hopp over alle som er ferdige. Når bare én spiller er med, får denne spilleren den siste ledige plasseringen. Da er runden over.
+
+## Hvem blir president og boms?
 
 Vanligvis blir den siste spilleren boms. Har noen allerede blitt boms på grunn av kløver 3, får den siste spilleren nest siste plass. Er dere bare to, vinner den andre straks én blir boms.
 
@@ -86,6 +96,8 @@ Vanligvis blir den siste spilleren boms. Har noen allerede blitt boms på grunn 
 | 3 | President, nøytral, boms |
 | 4 | President, visepresident, viseboms, boms |
 | 5 | President, visepresident, nøytral, viseboms, boms |
+
+Vil dere føre resultat, setter dere en strek ved rollen hver spiller får etter hver fullførte runde, også den første. Tell president og boms, og ved fire eller fem spillere også visepresident og viseboms. Den nøytrale får ingen strek.
 
 ## Ny runde og kortbytte
 
@@ -101,10 +113,10 @@ Bruk rollene fra forrige runde. Velg kortene fra den nye hånden før dere ser h
 - **Visebomsen** gir sitt høyeste vanlige kort til visepresidenten. **Visepresidenten** gir ett valgfritt kort tilbake. Dette byttet skjer bare når dere er fire eller fem.
 - **Nøytral** beholder alle kortene sine.
 
-Både boms og viseboms beholder alltid jokere og kløver 3. Tell først toere, så ess, så konger og videre nedover. Ved lik verdi velger du selv hvilken sort du gir bort.
+Både boms og viseboms beholder alltid jokere og kløver 3. Tell først toere, så ess, så konger og videre nedover. Ved lik verdi velger du selv hvilken sort du gir bort. Presidenten og visepresidenten står fritt til å gi bort også jokere og kløver 3.
 
 > **Hvilke to kort må du gi bort?**
 >
 > Du er boms. De beste kortene dine er en joker, kløver 3, en toer og to ess. Behold jokeren og kløver 3. Gi presidenten toeren og ett av essene. Hadde du vært viseboms, ville du bare gitt fra deg toeren.
 
-Etter byttet spiller **bomsen** ut, uansett hvem som har ruter 3. Spill så mange runder dere vil.
+Etter byttet spiller **bomsen** ut. Spill så mange runder dere vil.

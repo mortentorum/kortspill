@@ -83,43 +83,58 @@ Skriv reglene i `docs/spilleregler/<spill>.md` når spillet utvikles. La nettkli
 
 ## Omgang 3 – Spillvalg og Boms
 
-**Foreløpig har vi et [regelutkast](spilleregler/boms.md) og en [plan for spillvalg](arkitektur.md#plan-for-spillvalg).** Utkastet tar utgangspunkt i [den norske varianten av Presidenten](https://no.wikipedia.org/wiki/Presidenten_%28kortspill%29#Norske_regler). Ruter 3 avgjør hvem som begynner i første runde. Kløver 3 på tomt bord eller som eneste kort igjen på hånden gir automatisk sisteplass.
+**Foreløpig har vi et [regelutkast](spilleregler/boms.md) og en [plan for spillvalg](arkitektur.md#plan-for-spillvalg).** Utkastet tar utgangspunkt i [den norske varianten av Presidenten](https://no.wikipedia.org/wiki/Presidenten_%28kortspill%29#Norske_regler). Spilleren til venstre for giveren åpner første runde fritt. Fra andre runde deler bomsen ut og begynner.
 
 ### Rekkefølge
 
-- [ ] **3.1 Prøv reglene med en kortstokk.** Spill minst to runder med samme plasser. Prøv eksemplene nedenfor og avklar forslagene før vi låser reglene.
+- [ ] **3.1 Prøv reglene med en kortstokk.** Spill minst to runder med samme plasser. Prøv eksemplene nedenfor og før resultatlisten.
 - [ ] **3.2 Skill Idiot fra rommet.** Flytt spillavhengige valg ut av rommet og prøv spillregisteret med Idiot som eneste spill. Kjør dagens tester for rom, nettklient og maskiner.
 - [ ] **3.3 Lag Boms i vanlig Java.** Test utdeling, utspill, pass, utslag, plasseringer og kortbytte over flere runder. Bruk fast startverdi for alle 16 kombinasjoner av husregler ved hvert spillertall fra to til fem. Gjør rede for alle 52–55 kort etter hvert trekk, også kortene som er lagt til side.
 - [ ] **3.4 Koble Boms til rom og nettklient.** Vis Boms i spillvalget når spillerne kan gjennomføre et helt parti. Prøv spillene i hvert sitt rom samtidig. Sjekk at en invitasjon, en ny fane og gjenoppkobling åpner riktig bord og riktig regeltekst.
 - [ ] **3.5 Prøv mobilbordet.** Start med fem plasser. Vurder seks hvis fem motspillere med lange navn, kortantall, pass, giver og tur er lesbare sammen med bunken, egen hånd og handlingene på 320 × 568 og 844 × 390. Prøv også en hånd med 28 kort ved to spillere, tre jokere og full utdeling.
+- [ ] **3.6 Bytt spill i samme rom.** Velg en logo på forsiden, bytt spill i skjemaet og opprett rom. Prøv Idiot → Boms → Idiot med samme lenke. Kontroller chat, plasser, venteliste og egne regelvalg for hvert spill. Avvis bytte under spill og pause. Kontroller at gamle trekk og resultater ikke følger med.
 
-### Forslag til partiforløp
+### Slik går et parti Boms
 
-Et parti består av så mange runder gruppen ønsker. Hver utdeling er én runde. En runde kan ha mange bunker. Etter hver runde viser vi plasseringene og rollene. Vi foreslår ingen poengsum.
+Et parti består av så mange runder gruppen ønsker. Hver utdeling er én runde. En runde kan ha mange bunker. Etter hver runde viser vi plasseringene, rollene og resultatlisten.
 
 - **Neste runde** beholder plasser og husregler. Forrige resultat bestemmer giver, kortbytte og hvem som begynner. Verten kan starte runden selv om en annen spiller er boms.
 - **Nytt parti** starter med ny første giver, uten roller og kortbytte. Her kan verten endre husregler og antall plasser. Ved spillerbytte underveis i et parti følger rollen plassen.
 - **Kortbytte** skjer samtidig. Serveren kontrollerer de pålagte kortene og lar spilleren velge mellom like høye kort. Alle velger fra sin opprinnelige hånd. Først når alle valg er levert, flytter serveren kortene samlet. Ved nettbrudd skal et bekreftet valg stå fast. Bare mottakeren og den som ga kortene, får vite hvilke kort som skiftet hånd.
 - **Utspill** angir kortene og valgt verdi når utspillet bare består av jokere. Serveren holder rede på antall kort per utspill, siste verdi, antall like på rad og hvem som har passet. En joker beholder sin egen kort-ID. Alle ser hvilken verdi den fikk.
-- **Automatisk boms** låser sisteplassen med én gang. De andre plasseringene fylles fra toppen. Vis kløver 3 og hold resten av hånden skjult. Siste aktive spiller får den siste ledige plasseringen.
+- **Når noen går ut**, beholder spillet siste utspillers plass, bunken og tidligere pass så lenge minst to er igjen og det ikke er utslag. De som fortsatt kan svare, får tur som vanlig. Hvis alle passer, nullstilles passene før spillet finner første gjenværende spiller med klokken etter den som gikk ut.
+- **Automatisk boms** låser sisteplassen med én gang og fjerner bunken. Vis kløver 3 og hold resten av hånden skjult. De andre spiller videre om de ledige plasseringene til én spiller gjenstår.
+
+### Resultatlisten i Boms
+
+Alle begynner uten rolle og med null i alle kolonner. Første runde teller så snart den er ferdig. Ved tre eller fem spillere får én spiller rollen nøytral i rundens resultat. Den har ingen egen teller. Ved to eller tre spillere viser vi bare president og boms i oversikten.
+
+**Eksempel etter to runder med fem spillere.** I første runde var rekkefølgen Kari, Ola, Lise, Per og Mari. Tabellen følger plasseringene i andre runde. Tallene viser begge rundene samlet.
+
+| Spiller | Rolle i runde 2 | 👑 President | 🎩 Visepresident | 🧢 Viseboms | 🥾 Boms |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Lise | President | 1 | 0 | 0 | 0 |
+| Kari | Visepresident | 1 | 1 | 0 | 0 |
+| Per | Nøytral | 0 | 0 | 1 | 0 |
+| Mari | Viseboms | 0 | 0 | 1 | 1 |
+| Ola | Boms | 0 | 1 | 0 | 1 |
+
+På mobil kan rollen stå under navnet og ikonene over tallene. Gi ikonene tilgjengelige navn og forklar dem med en kort tegnforklaring. Hver synlig tallkolonne skal summere til antall fullførte runder, også etter gjenoppkobling og spillerbytte. Det er ingen poengsum.
 
 ### Eksempler til spilltest
 
 | Situasjon | Forventet resultat |
 | --- | --- |
-| Tre spillere med 13 kort hver. Ruter 3 er blant kortene som ligger til side. | Spilleren til venstre for giveren begynner. I neste runde begynner bomsen uansett hvor ruter 3 ligger. |
+| Tre spillere med 13 kort hver. Giveren har ruter 3. | Spilleren til venstre for giveren begynner og kan for eksempel legge to sjuere. Ingen bytter kort i første runde. |
+| Tre spillere. Kari går ut med to damer. Ola og Per har kort igjen. | Ola passer. Svarer Per med to konger, får Per begynne på tomt bord. Hvis begge passer på damene, begynner Ola, selv om han passet tidligere i bunken. |
+| Kari går ut med to åttere på to åttere. To spillere er igjen. | Fire like fjerner bunken straks. Neste spiller etter Kari begynner fritt, selv om vedkommende har passet. |
+| Ola legger tre konger. Kari svarer med én konge og to jokere. | Seks konger på rad gir utslag. Har Kari kort igjen, begynner hun på tomt bord. |
 | Fem spillere uten jokere. Bomsen satt til høyre for forrige giver. | Bomsen deler ut. Fra venstre for bomsen blir antall kort 11, 11, 10, 10 og 10. Alle har like mange kort etter byttet som før. |
 | Bomsen har kløver 3, to jokere, to toere og et ess. Visebomsen har en joker og et ess som de beste kortene. | Presidenten får begge toerne. Visepresidenten får esset fra visebomsen. Alle tre jokerne og kløver 3 blir hos dem som fikk dem utdelt. |
 | En spiller svarer på en toer med en joker. | Jokeren må være en toer. Neste spiller kan svare med en toer hvis bunken fortsatt ligger. Mot et par kan du ikke bruke én joker i stedet for kløver 3. |
 | To treere etterfølges av to treere, hvorav én er joker. | Fire like fjerner bunken også når «Tre treere gir utslag» er av. Tre enkeltstående treere på rad gir bare utslag med regelen på. |
 | Fire spillere. Kari spiller ut kløver 3 på tomt bord. Ola går ut først, så Per. | Kari er boms, Ola president, Per visepresident og den siste spilleren viseboms. Kari deler ut og begynner neste runde. |
 | To spillere. Én sitter igjen med kløver 3 og en femmer. Det ligger en firer på bordet. | Femmeren først gir umiddelbart tap. Kløver 3 først gir ny bunke og seier med femmeren. |
-
-### Forslag som bør bekreftes ved bordet
-
-1. Start uten jokere, med 13 kort ved to eller tre spillere. Den som har ruter 3 i første runde, velger selv åpningskort.
-2. Bruk byttet på to kort også når dere er to eller tre. Innfør visepresident og viseboms først ved fire spillere.
-3. Fjern bunken straks noen går ut eller blir automatisk boms. Neste aktive spiller med klokken får begynne på tomt bord.
 
 ## Kontroller underveis
 
