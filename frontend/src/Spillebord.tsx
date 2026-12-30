@@ -72,6 +72,7 @@ function EgetOmråde({ rom, spill, send, fire, låst, egen, beskjed, neste }: Bo
   const forrigeTrykk = useRef<{ knapp: HTMLButtonElement; tid: number; trekk: Handling } | null>(null);
   const { valg } = spill;
   const plassering = spill.plasseringer.findIndex(p => p.id === egen.plassId.id);
+  const minTur = !rom.pause && spill.påTur?.id === egen.plassId.id;
   const bytte = spill.fase === 'KORTBYTTE';
   const kanBytte = valg.kanBytte && valgt.length === 1 && posisjon !== undefined;
   const hånd = [...spill.hånd].sort((a, b) => rang.indexOf(a.verdi) - rang.indexOf(b.verdi));
@@ -116,7 +117,7 @@ function EgetOmråde({ rom, spill, send, fire, låst, egen, beskjed, neste }: Bo
     valgt.length ? 'Velg et åpent kort å bytte med' : posisjon ? 'Velg et kort fra hånden' :
       'Velg et håndkort og et bordkort for å bytte';
   return <section className="eget" aria-label="Dine kort">
-    <div className="egenplass" inert={rom.pause}>
+    <div className={'egenplass' + (minTur && !hånd.length ? ' aktiv' : '')} inert={rom.pause}>
       <div className="korttittel">
         {egen.plassId.id === spill.giver.id && <Giver />}
         {Object.keys(egen.åpne).length > 0 && <Ikon navn="øye" />}Dine bordkort
@@ -137,7 +138,7 @@ function EgetOmråde({ rom, spill, send, fire, låst, egen, beskjed, neste }: Bo
       </div>
       {hånd.length > 0 && <>
         <div className="korttittel"><Ikon navn="lås" />Din hånd · {hånd.length}</div>
-        <div className={'hånd' + (hånd.length <= 3 ? ' vifte' : '')} aria-label="Din hånd">
+        <div className={'hånd' + (hånd.length <= 3 ? ' vifte' : '') + (minTur ? ' aktiv' : '')} aria-label="Din hånd">
           {hånd.map(kort => <button className="kortvalg" key={kort.id}
             disabled={rom.pause || (!valg.kanBytte && !valg.spillbareKort.includes(kort.id))}
             aria-pressed={markert.includes(kort.id)} onClick={e => velg(e, kort)}>
@@ -189,7 +190,8 @@ export function Spillebord(data: Borddata) {
   const navn = <strong title={tur?.navn}>{tur?.navn}</strong>;
   const beskjed = spill.fase === 'KORTBYTTE' ?
     'Venter på ' + (venter.length === 1 ? venter[0].navn : venter.length + ' spillere') :
-    !tur?.maskin && !tur?.tilkoblet ? <>Venter på {navn}</> : !minTur ? <>{navn} har tur</> :
+    !tur?.maskin && !tur?.tilkoblet ? <>Venter på {navn}</> : !minTur && tur ?
+      <><strong title={tur.navn}>{tur.navn}{/[sxz]$/i.test(tur.navn) ? '’' : 's'}</strong> tur</> :
     valg.kanSnu.length ? 'Velg et skjult kort' : valg.måSpilleVidere ? 'Legg ut igjen' :
     !valg.spillbareKort.length ? valg.kanSjanse ? 'Ta inn eller ta sjansen' : 'Ta inn bunken' : 'Din tur';
   return <main className="spillebord">
@@ -199,7 +201,7 @@ export function Spillebord(data: Borddata) {
         <span className="bue høyre" aria-hidden><Ikon navn="bue" /><Ikon navn="bue" /></span>
       </>}
       {andre.length % 2 === 0 && <span className="retning" aria-hidden><Ikon navn="pil" /></span>}
-      {andre.map(p => <div key={p.plassId.id} className={'motspiller' + (tur?.plass.id === p.plassId.id ? ' aktiv' : '')}>
+      {andre.map(p => <div key={p.plassId.id} className={'motspiller' + (!rom.pause && tur?.plass.id === p.plassId.id ? ' aktiv' : '')}>
         <Navn deltaker={rom.deltakere.find(d => d.plass.id === p.plassId.id)!} plass={p} spill={spill} />
         <Bordkort plass={p} fire={fire} />
       </div>)}

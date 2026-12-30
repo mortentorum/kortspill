@@ -8,7 +8,8 @@ const storHånd: Kort[] = (['TRE', 'FIRE', 'FEM', 'SEKS', 'SJU'] as const).flatM
 
 const femmere = storHånd.slice(9, 11);
 
-async function visKort(side: Page, hånd: Kort[], åpne: Kort[] = [], situasjon: 'spill' | 'bytte' | 'to ess' | 'kombinert' = 'spill') {
+async function visKort(side: Page, hånd: Kort[], åpne: Kort[] = [], situasjon: 'spill' | 'bytte' | 'to ess' | 'kombinert' = 'spill',
+                       motspiller?: string) {
   const bytte = situasjon === 'bytte';
   const toEss = situasjon === 'to ess';
   const minPlass = { id: '1' };
@@ -21,10 +22,10 @@ async function visKort(side: Page, hånd: Kort[], åpne: Kort[] = [], situasjon:
     sisteTrekk: null, bekreftet: null,
     deltakere: [
       { plass: minPlass, deltakerId: 'kari', navn: 'Kari', tilkoblet: true, maskin: false },
-      { plass: annen, deltakerId: 'ola', navn: 'Ola', tilkoblet: true, maskin: false },
+      { plass: annen, deltakerId: 'ola', navn: motspiller ?? 'Ola', tilkoblet: true, maskin: false },
     ],
     spill: {
-      fase: bytte ? 'KORTBYTTE' : 'SPILL', giver: annen, påTur: bytte ? null : minPlass, regler,
+      fase: bytte ? 'KORTBYTTE' : 'SPILL', giver: annen, påTur: bytte ? null : motspiller ? annen : minPlass, regler,
       hånd, plasseringer: [], antallITrekkbunken: 0, antallIKastebunken: toEss ? 2 : 0,
       øversteKort: toEss ? { id: 'SPARESS', sort: 'SPAR', verdi: 'ESS' } : null, likePåRad: toEss ? 2 : 0,
       plasser: [
@@ -51,8 +52,18 @@ async function visKort(side: Page, hånd: Kort[], åpne: Kort[] = [], situasjon:
 test.describe('Kortvalg på mobil', () => {
   test.use({ isMobile: true, hasTouch: true, viewport: { width: 320, height: 568 } });
 
+  for (const [navn, tekst] of [['Alfred', 'Alfreds tur'], ['Anders', 'Anders’ tur']]) {
+    test(tekst + ' gir ramme bare rundt motspilleren', async ({ page }) => {
+      await visKort(page, [], [], 'spill', navn);
+      await expect(page.locator('.turtekst h2')).toHaveText(tekst);
+      await expect(page.locator('.motspiller.aktiv')).toHaveCount(1);
+      await expect(page.locator('.eget .aktiv')).toHaveCount(0);
+    });
+  }
+
   test('Ett trykk velger alle like blant 20 kort, og hvert kort kan velges bort', async ({ page }) => {
     const sendt = await visKort(page, storHånd);
+    await expect(page.locator('.hånd.aktiv')).toBeInViewport();
     const kort = page.locator('.hånd button');
     await kort.nth(8).tap();
     await expect(page.locator('.hånd [aria-pressed=true]')).toHaveCount(4);
@@ -81,6 +92,7 @@ test.describe('Kortvalg på mobil', () => {
   test('Ny verdi erstatter utvalget, også for åpne bordkort', async ({ page }) => {
     await visKort(page, [], [storHånd[0], storHånd[4], storHånd[1]]);
     const kort = page.locator('.egenplass button');
+    await expect(page.locator('.egenplass.aktiv')).toBeInViewport();
     await kort.nth(1).tap();
     await kort.first().tap();
     await expect(kort.nth(1)).toHaveAttribute('aria-pressed', 'false');

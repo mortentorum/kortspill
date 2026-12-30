@@ -8,7 +8,7 @@ Du sitter alltid nederst ved bordet. Ved fem spillere sitter den neste til venst
 
 Hver spiller har tre faste kortplasser. Kanten av en kortbakside under et åpent kort viser at et skjult kort ligger der. Når det åpne kortet er brukt, ser du hele baksiden. Når begge er brukt, står plassen tom. Kortene skifter aldri posisjon for å fylle et hull.
 
-Brikken «G» viser hvem som er giver. Den lille blå kortviften ved navnet viser hvor mange håndkort spilleren har. En gullramme markerer motspilleren som har tur. «Deretter» viser hvem som følger i spillerekkefølgen når turen går videre. Vi hopper over ferdige spillere og lar alle beholde plassen sin, også ved ekstratur og nettbrudd.
+Brikken «G» viser hvem som er giver. Den lille blå kortviften ved navnet viser hvor mange håndkort spilleren har. En gullramme viser hvem som har tur. Når det er din tur, ligger rammen rundt hånden din. Når hånden er tom, flytter rammen seg til bordkortene dine. «Deretter» viser hvem som følger i spillerekkefølgen når turen går videre. Vi hopper over ferdige spillere og lar alle beholde plassen sin, også ved ekstratur og nettbrudd.
 
 «Dine bordkort» ligger på filten. Et øye ved overskriften viser at du har åpne kort der. «Din hånd» har et låssymbol og en mørkere bakgrunn. Bare du ser disse kortene. Her ser du også hvem som har tur, siste trekk og hva du kan gjøre.
 

@@ -27,6 +27,10 @@
   border-radius: 14px; border: 1px solid transparent; position: relative;
 }
 .motspiller.aktiv { background: #f2ca8120; border-color: var(--gull); }
+.egenplass.aktiv,.hånd.aktiv {
+  background: #f2ca8120; border-radius: 14px; box-shadow: 0 0 0 1px var(--gull);
+}
+.egenplass.aktiv { justify-self: center; padding-inline: 14px; }
 .antall-2 .motspiller:first-of-type, .antall-4 .motspiller:nth-of-type(2) { translate: -22cqw; }
 .antall-2 .motspiller:last-of-type, .antall-4 .motspiller:nth-of-type(3) { translate: 22cqw; }
 :is(.antall-3,.antall-4) .motspiller:first-of-type { grid-row: 2; translate: -33cqw; }
@@ -127,7 +131,7 @@
 .håndsone .korttittel::before,.håndsone .korttittel::after { content: ''; height: 1px; background: #fae8c240; flex: 1; }
 .hånd {
   --bredde: var(--hånd); justify-content: safe center; max-width: 100%;
-  padding: 16px 9px 8px; margin-block: calc(-1 * var(--mellom)) -4px; overflow-x: auto; scrollbar-width: thin;
+  padding: 16px 9px 8px; margin-top: calc(-1 * var(--mellom)); overflow-x: auto; scrollbar-width: thin;
 }
 /* La minst 44 piksler av hvert kort være tilgjengelig før hånden ruller. */
 .hånd:not(.vifte) .kortvalg:not(:last-child) {
@@ -183,7 +187,7 @@
   .spillside { --mellom: 5px; --mot: 29px; --egen: 44px; --bunke: 43px; --hånd: 53px; }
   .turtekst h2 { font-size: 1.16rem; }
   .motspillere { row-gap: 19px; padding-block: 1px; }
-  .hånd.vifte { padding-block: 15px 9px; }
+  .hånd.vifte { padding-block: 15px 11px; }
   .egenplass .bordkort { margin-top: 13px; }
   .motspiller { padding-block: 2px 8px; }
   .spillernavn { margin-bottom: 3px; min-height: 18px; }
