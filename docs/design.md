@@ -1,4 +1,14 @@
-# Kortbordet i Idiot
+# Kortbordene
+
+## Boms
+
+Du sitter nederst. De andre vises fra venstre mot høyre i spillerekkefølge. Kortviftene viser antall kort, «G» viser giveren og en gullramme markerer turen. Midt på bordet ser du siste utspill, hvilken verdi jokerne fikk og hvor mange like kort som ligger på rad.
+
+Velg kortene ett om gangen og bekreft utspillet. Legger du bare jokere, velger du verdi før du spiller. Når et valg gjør deg til boms med kløver 3, får du en advarsel og knappen endrer tekst til «Bli boms». På høye mobilskjermer får en vanlig hånd plass på to rader. Større hender kan rulles sidelengs.
+
+Fra andre runde er de pålagte kortene forhåndsvalgt ved kortbytte. Du kan velge en annen sort ved lik verdi. President og visepresident velger selv. Nøytral venter til alle er klare. «Resultater» viser hvor mange ganger hver plass har fått hver tittel.
+
+## Idiot
 
 Målet er at du med ett blikk ser hvem som har tur, hva som ligger øverst i kastebunken og hvilke kort de andre har på bordet. [Spillereglene](spilleregler/idiot.md) beskriver hvilke valg du kan gjøre.
 

@@ -114,3 +114,5 @@
 
 .kort--lite .kort__midt .kort__verdi { font-size: 1.05em; font-weight: 700; }
 .kort--lite .kort__midt .kort__sort { font-size: 1.15em; }
+
+.kort__joker { color: #962a2b; font: 800 .67em Georgia,serif; text-transform: uppercase; transform: rotate(-30deg); }

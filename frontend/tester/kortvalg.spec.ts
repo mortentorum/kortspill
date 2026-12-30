@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import type { Kort } from '../src/Kortvisning';
-import type { Handling, Rom } from '../src/rom';
+import type { Handling, Idiotrom as Rom } from '../src/rom';
 
 const sorter = ['KLØVER', 'RUTER', 'HJERTER', 'SPAR'] as const;
 const storHånd: Kort[] = (['TRE', 'FIRE', 'FEM', 'SEKS', 'SJU'] as const).flatMap(verdi =>

@@ -1,9 +1,14 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { marked } from 'marked';
 import tekst from '../../docs/spilleregler/idiot.md?raw';
-import { standard, type Regler } from './rom';
+import boms from '../../docs/spilleregler/boms.md?raw';
+import { standardBoms } from './boms';
+import { standard, type Rom, type SpillId } from './rom';
 
-const regeltekst = marked.parse(tekst, { async: false });
+const regeltekst = {
+  idiot: marked.parse(tekst, { async: false }),
+  boms: marked.parse(boms, { async: false }),
+};
 const stier = {
   chat: 'M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9l-6 4v-4a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2ZM8 9h8m-8 4h5',
   qr: 'M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h2v2h4v4h-2m-4 0h.1m6-8h.1',
@@ -46,25 +51,44 @@ const husregler = [
   ['spillViderePåToer', 'Spill videre på toer', 'Har du håndkort igjen, må du legge på toeren før du trekker.'],
 ] as const;
 
-export function Husregler({ regler, endre }: { regler: Regler; endre?: (r: Regler) => void }) {
+type Regeldata = { regler: Rom['regler']; endre?: (r: Rom['regler']) => void };
+
+function Husregler({ regler, endre }: Regeldata) {
+  function bryter(tittel: string, hjelp: string, på: boolean, velg: (på: boolean) => void) {
+    return <label key={tittel}><span><strong>{tittel}</strong>{endre && <small>{hjelp}</small>}</span>
+      {endre ? <input type="checkbox" role="switch" checked={på}
+        onChange={e => velg(e.target.checked)} /> : <b>{på ? 'På' : 'Av'}</b>}
+    </label>;
+  }
+  if ('jokere' in regler) return <div className="husregler">
+    <label><span><strong>Antall jokere</strong>{endre && <small>Kan erstatte alle kort unntatt kløver 3.</small>}</span>
+      {endre ? <select aria-label="Antall jokere" value={regler.jokere}
+        onChange={e => endre({ ...regler, jokere: Number(e.target.value) })}>
+        {[0,1,2,3].map(n => <option key={n}>{n}</option>)}</select> : <b>{regler.jokere}</b>}
+    </label>
+    {bryter('13 kort hver ved to eller tre spillere', 'Slå av for å dele ut hele stokken.', regler.trettenKort,
+      trettenKort => endre?.({ ...regler, trettenKort }))}
+    {bryter('Tre treere gir utslag', 'Tre treere på rad fjerner bunken.', regler.treTreere,
+      treTreere => endre?.({ ...regler, treTreere }))}
+  </div>;
   return <div className="husregler">{husregler.map(([navn, tittel, hjelp]) =>
-    <label key={navn}><span><strong>{tittel}</strong>{endre && <small>{hjelp}</small>}</span>
-      {endre ? <input type="checkbox" role="switch" checked={regler[navn]}
-        onChange={e => endre({ ...regler, [navn]: e.target.checked })} /> : <b>{regler[navn] ? 'På' : 'Av'}</b>}
-    </label>)}</div>;
+    bryter(tittel, hjelp, regler[navn], på => endre?.({ ...regler, [navn]: på })))}</div>;
 }
 
-export function Regelvalg({ regler, endre }: { regler: Regler; endre?: (r: Regler) => void }) {
-  const tilpasset = husregler.some(([navn]) => regler[navn] !== standard[navn]);
+export function Regelvalg({ regler, endre }: Regeldata) {
+  const tilpasset = 'jokere' in regler ?
+    regler.jokere !== standardBoms.jokere || regler.trettenKort !== standardBoms.trettenKort ||
+      regler.treTreere !== standardBoms.treTreere :
+    husregler.some(([navn]) => regler[navn] !== standard[navn]);
   return <details className="regelvalg"><summary><Ikon navn="regler" />Husregler
     <small>{tilpasset ? 'Tilpasset' : 'Standard'}</small><Ikon navn="ned" /></summary>
     <Husregler regler={regler} endre={endre} /></details>;
 }
 
-export function Regelside({ regler }: { regler?: Regler }) {
+export function Regelside({ spillId, regler }: { spillId: SpillId; regler?: Rom['regler'] }) {
   return <article className="regeltekst">
     {regler && <details open><summary>Husregler ved dette bordet</summary><Husregler regler={regler} /></details>}
-    <div dangerouslySetInnerHTML={{ __html: regeltekst }} />
+    <div dangerouslySetInnerHTML={{ __html: regeltekst[spillId] }} />
   </article>;
 }
 

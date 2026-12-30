@@ -1,7 +1,7 @@
 import { expect, test, webkit } from '@playwright/test';
 
 test('WebKit beholder samme plass i et rom opprettet i Chromium', async ({ page, baseURL }) => {
-  await page.goto('/');
+  await page.goto('/spill/idiot');
   await page.getByLabel('Ditt navn').fill('Kari');
   await page.locator('form .primær').click();
   await page.locator('.venterom').waitFor();
@@ -39,7 +39,7 @@ test('WebKit beholder samme plass i et rom opprettet i Chromium', async ({ page,
 });
 
 test('Blokkerte informasjonskapsler etterlater ingen frakoblet plass', async ({ page, browser }) => {
-  await page.goto('/');
+  await page.goto('/spill/idiot');
   await page.getByLabel('Ditt navn').fill('Kari');
   await page.locator('form .primær').click();
   await page.locator('.venterom').waitFor();

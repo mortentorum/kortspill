@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import type { Rom } from '../src/rom';
+import type { Idiotrom as Rom } from '../src/rom';
 
 const navn = ['Kari', 'Ola', 'Et langt spillernavn', 'Lise', 'Per'];
 
@@ -17,7 +17,7 @@ async function side(nettleser: Browser, mobil: boolean) {
 
 async function opprett(nettleser: Browser, antall: number, utenBytte = false) {
   const vert = await side(nettleser, false);
-  await vert.side.goto('/');
+  await vert.side.goto('/spill/idiot');
   await vert.side.getByLabel('Ditt navn').fill(navn[0]);
   if (utenBytte) {
     await vert.side.locator('summary').click();
@@ -31,7 +31,7 @@ async function opprett(nettleser: Browser, antall: number, utenBytte = false) {
     if (i % 2) {
       await spiller.side.goto(vert.side.url());
     } else {
-      await spiller.side.goto('/');
+      await spiller.side.goto('/spill/idiot');
       await spiller.side.getByText('Bli med', { exact: true }).tap();
       await spiller.side.getByLabel('Romkode').fill(vert.siste().kode);
     }
@@ -287,7 +287,7 @@ for (const antall of [3,4,5]) {
 }
 
 test('Spill videre på toer er av som standard og kan velges for rommet', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/spill/idiot');
   const valg = page.locator('.regelvalg');
   await expect(valg.locator('summary')).toContainText('Standard');
   await valg.locator('summary').click();
@@ -367,7 +367,7 @@ test('Et inaktivt rom kan beholdes, et utløpt rom gir vei til forsiden uten nye
   await side.clock.fastForward(10_000);
   expect(forsøk).toBe(1);
   await side.getByText('Til forsiden').tap();
-  await expect(side.getByLabel('Ditt navn')).toBeVisible();
+  await expect(side.getByRole('link', { name: 'Spill Idiot' })).toBeVisible();
   await Promise.all([side.close(), vert.side.close()]);
 });
 
@@ -399,7 +399,7 @@ test('Én spiller kan fylle bordet med maskiner og spille fra mobilen', async ({
   const vert = await side(browser, true);
   const mobil = vert.side;
   await mobil.setViewportSize({ width: 320, height: 568 });
-  await mobil.goto('/');
+  await mobil.goto('/spill/idiot');
   await mobil.getByLabel('Ditt navn').fill('Kari');
   await mobil.locator('form .primær').tap();
   const leggTil = mobil.getByRole('button', { name: 'Legg til maskinspiller' });

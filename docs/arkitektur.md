@@ -41,15 +41,15 @@ Kjør bygg og tester før oppgraderinger tas inn. [Quarkus 3.40 har støtte til 
 
 4. Etter partiet kan gruppen spille igjen i samme rom. Nye deltakere kan komme inn i rommet underveis og bli med i neste parti. Ingen trenger konto, passord eller app.
 
-## Plan for spillvalg
+## Spillvalg
 
-I dag tilbyr `GET /api/spill` bare Idiot. [Boms](spilleregler/boms.md) er neste spill. Forsiden og spillbytte i samme rom er planlagt til begge er spillbare.
+Forsiden henter Idiot og [Boms](spilleregler/boms.md) fra `GET /api/spill`. Begge har 2–5 plasser og kan spilles med maskinspillere. Spillvalget gjelder foreløpig hele rommets levetid.
 
-**Forsiden viser spillene.** Hvert spill får en trykkbar logo, navn, spillertall, en kort beskrivelse og en lenke til reglene. Behold kortviften for Idiot. For Boms foreslår vi kløver 3 med en gullkrone mellom en toer og en joker i samme stil. Logoen åpner `/spill/idiot` eller `/spill/boms` med dagens skjema for å opprette rom. «Bytt spill» lar spilleren velge på nytt i skjemaet og beholde navnet sitt.
+**Forsiden viser spillene.** Hvert spill får en trykkbar logo, navn, spillertall, en kort beskrivelse og en lenke til reglene. Idiot beholder kortviften. Boms har kløver 3 med en gullkrone mellom en toer og en joker i samme stil. Logoen åpner `/spill/idiot` eller `/spill/boms` med dagens skjema for å opprette rom. «Bytt spill» lar spilleren velge på nytt i skjemaet og beholde navnet sitt og husreglene for hvert spill.
 
-**Gjestene går rett til rommet.** Forsiden har ett felles felt for romkode. En invitasjonslenke hopper over spillvalget. Både koden og lenken virker videre når gruppen bytter spill.
+**Gjestene går rett til rommet.** Forsiden har ett felles felt for romkode. En invitasjonslenke hopper over spillvalget. Romstatus oppgir spillet før gjesten skriver inn navnet sitt.
 
-### Bytte spill i samme rom
+### Plan for å bytte spill i samme rom (3.7)
 
 Rommet har et valgt spill. Hvert parti har ett fast spill og ett låst regelsett. Verten kan bytte spill i venterommet, etter et ferdig parti eller etter å ha avsluttet partiet. I Boms kan verten avslutte partiet ved runderesultatet. En pause åpner ikke for spillbytte.
 
@@ -66,9 +66,10 @@ Rommet har et valgt spill. Hvert parti har ett fast spill og ett låst regelsett
 
 ### Skillet mellom rom og spill
 
-- `Spillregister` oppretter ett `Romspill` per rom. `Idiotbord` tolker husregler og trekk, kaller spillmotoren i vanlig Java og velger maskinstrategi. Rommet trenger å vite hvilke plasser som kan handle, hvilke steg som skal fornyes og om partiet er ferdig. Hvert spill bestemmer betydningen av et trekk.
+- `Spillregister` oppretter ett `Romspill` per rom. `Idiotbord` og `Bomsbord` tolker husregler og trekk, kaller hver sin spillmotor i vanlig Java og velger maskinstrategi. Rommet trenger å vite hvilke plasser som kan handle, hvilke steg som skal fornyes og om partiet er ferdig. Hvert spill bestemmer betydningen av et trekk.
 - Behold invitasjon, venteliste, chat, økter, meldingskø og låsing felles. Alle spill bruker samme format for romkoder og samme adressesti, `/api/rom/{kode}/spill`. Rommets gjeldende spillvalg avgjør hvilken modul som godkjenner trekket.
-- Del typene i `frontend/src/rom.ts` i felles romdata og spillspesifikke regler, handlinger og visninger. La `spillId` avgjøre hvilke typer som hører sammen. Gjenbruk kortvisningen og la hvert spill ha sitt eget bord. Les `docs/spilleregler/<spillId>.md` ved bygging både for panelet ved bordet og for direkte besøk på `/spilleregler/<spillId>`.
+- Boms har en egen status `RUNDE_FERDIG`. Verten kan velge `NESTE_RUNDE` med samme plasser og regler eller `AVSLUTT` for å gå tilbake til venterommet. Ved kortbytte fornyes bare steget til spilleren som leverte sitt valg, frem til siste valg utløser det samlede byttet. Da får alle nye steg. `SPILL` sender kort-ID-er og `jokerverdi` når alle valgte kort er jokere. `PASS` og `BYTT` behandles i samme kø som maskinens trekk.
+- I `frontend/src/rom.ts` avgjør `spillId` om klienten mottar `Idiotrom` eller `Bomsrom`. De deler romdata og kortvisning, og har egne regler, spillervisninger og bord. Nettklienten leser `docs/spilleregler/<spillId>.md` ved bygging både for panelet ved bordet og for direkte besøk på `/spilleregler/<spillId>`.
 
 ## Når noen faller ut
 
@@ -148,7 +149,7 @@ Hvert spill avgjør når giverrollen går videre og hvordan den påvirker meldin
 
 I Selbuvist kan en celle vise «Meldt 3 · Tok 3» og poengene for runden. Femkamp kan bruke én rad per delspill. Rummy kan rangere laveste sum først. Idiot kan nøye seg med et sluttresultat. Spillene bestemmer selv hvordan summer, delte plasser og seiersvilkår beregnes.
 
-I Boms har hver `plassId` én rad i [resultatlisten](utviklingsplan.md#resultatlisten-i-boms). Alle starter uten rolle. Etter hver fullførte runde viser vi plasseringene og teller hvor mange ganger hver plass har fått hver av de fire titlene. Nøytral vises bare i rundens resultat. «Neste runde» beholder tallene. «Nytt parti» og spillbytte nullstiller dem.
+I Boms har hver `plassId` én rad i [resultatlisten](utviklingsplan.md#resultatlisten-i-boms). Alle starter uten rolle. Etter hver fullførte runde viser vi plasseringene og teller hvor mange ganger hver plass har fått hver av de fire titlene. Nøytral vises bare i rundens resultat. «Neste runde» beholder tallene. Når verten avslutter partiet og starter på nytt fra venterommet, nullstilles de.
 
 Skjemaet følger partiet gjennom pauser og bytte av enhet. Behold sluttresultatet synlig til neste parti begynner. Ingen historikk på tvers av rom.
 
@@ -156,7 +157,7 @@ Skjemaet følger partiet gjennom pauser og bytte av enhet. Behold sluttresultate
 
 ## Sanntid og drift
 
-**Nettklient og regler.** Vite bygger React-applikasjonen og leser [regelteksten](spilleregler/idiot.md) fra repoet ved bygging. Maven tar med `frontend/dist/` når katalogen finnes. Quarkus leverer nettsiden, også ved direkte besøk på romlenker og regelsider. Java-testene kan kjøres fra en ren utsjekk før nettklienten bygges.
+**Nettklient og regler.** Vite bygger React-applikasjonen og leser [reglene for Idiot](spilleregler/idiot.md) og [reglene for Boms](spilleregler/boms.md) fra repoet ved bygging. Maven tar med `frontend/dist/` når katalogen finnes. Quarkus leverer nettsiden, også ved direkte besøk på romlenker og regelsider. Java-testene kan kjøres fra en ren utsjekk før nettklienten bygges.
 
 **Rom og økter.** `POST /api/rom` oppretter rom. På `/api/rom/{kode}` sjekker GET om økten deltar i rommet, og POST gir en ledig plass før første start eller setter spilleren på ventelisten. Uten økt får nettleseren først en informasjonskapsel og svaret `bekreftØkt`. Klienten gjentar forespørselen én gang. Serveren oppretter rommet eller reserverer plassen først når nettleseren sender kapselen tilbake. Slik unngår vi at en nettleser som blokkerer kapselen, opptar plasser. Er navnet allerede i bruk ved bordet, må den nye deltakeren vente på vertens godkjenning, også før start. Hver deltaker får en offentlig ID som er uavhengig av øktnøkkelen og plassen. Bare verten ser listen over tilkoblede ventende. En ventende får kun en venteside og mottar ingen løpende spilloppdateringer. Flere faner med samme økt kan følge samme plass. Plassen er tilkoblet så lenge minst én forbindelse er åpen.
 

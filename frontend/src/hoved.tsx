@@ -7,30 +7,73 @@ import { Ikon, Panel, Regelside, Regelvalg, Topp } from './Felles';
 import { Romchat } from './Romchat';
 import { Kortvifte } from './Kortvifte';
 import { sisteTrekk, Spillebord } from './Spillebord';
-import { adgang, brukRom, standard, type Rom, type Send } from './rom';
+import { Bomsbord, Runderesultat } from './Bomsbord';
+import { standardBoms } from './boms';
+import { adgang, type SpillId, brukRom, standard, type Rom, type Send } from './rom';
 import './stil.css';
 
-function Forside({ invitasjon = '' }: { invitasjon?: string }) {
+const spillnavn = { idiot: 'Idiot', boms: 'Boms' };
+const beskrivelse = {
+  idiot: 'Bli kvitt kortene dine før vennene dine. Den siste som sitter igjen, blir idiot.',
+  boms: 'Bli president og få de beste kortene i neste runde. Pass deg for kløver 3!',
+};
+const standardvalg = { idiot: standard, boms: standardBoms };
+
+function Spillvalg() {
+  const [spill, settSpill] = useState<{ spillId: SpillId; navn: string; minst: number; maks: number }[]>([]);
+  const [feil, settFeil] = useState(false);
+  const [kode, settKode] = useState('');
+  useEffect(() => {
+    fetch('/api/spill').then(svar => {
+      if (!svar.ok) throw new Error();
+      return svar.json();
+    }).then(settSpill).catch(() => settFeil(true));
+  }, []);
+  return <><Topp /><main className="spillvalg">
+    <h1>Velg spill</h1>
+    {feil && <p role="alert">Kunne ikke hente spillene. <a href="/">Prøv igjen</a></p>}
+    <div className="spilliste">{spill.map(({ spillId, navn, minst, maks }) =>
+      <section key={spillId}>
+        <a href={'/spill/' + spillId} aria-label={'Spill ' + navn}>
+          <Kortvifte boms={spillId === 'boms'} />
+          <h2>{navn}</h2>
+          <div className="antall"><Ikon navn="folk" /> {minst}–{maks} spillere</div>
+          <p>{beskrivelse[spillId]}</p>
+        </a>
+        <a href={'/spilleregler/' + spillId}>Regler for {navn}</a>
+      </section>)}</div>
+    <form onSubmit={e => { e.preventDefault(); location.assign('/rom/' + kode); }}>
+      <label htmlFor="romkode">Har du en romkode?</label>
+      <input id="romkode" value={kode} autoComplete="off" aria-label="Romkode" placeholder="Seks tegn"
+        required pattern="[A-Z0-9]{6}" maxLength={6} onChange={e => settKode(e.target.value.trim().toUpperCase())} />
+      <button disabled={kode.length !== 6}>Bli med <Ikon navn="pil" /></button>
+    </form>
+  </main></>;
+}
+
+function Forside({ valgt, invitasjon = '' }: { valgt: SpillId; invitasjon?: string }) {
+  const [spillId, velgSpill] = useState(valgt);
   const [bliMed, settBliMed] = useState(Boolean(invitasjon));
   const [navn, settNavn] = useState('');
   const [kode, settKode] = useState(invitasjon);
-  const [regler, settRegler] = useState(standard);
+  const [regelvalg, settRegelvalg] = useState<Record<SpillId, Rom['regler']>>(standardvalg);
+  const regler = regelvalg[spillId];
   const [feil, settFeil] = useState('');
   const [venter, settVenter] = useState(false);
   const bytt = (valg: boolean) => { settBliMed(valg); settFeil(''); };
   return <><Topp /><main className="forside">
     <div className="introduksjon">
-      <Kortvifte />
-      <h1>Idiot</h1>
+      <Kortvifte boms={spillId === 'boms'} />
+      <h1>{spillnavn[spillId]}</h1>
       <div className="antall"><Ikon navn="folk" /> 2–5 spillere</div>
-      <p>Bli kvitt kortene dine før vennene dine.<br />Den siste som sitter igjen, blir idiot.</p>
+      <p>{beskrivelse[spillId]}</p>
     </div>
     <form className="papir inngang" onSubmit={async e => {
       e.preventDefault();
       if (venter) return;
       settVenter(true);
       try {
-        const svar = bliMed ? await adgang(kode, { navn }) : await adgang('', { navn, spillId: 'idiot', regler });
+        const svar = bliMed ? await adgang(kode, { navn }) : await adgang('', { navn, spillId, regler });
         location.assign('/rom/' + svar.kode);
       } catch (e) {
         settFeil(e instanceof Error ? e.message : 'Kunne ikke åpne rommet.');
@@ -42,12 +85,21 @@ function Forside({ invitasjon = '' }: { invitasjon?: string }) {
         <button type="button" aria-pressed={!bliMed} onClick={() => bytt(false)}>Opprett rom</button>
         <button type="button" aria-pressed={bliMed} onClick={() => bytt(true)}>Bli med</button>
       </div>}
+      {!bliMed && <label className="spillvelger">Bytt spill
+        <select disabled={venter} value={spillId} onChange={e => {
+          const neste = e.target.value as SpillId;
+          history.replaceState(null, '', '/spill/' + neste);
+          velgSpill(neste);
+          settFeil('');
+        }}>
+          <option value="idiot">Idiot</option><option value="boms">Boms</option>
+        </select></label>}
       <label className="felt">Ditt navn<input autoComplete="nickname" placeholder="Skriv navnet ditt"
         value={navn} required maxLength={24} onChange={e => settNavn(e.target.value)} /></label>
       {bliMed ? <label className="felt">Romkode<input value={kode} placeholder="Seks tegn"
         autoComplete="off" required minLength={6} maxLength={6} pattern="[A-Z0-9]{6}"
         onChange={e => settKode(e.target.value.trim().toUpperCase())} /></label>
-        : <Regelvalg regler={regler} endre={settRegler} />}
+        : <Regelvalg regler={regler} endre={valg => settRegelvalg({ ...regelvalg, [spillId]: valg })} />}
       {feil && <p role="alert">{feil}</p>}
       <button className="primær" disabled={venter || !navn.trim() || (bliMed && kode.length !== 6)}>
         {venter ? 'Åpner rommet …' : bliMed ? 'Bli med i rommet' : 'Opprett rom'} <Ikon navn="pil" />
@@ -60,13 +112,13 @@ function Forside({ invitasjon = '' }: { invitasjon?: string }) {
 
 function Venterom({ rom, send, låst, basisadresse }: { basisadresse: string; rom: Rom; send: Send; låst: boolean }) {
   const vert = rom.minPlass.id === rom.vert.id;
-  const ferdig = rom.spill?.fase === 'FERDIG';
+  const ferdig = rom.spillId === 'idiot' && rom.spill?.fase === 'FERDIG';
   const deltakere = ferdig ? rom.spill!.plasseringer.map(p => rom.deltakere.find(d => d.plass.id === p.id)!) : rom.deltakere;
   const [valgte, settValgte] = useState<string[]>([]);
   const nye = valgte.filter(id => rom.ventende.some(d => d.deltakerId === id)).slice(0, 5 - deltakere.length);
   const nok = deltakere.length + nye.length >= 2 && deltakere.every(d => d.maskin || d.tilkoblet);
   return <main className="midt"><div className="papir venterom">
-    <span className="etikett">♠ &nbsp; Idiot</span>
+    <span className="etikett">{rom.spillId === 'boms' ? '♣ Boms' : '♠ Idiot'}</span>
     <h1>{ferdig ? 'Partiet er over' : 'Venterom'}</h1>
     {ferdig ? <div className="sluttresultat" role="status">
       <h2>{deltakere[0].plass.id === rom.minPlass.id ? 'Du' : deltakere[0].navn} vant!</h2>
@@ -123,8 +175,7 @@ function Bordside({ kode, basisadresse }: { kode: string; basisadresse: string }
   if (mistet) return <Feilside melding={mistet} />;
   if (!rom) return <main className="midt">Kobler til bordet …</main>;
   if (!rom.minPlass) return <><Topp /><Venteliste id={rom.minId} tilkoblet={tilkoblet} /></>;
-  const spill = rom.spill;
-  const spiller = spill && spill.fase !== 'FERDIG';
+  const spiller = rom.spill && rom.spill.fase !== 'FERDIG' && rom.spill.fase !== 'RUNDE_FERDIG';
   const låst = !tilkoblet || venter;
   const ulest = siste && siste.avsenderId !== rom.minId && siste.id !== lest && !chat;
   const samtale = chat && <Romchat minId={rom.minId} meldinger={rom.meldinger} send={skriv}
@@ -142,14 +193,17 @@ function Bordside({ kode, basisadresse }: { kode: string; basisadresse: string }
     </>} />
     {(!tilkoblet || feil) && <div className="varsel" role="alert">{!tilkoblet ? 'Nettbrudd. Kobler til igjen …' : feil}</div>}
     <div className={chat && bred ? 'med-chat' : ''}>
-    {spiller ? <Spillebord rom={rom} spill={spill} send={send} låst={låst || rom.pause} fire={fire} /> :
+    {rom.spillId === 'boms' && rom.spill ? rom.spill.fase === 'RUNDE_FERDIG' ?
+      <Runderesultat rom={rom} spill={rom.spill} send={send} låst={låst} /> :
+      <Bomsbord rom={rom} spill={rom.spill} send={send} låst={låst || rom.pause} fire={fire} /> :
+      rom.spillId === 'idiot' && rom.spill && spiller ? <Spillebord rom={rom} spill={rom.spill} send={send} låst={låst || rom.pause} fire={fire} /> :
       <Venterom basisadresse={basisadresse} rom={rom} send={send} låst={låst} />}
     {chat && (bred ? <aside className="sidechat">{samtale}</aside> :
       <Panel tittel="Romchat" lukk={() => settChat(false)}>{samtale}</Panel>)}
     </div>
     {panel && <Rompanel rom={rom} send={send} låst={låst} basisadresse={basisadresse} lukk={() => settPanel(false)} />}
     {regler && <Panel tittel="Spilleregler" lukk={() => settRegler(false)}>
-      <Regelside regler={spill?.regler ?? rom.regler} /></Panel>}
+      <Regelside spillId={rom.spillId} regler={rom.regler} /></Panel>}
     {rom.fristMs && <Panel tittel="Spiller dere fortsatt?">
       <div className="rompanel">
         <p>Rommet har stått ubrukt i to timer. Det lukkes kl. {new Date(rom.fristMs).toLocaleTimeString('nb-NO')}.</p>
@@ -168,20 +222,23 @@ function Romside({ kode }: { kode: string }) {
   }, [kode]);
   if (feil) return <Feilside melding={feil} />;
   if (!status) return <main className="midt">Åpner rommet …</main>;
-  return status.deltar ? <Bordside kode={kode} basisadresse={status.basisadresse} /> : <Forside invitasjon={kode} />;
+  return status.deltar ? <Bordside kode={kode} basisadresse={status.basisadresse} /> : <Forside valgt={status.spillId} invitasjon={kode} />;
 }
 
 function App() {
   const sti = location.pathname;
   const kode = sti.match(/^\/rom\/([a-z0-9]{6})$/i)?.[1];
   if (kode) return <Romside kode={kode.toUpperCase()} />;
-  if (sti === '/spilleregler' || sti === '/spilleregler/idiot') {
+  if (sti === '/spill/idiot' || sti === '/spill/boms') return <Forside valgt={sti.endsWith('/boms') ? 'boms' : 'idiot'} />;
+  if (sti === '/spilleregler' || sti.startsWith('/spilleregler/')) {
     return <><Topp /><main className="papir leseside">
       {sti === '/spilleregler' ? <><h1>Spilleregler</h1>
-        <a href="/spilleregler/idiot" className="primær">Idiot · 2–5 spillere <Ikon navn="pil" /></a></> : <Regelside />}
+        <a href="/spilleregler/idiot" className="primær">Idiot · 2–5 spillere <Ikon navn="pil" /></a>
+        <a href="/spilleregler/boms" className="primær">Boms · 2–5 spillere <Ikon navn="pil" /></a></> :
+        <Regelside spillId={sti.endsWith('/boms') ? 'boms' : 'idiot'} />}
       <a className="tilbake" href="/">← Til forsiden</a></main></>;
   }
-  return <Forside />;
+  return <Spillvalg />;
 }
 
 createRoot(document.getElementById('rot')!).render(<App />);

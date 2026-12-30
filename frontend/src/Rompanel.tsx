@@ -43,7 +43,7 @@ export function visNavn(d: Ventende) {
 
 export function Venteliste({ id, tilkoblet }: { id: string; tilkoblet: boolean }) {
   return <main className="midt"><div className="papir">
-    <span className="etikett">Idiot · Venteliste</span>
+    <span className="etikett">Venteliste</span>
     <h1>Venter på plass</h1>
     <p>Verten kan gi deg en plass ved bordet. Hold denne siden åpen.</p>
     <p>Oppgi <strong>{kjennetegn(id)}</strong> til verten hvis flere har samme navn.</p>
@@ -60,7 +60,7 @@ export function Rompanel({ rom, send, låst, basisadresse, lukk }: Valg) {
   const [fra, settFra] = useState('');
   const [til, settTil] = useState('');
   const vert = rom.vert.id === rom.minPlass.id;
-  const spiller = rom.spill && rom.spill.fase !== 'FERDIG';
+  const spiller = rom.spill && rom.spill.fase !== 'FERDIG' && rom.spill.fase !== 'RUNDE_FERDIG';
   const muligeVerter = rom.deltakere.filter(d => d.tilkoblet && d.deltakerId !== rom.minId);
   const valgt = rom.deltakere.find(d => d.deltakerId === fra);
   const ny = rom.ventende.find(d => d.deltakerId === til);

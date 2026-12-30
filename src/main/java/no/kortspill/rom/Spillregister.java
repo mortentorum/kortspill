@@ -13,7 +13,7 @@ public class Spillregister {
     public record Beskrivelse(String spillId, String navn, int minst, int maks,
                               boolean maskinspillere, Record standardregler) {}
 
-    private static final List<Supplier<Romspill>> SPILL = List.of(Idiotbord::new);
+    private static final List<Supplier<Romspill>> SPILL = List.of(Idiotbord::new, Bomsbord::new);
 
     @GET
     @Produces(MediaType.APPLICATION_JSON)

@@ -4,7 +4,7 @@ import jsQR from 'jsqr';
 test('QR-koden og den kopierte lenken peker til samme rom', async ({ page, context, baseURL }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/');
+  await page.goto('/spill/idiot');
   await page.getByLabel('Ditt navn').fill('Kari');
   await page.locator('form .primær').click();
   await page.locator('.venterom').waitFor();

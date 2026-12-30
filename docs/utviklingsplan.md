@@ -1,6 +1,6 @@
 # Utviklingsplan for kortspill
 
-[Idiot](spilleregler/idiot.md) er spillbart på mobil og datamaskin. Neste steg er [spillvalg og Boms](#omgang-3--spillvalg-og-boms). [Arkitekturen](arkitektur.md) beskriver ansvarsdelingen mellom spill, rom og nettklient.
+[Idiot](spilleregler/idiot.md) og [Boms](spilleregler/boms.md) kan spilles på mobil og datamaskin. Neste steg er [mobilbord og spillbytte](#omgang-3--spillvalg-og-boms). [Arkitekturen](arkitektur.md) beskriver ansvarsdelingen mellom spill, rom og nettklient.
 
 ## Omgang 1 – Første spillbare versjon
 
@@ -83,7 +83,7 @@ Skriv reglene i `docs/spilleregler/<spill>.md` når spillet utvikles. La nettkli
 
 ## Omgang 3 – Spillvalg og Boms
 
-**Boms har en spillmotor og en maskinspiller i Java.** Tilkobling til rom og nettklient gjenstår. [Reglene](spilleregler/boms.md) tar utgangspunkt i [den norske varianten av Presidenten](https://no.wikipedia.org/wiki/Presidenten_%28kortspill%29#Norske_regler). Spilleren til venstre for giveren åpner første runde fritt. Fra andre runde deler bomsen ut og begynner.
+**Boms er spillbart i nettleseren med venner og maskinspillere.** [Reglene](spilleregler/boms.md) tar utgangspunkt i [den norske varianten av Presidenten](https://no.wikipedia.org/wiki/Presidenten_%28kortspill%29#Norske_regler). Spilleren til venstre for giveren åpner første runde fritt. Fra andre runde deler bomsen ut og begynner.
 
 ### Rekkefølge
 
@@ -91,7 +91,7 @@ Skriv reglene i `docs/spilleregler/<spill>.md` når spillet utvikles. La nettkli
 - [x] **3.2 Skill Idiot fra rommet.** Flytt spillavhengige valg ut av rommet og prøv spillregisteret med Idiot som eneste spill. Kjør dagens tester for rom, nettklient og maskiner.
 - [x] **3.3 Lag Boms i vanlig Java.** Test utdeling, utspill, pass, utslag, plasseringer og kortbytte med eksemplene nedenfor.
 - [x] **3.4 Lag en maskinspiller for Boms.** Prøv [maskinstrategien](#maskinspillere-i-boms) i hele partier uten nettklient. Bruk den samme strategien når vi kobler Boms til rommet i 3.5.
-- [ ] **3.5 Koble Boms til rom og nettklient.** Vis Boms i spillvalget når spillerne kan gjennomføre et helt parti. La verten spille alene mot én til fire maskiner eller fylle ledige plasser når venner er med. Prøv spillene i hvert sitt rom samtidig. Sjekk at en invitasjon, en ny fane og gjenoppkobling åpner riktig bord og riktig regeltekst.
+- [x] **3.5 Koble Boms til rom og nettklient.** Vis Boms i spillvalget når spillerne kan gjennomføre et helt parti. La verten spille alene mot én til fire maskiner eller fylle ledige plasser når venner er med. Prøv spillene i hvert sitt rom samtidig. Sjekk at en invitasjon, en ny fane og gjenoppkobling åpner riktig bord og riktig regeltekst.
 - [ ] **3.6 Prøv mobilbordet.** Start med fem plasser. Vurder seks hvis fem motspillere med lange navn, kortantall, pass, giver og tur er lesbare sammen med bunken, egen hånd og handlingene på 320 × 568 og 844 × 390. Prøv også en hånd med 28 kort ved to spillere, tre jokere og full utdeling.
 - [ ] **3.7 Bytt spill i samme rom.** Velg en logo på forsiden, bytt spill i skjemaet og opprett rom. Prøv Idiot → Boms → Idiot med samme lenke. Kontroller chat, plasser, venteliste og egne regelvalg for hvert spill. Avvis bytte under spill og pause. Kontroller at gamle trekk og resultater ikke følger med.
 
@@ -100,6 +100,8 @@ Skriv reglene i `docs/spilleregler/<spill>.md` når spillet utvikles. La nettkli
 **Kontroll av 3.2.** Nettklienten bygget med streng typekontroll. Alle 60 Java-tester og 46 nettlesertester besto. Fire nettlesertester måtte kjøres på nytt etter at mange lokale tilkoblinger traff grensen for forsøk per minutt.
 
 **Kontroll av 3.4.** [Partitestene](../src/test/java/no/kortspill/spill/boms/BomsPartiTest.java) gjennomførte 128 runder med faste utdelinger. En egen lokal langtest med 100 runder per kombinasjon av spillertall og husregler gjennomførte 6 400 runder og 285 689 trekk uten å miste eller duplisere kort. Nettklienten bygget med `npm ci` og `npm run build`. Alle 83 Java-tester besto med `./mvnw verify`. Alle 46 nettlesertester besto med `npm test` fordelt på tre grupper mot den pakkede tjenesten.
+
+**Kontroll av 3.5.** [Romtestene](../src/test/java/no/kortspill/rom/BomsromTest.java) dekker to runder med fire maskiner, pause og overtakelse av en maskinplass under kortbytte. [Nettlesertestene](../frontend/tester/boms.spec.ts) spiller to runder mot én maskin, starter et nytt parti og kontrollerer husregler, jokerverdi og resultatliste. De prøver også Boms og Idiot samtidig, med invitasjon, ny fane, gjenoppkobling og riktig regeltekst. Nettklienten bygget med `npm ci` og `npm run build`. Alle 86 Java-tester besto med `./mvnw verify`. Alle 50 nettlesertester besto samlet med `npm test` mot den pakkede tjenesten.
 
 ### Maskinspillere i Boms
 

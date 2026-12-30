@@ -167,3 +167,40 @@ dialog .regeltekst { padding: 20px clamp(16px,4vw,32px); }
 .styring .avslutt { background: #8e3323; color: white; }
 .vertsvalg summary { padding: 12px 0; }
 .vertsvalg .felt { margin-bottom: 14px; }
+
+.spillvalg { width: min(94%, 862px); margin: auto; padding: 3svh 0 6svh; text-align: center; }
+.spillvalg h1 { font-size: clamp(2rem, 4.5vw, 3.5rem); }
+.spilliste { display: grid; grid-template-columns: 1fr 1fr; gap: 3vw; margin: 4svh 0; }
+.spilliste section { padding: 12px 0; }
+.spilliste .kortvifte { display: block; width: min(92%, 38svh); }
+.spilliste h2 { font-size: clamp(2.3rem, 6vw, 4rem); margin: 0 0 12px; }
+.spilliste p, .introduksjon p { max-width: 35ch; margin-inline: auto; }
+.spilliste p { padding: 14px 8px; line-height: 1.5; }
+.spilliste a { display: block; }
+.spilliste a:last-child, .spillvalg [role=alert] a { display: inline-block; color: var(--gull); text-decoration: underline;
+  text-underline-offset: 4px; font-size: .9rem; padding: 10px; }
+.spilliste a:hover h2 { color: var(--gull); }
+@media (prefers-reduced-motion: no-preference) {
+  .spilliste .kortvifte { transition: transform .2s; }
+  .spilliste a:hover .kortvifte { transform: translateY(-6px) scale(1.04); }
+}
+.spillvalg form { display: flex; justify-content: center; flex-wrap: wrap; align-items: center;
+  margin: auto; width: min(100%, 550px); border-top: 1px solid #eabe7159; padding: 4svh 0; gap: 10px; }
+.spillvalg input, .spillvalg button, select { font: inherit; font-size: 1rem; background: var(--krem); color: var(--skog);
+  border: 1px solid #c8cbbf; border-radius: 10px; padding: 10px; }
+.spillvalg input { width: 8em; text-align: center; letter-spacing: .08em; }
+.spillvalg button { background: var(--gull); border-color: var(--gull); display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.spillvalg button:disabled { opacity: .65; }
+.spillvelger { display: flex; align-items: center; justify-content: space-between; font-weight: 650; }
+.spillvelger select, .husregler select { background: #fffef9; }
+.spillvelger select { width: 50%; }
+.leseside .primær + .primær { margin-top: 12px; }
+@media (max-width: 600px) {
+  .spillvalg { padding-top: 5svh; }
+  .spilliste { gap: 0; }
+  .spilliste .kortvifte { width: 98%; }
+  .spilliste .antall { font-size: .82rem; gap: 5px; }
+  .spilliste .antall::before, .spilliste .antall::after { display: none; }
+  .spilliste p { font-size: .88rem; padding: 12px 6px 4px; min-height: 7.3em; }
+  .spillvalg form label { width: 100%; }
+}

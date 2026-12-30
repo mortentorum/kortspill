@@ -1,7 +1,7 @@
 import './Kortvisning.css';
 
 const symboler = { KLØVER: '♣', RUTER: '♦', HJERTER: '♥', SPAR: '♠' };
-const tegn = {
+export const tegn = {
   TO: '2', TRE: '3', FIRE: '4', FEM: '5', SEKS: '6', SJU: '7', ÅTTE: '8',
   NI: '9', TI: '10', KNEKT: 'J', DAME: 'Q', KONGE: 'K', ESS: 'A',
 };
@@ -30,7 +30,9 @@ export function Kortvisning({ kort, fireFarger = false, skala = 1 }: Kortegenska
   if (kort.verdi === 'JOKER') {
     return (
       <span role="img" aria-label="Joker" className="kort kort--forside kort--svart" style={stil}>
-        <span style={{ fontSize: '0.78em' }}>Joker</span>
+        <span className="kort__hjørne kort__hjørne--øverst">★</span>
+        <span className="kort__joker">Joker</span>
+        <span className="kort__hjørne kort__hjørne--nederst">★</span>
       </span>
     );
   }

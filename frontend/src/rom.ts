@@ -1,3 +1,4 @@
+import type { Boms, Bomsregler, Verdi } from './boms';
 import { useEffect, useRef, useState } from 'react';
 import type { Chatmelding } from './Romchat';
 import type { Kort } from './Kortvisning';
@@ -18,10 +19,19 @@ export type Spill = {
   valg: { kanBytte: boolean; kanMeldeKlar: boolean; spillbareKort: string[]; bordkortTilOpptak: string[];
     kanSnu: number[]; kanSjanse: boolean; kanTaInn: boolean; måSpilleVidere: boolean };
 };
-export type Rom = {
+type Fellesrom = {
   fristMs: number | null; pause: boolean; ventende: Ventende[]; minId: string; meldinger: Chatmelding[]; chatfeil: string | null;
   kode: string; versjon: number; steg: string; bekreftet: string | null; feil: string | null;
-  spillId: 'idiot'; vert: Id; minPlass: Id; deltakere: Deltaker[]; regler: Regler; spill: Spill | null;
+  vert: Id; minPlass: Id; deltakere: Deltaker[];
+};
+export type Bomsrom = Fellesrom & {
+  spillId: 'boms'; regler: Bomsregler; spill: Boms | null;
+  sisteTrekk: { plass: Id; type: 'SPILL' | 'PASS' } | null;
+};
+export type Rom = Idiotrom | Bomsrom;
+export type SpillId = Rom['spillId'];
+export type Idiotrom = Fellesrom & {
+  spillId: 'idiot'; regler: Regler; spill: Spill | null;
   sisteTrekk: { plass: Id; type: string; kort: string[]; tokInn: boolean; fjernet: boolean } | null;
 };
 export type Handling =
@@ -32,13 +42,15 @@ export type Handling =
   | { type: 'BYTT_SPILLER'; fra: string; til: string }
   | { type: 'START'; nye: string[] }
   | { type: 'KLAR' | 'SJANSE' | 'TA_INN' }
-  | { type: 'REGLER'; regler: Regler }
-  | { type: 'SPILL'; kort: string[] }
-  | { type: 'BYTT' | 'FLYTT_BORDKORT'; kort: string[]; posisjon: number }
+  | { type: 'REGLER'; regler: Rom['regler'] }
+  | { type: 'SPILL'; kort: string[]; jokerverdi?: Verdi }
+  | { type: 'BYTT'; kort: string[]; posisjon?: number }
+  | { type: 'NESTE_RUNDE' | 'PASS' }
+  | { type: 'FLYTT_BORDKORT'; kort: string[]; posisjon: number }
   | { type: 'SNU'; posisjon: number };
 export type Send = (handling: Handling) => void;
 
-export async function adgang(kode: string, data?: { navn: string } | { navn: string; spillId: Rom['spillId']; regler: Regler }) {
+export async function adgang(kode: string, data?: { navn: string } | { navn: string; spillId: SpillId; regler: Rom['regler'] }) {
   const adresse = '/api/rom' + (kode ? '/' + encodeURIComponent(kode) : '');
   const forespørsel = data ? {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data),
@@ -47,7 +59,7 @@ export async function adgang(kode: string, data?: { navn: string } | { navn: str
     const svar = await fetch(adresse, forespørsel);
     const resultat = await svar.json();
     if (!svar.ok) throw new Error(resultat.feil ?? 'Kunne ikke åpne rommet.');
-    if (!resultat.bekreftØkt) return resultat as { kode: string; deltar: boolean; basisadresse: string };
+    if (!resultat.bekreftØkt) return resultat as { kode: string; deltar: boolean; spillId: SpillId; basisadresse: string };
   }
   throw new Error('Nettleseren må tillate informasjonskapsler for at du skal kunne bli med.');
 }

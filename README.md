@@ -2,7 +2,7 @@
 
 Nettbaserte kortspill for vennegjenger. Målet er å kunne velge spill og husregler, dele en romkode eller en lenke og spille sammen uten konto.
 
-Idiot kan spilles alene eller med venner, med 2–5 plasser ved bordet. Opprett et rom, velg husregler og del romkode, lenke eller QR-kode. Rommene lever i serverminnet. Omstart avslutter alle partier.
+Velg Idiot eller Boms på forsiden. Begge kan spilles alene mot maskiner eller med venner, med 2–5 plasser ved bordet. Velg husregler, opprett et rom og del romkode, lenke eller QR-kode. Du kan bytte spill i skjemaet før du oppretter rommet. Rommene lever i serverminnet. Omstart avslutter alle partier.
 
 ## Spill alene eller fyll ledige plasser
 
@@ -15,13 +15,19 @@ Verten kan fjerne en maskin med krysset ved navnet før start eller mellom parti
 - Åpne snakkeboblen for å chatte. Bare spillere med plass ser kortbordet og chatten.
 - Åpne «Rom og spillere» med ikonet som viser to personer. Her kan alle hente en ny invitasjon. Verten kan sette spillet på pause, gi vertsrollen videre og avslutte partiet.
 - Ved nettbrudd kommer du tilbake med samme nettleserøkt. På ny telefon åpner du romlenken på nytt. Be verten velge «Bytt spiller» på den gamle plassen og bekrefte navnet ditt fra ventelisten. Du beholder kortene og turen.
-- Verten kan ta med ventende på ledige plasser ved neste utdeling. Etter 90 sekunder uten vert går rollen til neste tilkoblede spiller rundt bordet. Hvis alle faller ut, blir den første som kommer tilbake på en eksisterende plass, vert.
+- Verten kan ta med ventende på ledige plasser ved neste parti. Etter 90 sekunder uten vert går rollen til neste tilkoblede spiller rundt bordet. Hvis alle faller ut, blir den første som kommer tilbake på en eksisterende plass, vert.
+
+## Flere runder i Boms
+
+Velg 0–3 jokere, om to eller tre spillere får 13 kort hver og om tre treere gir utslag. Standard er ingen jokere, 13 kort ved to eller tre spillere og vanlig utslag ved fire eller flere like på rad.
+
+Etter hver runde ser dere plasseringene og hvor mange ganger hver spiller har fått hver tittel. Verten velger «Neste runde» for å beholde resultatene og gå til kortbyttet. Bomsen gir og begynner. Velg «Avslutt partiet» for å gå tilbake til venterommet, endre plasser eller husregler og begynne på nytt.
 
 ## Spilleregler og utvikling
 
 - [Slik spiller du Idiot](docs/spilleregler/idiot.md) forklarer spillet med eksempler og husregler.
-- [Boms (President)](docs/spilleregler/boms.md) er et regelutkast dere kan prøve med en vanlig kortstokk. Spillet er ennå ikke tilgjengelig på nettsiden.
-- [Utviklingsplanen](docs/utviklingsplan.md) viser hva som er ferdig i Idiot og hvordan vi vil prøve ut Boms og spillvalg.
+- [Boms (President)](docs/spilleregler/boms.md) forklarer blant annet kløver 3, jokere, roller og kortbytte.
+- [Utviklingsplanen](docs/utviklingsplan.md) viser hva som er ferdig og hva som gjenstår med mobilbord og spillbytte.
 - [Arkitekturen](docs/arkitektur.md) beskriver spillflyt, tilgang til kort, gjenoppkobling og teknologivalg.
 - [Kortbordet](docs/design.md) viser hvordan du velger kort og hvordan bordet tilpasses små skjermer.
 

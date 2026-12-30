@@ -2,7 +2,7 @@ import { useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { brukKortdrag, Drakort } from './Kortdrag';
 import { Ikon } from './Felles';
 import { Kortvisning, type Kort } from './Kortvisning';
-import type { Deltaker, Handling, Plass, Rom, Send, Spill } from './rom';
+import type { Deltaker, Handling, Plass, Idiotrom as Rom, Send, Spill } from './rom';
 import './bord.css';
 
 type Borddata = { rom: Rom; spill: Spill; send: Send; låst: boolean; fire: boolean };
