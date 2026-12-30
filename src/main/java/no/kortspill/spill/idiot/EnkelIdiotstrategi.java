@@ -30,9 +30,8 @@ public final class EnkelIdiotstrategi implements Idiotstrategi {
         }
         if (valg.kanMeldeKlar()) return new Trekk(KLAR);
         if (!valg.spillbareKort().isEmpty()) {
-            var kilde = min.hånd().isEmpty() ? egne.åpne().values() : min.hånd();
-            var lavest = kilde.stream().filter(k -> valg.spillbareKort().contains(k.id()))
-                    .min(STYRKE).orElseThrow();
+            var kilde = min.egneSynligeKort().stream().filter(k -> valg.spillbareKort().contains(k.id())).toList();
+            var lavest = kilde.stream().min(STYRKE).orElseThrow();
             var like = kilde.stream().filter(k -> k.verdi() == lavest.verdi()).map(Kort::id).toList();
             return new Trekk(SPILL, like, 0);
         }

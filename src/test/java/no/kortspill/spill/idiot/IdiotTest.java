@@ -307,6 +307,41 @@ class IdiotTest {
         }
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {1, 2})
+    void sisteKongerKanSpillesMedÅpneKongerNårTrekkbunkenErTom(int antallPåHånden) {
+        leggFra(6, KONGE, FEM, KONGE, FIRE, TRE, NI, TI, ESS, KONGE, DAME, antallPåHånden == 2 ? KONGE : TI);
+        var parti = new Idiot(PLASSER, OLA, new Idiotregler(false, true, true, true, false), kort.subList(0, 18));
+        var før = parti.visningFor(KARI);
+        assertThat(før.valg().spillbareKort()).doesNotContain(kort.get(6).id());
+        parti.spill(KARI, før.hånd().stream().filter(k -> k.verdi() == TI).map(Kort::id).toList());
+        var nå = parti.visningFor(KARI);
+        var alle = nå.valg().spillbareKort();
+        assertThat(alle).hasSize(antallPåHånden + 2).contains(kort.get(6).id(), kort.get(8).id());
+        assertThat(new EnkelIdiotstrategi().velg(nå).kort()).containsExactlyInAnyOrderElementsOf(alle);
+        assertThatIllegalArgumentException().isThrownBy(() -> spill(parti, KARI, 6));
+        if (antallPåHånden == 2) {
+            assertThatIllegalArgumentException().isThrownBy(() ->
+                    parti.spill(KARI, List.of(kort.get(14).id(), kort.get(6).id())));
+        }
+        assertThat(parti.visningFor(KARI)).isEqualTo(nå);
+        parti.spill(KARI, alle);
+        var etter = parti.visningFor(KARI);
+        assertThat(etter.hånd()).isEmpty();
+        assertThat(etter.plasser().getFirst().åpne()).containsOnly(entry(3, kort.get(10)));
+        assertThat(etter.antallIKastebunken()).isEqualTo(antallPåHånden == 2 ? 0 : 3);
+        assertThat(etter.påTur()).isEqualTo(antallPåHånden == 2 ? KARI : OLA);
+        assertThat(parti.alleKort()).containsExactlyInAnyOrderElementsOf(kort.subList(0, 18));
+    }
+
+    @Test
+    void likeBordkortErLåstSåLengeDetErKortÅTrekke() {
+        leggFra(6, KONGE, FEM, TRE, FIRE, TRE, NI, KONGE, ESS, KONGE, DAME, KONGE);
+        var parti = start(STANDARD);
+        assertThat(parti.visningFor(KARI).valg().spillbareKort()).hasSize(3);
+        assertThatIllegalArgumentException().isThrownBy(() -> spill(parti, KARI, 6));
+    }
+
     private Idiot toEssPåBunken(Verdi sisteBordkort, boolean frivillig) {
         // Med tom trekkbunke kan Kari spille tre tiere, så en åpen treer. Ola rydder med den siste tieren.
         leggFra(6, TRE, KONGE, FEM, FIRE, sisteBordkort, NI, TI, TI, TI, ESS, TI, ESS);

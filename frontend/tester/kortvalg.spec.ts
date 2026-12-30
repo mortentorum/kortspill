@@ -8,7 +8,7 @@ const storHånd: Kort[] = (['TRE', 'FIRE', 'FEM', 'SEKS', 'SJU'] as const).flatM
 
 const femmere = storHånd.slice(9, 11);
 
-async function visKort(side: Page, hånd: Kort[], åpne: Kort[] = [], situasjon: 'spill' | 'bytte' | 'to ess' = 'spill') {
+async function visKort(side: Page, hånd: Kort[], åpne: Kort[] = [], situasjon: 'spill' | 'bytte' | 'to ess' | 'kombinert' = 'spill') {
   const bytte = situasjon === 'bytte';
   const toEss = situasjon === 'to ess';
   const minPlass = { id: '1' };
@@ -34,7 +34,7 @@ async function visKort(side: Page, hånd: Kort[], åpne: Kort[] = [], situasjon:
       ],
       valg: { kanBytte: bytte, kanMeldeKlar: bytte, kanSjanse: false, kanTaInn: toEss, måSpilleVidere: false,
         bordkortTilOpptak: toEss ? åpne.map(k => k.id) : [],
-        kanSnu: skjulte ? [1, 2, 3] : [], spillbareKort: bytte || toEss ? [] : (hånd.length ? hånd : åpne).map(k => k.id) },
+        kanSnu: skjulte ? [1, 2, 3] : [], spillbareKort: bytte || toEss ? [] : (situasjon === 'kombinert' ? [...hånd, ...åpne] : hånd.length ? hånd : åpne).map(k => k.id) },
     },
   };
   const sendt: Handling[] = [];
@@ -61,6 +61,21 @@ test.describe('Kortvalg på mobil', () => {
     await kort.nth(10).tap();
     await page.getByRole('button', { name: 'Spill 2 kort' }).tap();
     await expect.poll(() => sendt).toMatchObject([{ type: 'SPILL', kort: ['KLØVERFEM', 'SPARFEM'] }]);
+  });
+
+  test('Bordkort krever alle de siste håndkortene, og kan velges bort enkeltvis', async ({ page }) => {
+    const sendt = await visKort(page, storHånd.slice(0, 2), storHånd.slice(2, 4), 'kombinert');
+    const hånd = page.locator('.hånd button');
+    const bord = page.locator('.egenplass button');
+    const valgt = page.locator('.kortvalg[aria-pressed=true]');
+    await hånd.first().tap();
+    await expect(valgt).toHaveCount(4);
+    await hånd.last().tap();
+    await expect(valgt).toHaveCount(1);
+    await bord.first().tap();
+    await expect(valgt).toHaveCount(3);
+    await page.getByRole('button', { name: 'Spill 3 kort' }).tap();
+    await expect.poll(() => sendt).toMatchObject([{ type: 'SPILL', kort: storHånd.slice(0, 3).map(k => k.id) }]);
   });
 
   test('Ny verdi erstatter utvalget, også for åpne bordkort', async ({ page }) => {

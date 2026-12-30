@@ -13,6 +13,13 @@ public record Idiotvisning(
         int antallITrekkbunken, int antallIKastebunken, Kort øversteKort, int likePåRad,
         List<PlassId> plasseringer, Valg valg) {
 
+    public List<Kort> egneSynligeKort() {
+        var egne = plasser.stream().filter(p -> p.plassId().equals(minPlass)).findFirst().orElseThrow();
+        var kort = new java.util.ArrayList<>(hånd);
+        kort.addAll(egne.åpne().values());
+        return List.copyOf(kort);
+    }
+
     public enum Fase { KORTBYTTE, SPILL, FERDIG }
 
     /** Posisjonene 1–3 beholdes også når nabokort spilles ut. */

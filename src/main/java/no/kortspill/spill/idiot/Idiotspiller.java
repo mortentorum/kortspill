@@ -54,9 +54,14 @@ final class Idiotspiller {
         hånd.addAll(kort);
     }
 
-    // Hånden fylles opp etter hvert utspill så lenge det er kort i trekkbunken.
-    List<Kort> synligeUtspillskort() {
-        return hånd.isEmpty() ? List.copyOf(åpne.values()) : hånd();
+    List<Kort> synligeUtspillskort(boolean tomTrekkbunke) {
+        if (hånd.isEmpty()) return List.copyOf(åpne.values());
+        var verdi = hånd.getFirst().verdi();
+        if (!tomTrekkbunke || hånd.stream().anyMatch(k -> k.verdi() != verdi)) return hånd();
+
+        var kort = new ArrayList<>(hånd);
+        åpne.values().stream().filter(k -> k.verdi() == verdi).forEach(kort::add);
+        return kort;
     }
 
     List<Integer> skjultePosisjoner() {
@@ -64,11 +69,11 @@ final class Idiotspiller {
     }
 
     void leggUt(List<Kort> kort) {
-        if (hånd.isEmpty()) {
-            åpne.values().removeAll(kort);
-        } else {
-            hånd.removeAll(kort);
+        if (!hånd.containsAll(kort) && !kort.containsAll(hånd)) {
+            throw new IllegalArgumentException("Spill alle håndkortene for å ta med åpne bordkort");
         }
+        hånd.removeAll(kort);
+        åpne.values().removeAll(kort);
     }
 
     Kort snu(int posisjon) {

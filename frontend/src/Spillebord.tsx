@@ -90,11 +90,17 @@ function EgetOmråde({ rom, spill, send, fire, låst, egen, beskjed, neste }: Bo
     return false;
   }
   function kortEtterTrykk(kort: Kort) {
-    if (markert.includes(kort.id)) return valgt.filter(k => k.id !== kort.id);
+    const fraHånden = (k: Kort) => hånd.some(h => h.id === k.id);
+    const påHånden = fraHånden(kort);
+    if (markert.includes(kort.id)) {
+      return valgt.filter(k => k.id !== kort.id && (!påHånden || fraHånden(k)));
+    }
     if (bytte) return [kort];
-    if (valgt[0]?.verdi === kort.verdi) return [...valgt, kort];
-    const kilde = hånd.length ? hånd : Object.values(egen.åpne);
-    return kilde.filter((k): k is Kort => k?.verdi === kort.verdi && kanVelges(valg, k));
+    if (valgt[0]?.verdi === kort.verdi) {
+      if (påHånden || !hånd.length) return [...valgt, kort];
+      return [...hånd, ...valgt.filter(k => !fraHånden(k)), kort];
+    }
+    return [...hånd, ...Object.values(egen.åpne)].filter((k): k is Kort => k?.verdi === kort.verdi && kanVelges(valg, k));
   }
   function velg(e: Korttrykk, kort: Kort) {
     const neste = kortEtterTrykk(kort);

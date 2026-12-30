@@ -357,9 +357,8 @@ final class Rom {
             case "KLAR" -> parti.meldKlar(plass.id);
             case "SPILL" -> {
                 parti.spill(plass.id, kort);
-                var egne = før.plasser().stream().filter(p -> p.plassId().equals(plass.id)).findFirst().orElseThrow();
-                var kilde = før.hånd().isEmpty() ? egne.åpne().values() : før.hånd();
-                vist = kilde.stream().filter(k -> kort.contains(k.id())).map(Kort::toString).toList();
+                vist = før.egneSynligeKort().stream().filter(k -> kort.contains(k.id()))
+                        .map(Kort::toString).toList();
             }
             case "SNU" -> vist = List.of(parti.snu(plass.id, posisjon).toString());
             case "SJANSE" -> vist = List.of(parti.taSjansen(plass.id).toString());

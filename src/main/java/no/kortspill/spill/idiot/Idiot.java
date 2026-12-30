@@ -128,7 +128,7 @@ public final class Idiot {
         if (!plass.equals(påTur)) {
             return Valg.INGEN;
         }
-        var synlige = spiller.synligeUtspillskort();
+        var synlige = spiller.synligeUtspillskort(trekkbunke.isEmpty());
         var spillbare = synlige.stream().filter(this::passer).map(Kort::id).toList();
         List<Integer> kanSnu = synlige.isEmpty() ? spiller.skjultePosisjoner() : List.of();
         boolean ingenUtspill = spillbare.isEmpty() && kanSnu.isEmpty();
@@ -169,7 +169,8 @@ public final class Idiot {
             throw new IllegalArgumentException("Velg ett eller flere spillbare kort uten gjentakelser");
         }
         var spiller = spiller(plass);
-        var kort = spiller.synligeUtspillskort().stream().filter(k -> valgteKort.contains(k.id())).toList();
+        var kort = spiller.synligeUtspillskort(trekkbunke.isEmpty()).stream()
+                .filter(k -> valgteKort.contains(k.id())).toList();
         if (kort.stream().anyMatch(k -> k.verdi() != kort.getFirst().verdi())) {
             throw new IllegalArgumentException("Kortene må ha samme verdi");
         }

@@ -57,12 +57,18 @@ Du har to andre valg med standardreglene. Du kan bruke dem selv om du har et kor
 
 ## Når kan du bruke bordkortene?
 
-Du kan begynne på bordkortene dine så snart **både trekkbunken og hånden din er tomme**. De andre kan fortsatt ha kort på hånden.
+Når **trekkbunken er tom**, kan du ta med åpne bordkort av samme verdi i det utspillet som tømmer hånden din. Du velger selv hvor mange du tar med. Skjulte kort må vente.
+
+> **To konger på hånden og to på bordet**
+>
+> Du har bare to konger på hånden. Spiller du begge, kan du ta med én eller begge de åpne kongene. Legger du alle fire, går bunken ut av spillet. Legger du bare én konge fra hånden, må begge bordkortene ligge.
+
+Når både trekkbunken og hånden din er tomme, fortsetter du med bordkortene. De andre kan fortsatt ha kort på hånden.
 
 1. **Spill de åpne kortene først.** Du kan legge flere like samtidig. Hvis ingen passer, må du ta inn kastebunken. Når du tar inn bunken, kan du la alle bordkortene ligge eller ta med ett eller flere like åpne kort som er for lave.
 2. **Spill deretter de skjulte kortene.** Velg ett kort uten å se på det. Snu det og spill det med én gang. Passer det ikke, må du ta det på hånden sammen med hele kastebunken. Turen går da videre.
 
-Hver gang du får kort på hånden igjen, må du spille dem ut før du kan fortsette med bordkortene.
+Får du kort på hånden igjen, spiller du dem først. Du kan fortsatt ta med like åpne kort når du tømmer hånden.
 
 > **To femmere på to ess**
 >
