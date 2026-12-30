@@ -10,7 +10,7 @@
 4. Start jobben og følg trinnene for bygging, tester og aktivering. Sammendraget viser den aktive commit-ID-en.
 5. Åpne `/versjon.txt` på den offentlige adressen. Kontroller at ID-en stemmer. Opprett et rom, skann QR-koden fra en annen enhet, start et parti og last siden på nytt for å prøve gjenoppkobling.
 
-Jobben bygger nettklienten med Node-versjonen i [.node-version](../.node-version), legger commit-ID-en i `frontend/dist/versjon.txt` og kjører Maven med Java 25. Playwright prøver den ferdige pakken i Chromium og WebKit.
+Jobben bygger nettklienten med Node-versjonen i [.node-version](../.node-version), legger commit-ID-en i `frontend/dist/versjon.txt` og kjører Java-testene med Maven og Java 25. Den samme jobben pakker tjenesten for publisering. Kjør [nettlesertestene i Chromium og WebKit](../README.md#nettlesertester) lokalt før du committer kodeendringer.
 
 ## Rull tilbake
 

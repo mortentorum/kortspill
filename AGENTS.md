@@ -19,8 +19,8 @@ Les [arkitekturen](docs/arkitektur.md) før du endrer spillmodellen, rom eller n
 
 ## Kontroll ved endringer
 
-- Kjør `./mvnw verify` for Java. Bruk fast startverdi i tester som avhenger av kortrekkefølgen.
-- Kjør `npm ci` og `npm run build` i `frontend/` for nettklienten. Behold streng typekontroll.
+- Før du committer kodeendringer, kjør `npm ci` og `npm run build` i `frontend/`, deretter `./mvnw verify` fra prosjektroten. Kjør til slutt [nettlesertestene](README.md#nettlesertester) lokalt med `npm test` i `frontend/` mot den pakkede tjenesten.
+- Behold streng typekontroll. Bruk fast startverdi i tester som avhenger av kortrekkefølgen.
 - Når du endrer spilleregler eller husregler, oppdater både testene og regelteksten i `docs/spilleregler/<spill>.md` i samme endring. Bruk samme regeltekst i repoet og på nettsiden.
 - Beskriv hvilke kontroller som er kjørt. Hold låsefiler og versjonsvalg samordnet.
 - Lag en egen lokal Git-commit etter hver liten, ferdig testet funksjon eller feilretting. Skriv en kort melding på norsk og ta bare med endringer som hører sammen.

@@ -49,7 +49,7 @@ Start nettklienten med `npm run dev` fra `frontend/` i en egen terminal. Vite vi
 
 ### Nettlesertester
 
-Etter bygging kan du kjøre Playwright fra `frontend/`. Første gang trenger du Chromium og WebKit.
+Kjør Playwright lokalt før du committer kodeendringer. Bygg nettklienten og pakk tjenesten med `./mvnw verify` som vist over. Kjør deretter `npm test` fra `frontend/`. De to installasjonskommandoene trengs første gang og etter oppgradering av Playwright.
 
 ```sh
 npx playwright install chromium --only-shell
