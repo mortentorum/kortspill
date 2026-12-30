@@ -81,7 +81,10 @@ test.describe('Kortvalg på mobil', () => {
     const sendt = await visKort(page, storHånd);
     const hånd = page.locator('.hånd');
     const kort = hånd.locator('button');
+    // Vent på at treghetsrullingen er ferdig før vi måler hvor neste kort ligger.
+    await hånd.evaluate(rad => rad.addEventListener('scrollend', () => rad.setAttribute('data-rullet', 'ja'), { once: true }));
     await draMedFinger(kort.nth(5), kort.nth(1));
+    await expect(hånd).toHaveAttribute('data-rullet', 'ja');
     await expect.poll(() => hånd.evaluate(rad => rad.scrollLeft)).toBeGreaterThan(0);
     await expect(page.locator('[aria-pressed=true].kortvalg')).toHaveCount(0);
     expect(sendt).toHaveLength(0);
