@@ -13,6 +13,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
+import no.kortspill.kort.Verdi;
 import no.kortspill.spill.PlassId;
 
 /** Alle endringer og øyeblikksbilder lages under rommets lås. Bare kølegging skjer her. */
@@ -25,7 +26,11 @@ final class Rom {
     record Deltaker(PlassId plass, UUID deltakerId, String navn, boolean tilkoblet, boolean maskin) {}
     record Ventende(UUID deltakerId, String navn) {}
     record Handling(UUID id, UUID steg, String type, List<UUID> kort, Integer posisjon, JsonNode regler,
-                    UUID fra, UUID til, List<UUID> nye) {
+                    UUID fra, UUID til, List<UUID> nye, Verdi jokerverdi) {
+        Handling(UUID id, UUID steg, String type, List<UUID> kort, Integer posisjon, JsonNode regler,
+                 UUID fra, UUID til, List<UUID> nye) {
+            this(id, steg, type, kort, posisjon, regler, fra, til, nye, null);
+        }
         Handling(UUID id, UUID steg, String type, List<UUID> kort, Integer posisjon, JsonNode regler) {
             this(id, steg, type, kort, posisjon, regler, null, null, null);
         }
@@ -297,6 +302,21 @@ final class Rom {
             byttSpiller(handling);
             return;
         }
+        if (spill.status() == Romspill.Status.RUNDE_FERDIG) {
+            if (plass != vert) throw new IllegalArgumentException("Bare verten kan styre partiet.");
+            switch (handling.type()) {
+                case "NESTE_RUNDE" -> {
+                    if (bord.stream().anyMatch(p -> !p.person.maskin && !tilkoblet.containsValue(p.person))) {
+                        throw new IllegalArgumentException("Vent til alle er tilkoblet.");
+                    }
+                    spill.nesteRunde();
+                    nyttStegForAlle();
+                }
+                case "AVSLUTT" -> tilbakeTilVenterommet();
+                default -> throw new IllegalArgumentException("Velg neste runde eller avslutt partiet.");
+            }
+            return;
+        }
         if (spill.status() != Romspill.Status.SPILLER) {
             if (plass != vert) throw new IllegalArgumentException("Bare verten kan endre bordet eller starte partiet.");
             switch (handling.type()) {
@@ -323,7 +343,7 @@ final class Rom {
         }
         if (pause) throw new IllegalArgumentException("Partiet er satt på pause.");
         spilltrekk(plass, new Romspill.Trekk(handling.type(), handling.kort() == null ? List.of() : handling.kort(),
-                handling.posisjon() == null ? 0 : handling.posisjon()));
+                handling.posisjon() == null ? 0 : handling.posisjon(), handling.jokerverdi()));
     }
 
     private void spilltrekk(Plass plass, Romspill.Trekk trekk) {

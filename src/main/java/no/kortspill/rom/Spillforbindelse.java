@@ -57,7 +57,8 @@ public class Spillforbindelse {
         }
         try {
             var data = json.readTree(tekst);
-            if (!data.isObject() || (data.has("posisjon") && !data.get("posisjon").isInt())) {
+            if (!data.isObject() || (data.has("jokerverdi") && !data.get("jokerverdi").isTextual())
+                    || (data.has("posisjon") && !data.get("posisjon").isInt())) {
                 throw new IllegalArgumentException();
             }
             if ("CHAT".equals(data.path("type").asText())) {

@@ -73,6 +73,8 @@ public final class Boms {
         delUt(giver, kort);
     }
 
+    public Fase fase() { return fase; }
+
     public void nesteRunde() {
         nesteRunde(stokket(regler));
     }
