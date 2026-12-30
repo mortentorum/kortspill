@@ -89,10 +89,19 @@ Skriv reglene i `docs/spilleregler/<spill>.md` når spillet utvikles. La nettkli
 
 - [ ] **3.1 Prøv reglene med en kortstokk.** Spill minst to runder med samme plasser. Prøv eksemplene nedenfor og før resultatlisten.
 - [ ] **3.2 Skill Idiot fra rommet.** Flytt spillavhengige valg ut av rommet og prøv spillregisteret med Idiot som eneste spill. Kjør dagens tester for rom, nettklient og maskiner.
-- [ ] **3.3 Lag Boms i vanlig Java.** Test utdeling, utspill, pass, utslag, plasseringer og kortbytte over flere runder. Bruk fast startverdi for alle 16 kombinasjoner av husregler ved hvert spillertall fra to til fem. Gjør rede for alle 52–55 kort etter hvert trekk, også kortene som er lagt til side.
-- [ ] **3.4 Koble Boms til rom og nettklient.** Vis Boms i spillvalget når spillerne kan gjennomføre et helt parti. Prøv spillene i hvert sitt rom samtidig. Sjekk at en invitasjon, en ny fane og gjenoppkobling åpner riktig bord og riktig regeltekst.
-- [ ] **3.5 Prøv mobilbordet.** Start med fem plasser. Vurder seks hvis fem motspillere med lange navn, kortantall, pass, giver og tur er lesbare sammen med bunken, egen hånd og handlingene på 320 × 568 og 844 × 390. Prøv også en hånd med 28 kort ved to spillere, tre jokere og full utdeling.
-- [ ] **3.6 Bytt spill i samme rom.** Velg en logo på forsiden, bytt spill i skjemaet og opprett rom. Prøv Idiot → Boms → Idiot med samme lenke. Kontroller chat, plasser, venteliste og egne regelvalg for hvert spill. Avvis bytte under spill og pause. Kontroller at gamle trekk og resultater ikke følger med.
+- [ ] **3.3 Lag Boms i vanlig Java.** Test utdeling, utspill, pass, utslag, plasseringer og kortbytte med eksemplene nedenfor.
+- [ ] **3.4 Lag en maskinspiller for Boms.** Bruk samme [maskinstrategi](#maskinspillere-i-boms) til å spille hele partier i automatiske tester og til å fylle ledige plasser i rommet.
+- [ ] **3.5 Koble Boms til rom og nettklient.** Vis Boms i spillvalget når spillerne kan gjennomføre et helt parti. La verten spille alene mot én til fire maskiner eller fylle ledige plasser når venner er med. Prøv spillene i hvert sitt rom samtidig. Sjekk at en invitasjon, en ny fane og gjenoppkobling åpner riktig bord og riktig regeltekst.
+- [ ] **3.6 Prøv mobilbordet.** Start med fem plasser. Vurder seks hvis fem motspillere med lange navn, kortantall, pass, giver og tur er lesbare sammen med bunken, egen hånd og handlingene på 320 × 568 og 844 × 390. Prøv også en hånd med 28 kort ved to spillere, tre jokere og full utdeling.
+- [ ] **3.7 Bytt spill i samme rom.** Velg en logo på forsiden, bytt spill i skjemaet og opprett rom. Prøv Idiot → Boms → Idiot med samme lenke. Kontroller chat, plasser, venteliste og egne regelvalg for hvert spill. Avvis bytte under spill og pause. Kontroller at gamle trekk og resultater ikke følger med.
+
+### Maskinspillere i Boms
+
+Følg [samme mønster som i Idiot](arkitektur.md#strategier-for-maskinspillere). Lag en enkel, utskiftbar strategi i vanlig Java. Den får bare spillerens personlige visning og foreslår ett trekk om gangen. Den skal kunne bytte kort i alle roller, spille ut, velge jokerverdi og passe. Spillmotoren kontrollerer hvert trekk på samme måte som for mennesker.
+
+- **Uten nettklient** spiller maskinene mot hverandre i minst to runder for hver av de 16 kombinasjonene av husregler med 2, 3, 4 og 5 spillere. Bruk faste startverdier slik at feil kan gjenskapes. La testen feile hvis spillet stopper opp eller et trekk avvises.
+- **Etter hvert trekk** gjør testen rede for alle 52–55 kort, også dem som er lagt til side. Kontroller at hver plass får én plassering per runde, at resultatlisten oppdateres én gang og at bomsen deler ut og begynner etter riktig kortbytte i neste runde.
+- **I rommet** prøver vi pause og lar en venn overta en maskinplass mens et trekk er planlagt. Kontroller at maskinens forsinkede trekk forkastes og at vennen beholder hånden, rollen og turen.
 
 ### Slik går et parti Boms
 
