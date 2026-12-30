@@ -147,6 +147,13 @@ public final class Idiot {
         spiller(plass).bytt(håndkort, åpenPosisjon);
     }
 
+    public void flyttBordkort(PlassId plass, UUID kort, int til) {
+        if (!valgFor(plass).kanBytte()) {
+            throw new IllegalArgumentException("Du kan ikke flytte bordkort nå");
+        }
+        spiller(plass).flyttBordkort(kort, til);
+    }
+
     public void meldKlar(PlassId plass) {
         if (!valgFor(plass).kanMeldeKlar()) {
             throw new IllegalArgumentException("Du kan ikke melde deg klar nå");

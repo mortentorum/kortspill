@@ -40,6 +40,18 @@ final class Idiotspiller {
         throw new IllegalArgumentException("Velg et kort på egen hånd");
     }
 
+    void flyttBordkort(UUID kort, int til) {
+        var fra = åpne.entrySet().stream().filter(e -> e.getValue().id().equals(kort))
+                .map(Map.Entry::getKey).findFirst().orElseThrow(() ->
+                        new IllegalArgumentException("Velg et av dine åpne bordkort"));
+        if (fra == til || !åpne.containsKey(til)) {
+            throw new IllegalArgumentException("Velg en annen plass med et åpent kort");
+        }
+        var flyttet = åpne.get(fra);
+        åpne.put(fra, åpne.get(til));
+        åpne.put(til, flyttet);
+    }
+
     List<Kort> hånd() {
         return List.copyOf(hånd);
     }

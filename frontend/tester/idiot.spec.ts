@@ -175,6 +175,12 @@ test('Fem spillere ser alle åpne bordkort på mobil, nettbrett og datamaskin', 
     expect(høyde, 'Skjerm ' + width + ' × ' + height).toBeLessThanOrEqual(height + 1);
   }
   await mobil.setViewportSize({ width: 390, height: 844 });
+  const bordkort = mobil.locator('.egenplass button');
+  const åpne = spillere[1].siste().spill!.plasser[1].åpne;
+  await bordkort.first().dragTo(bordkort.last());
+  await expect.poll(() => spillere[0].siste().spill!.plasser[1].åpne).toEqual({
+    1: åpne[3], 2: åpne[2], 3: åpne[1],
+  });
   await mobil.getByRole('button', {name: 'Fire kortfarger'}).tap();
   await expect(mobil.getByRole('button', {name: 'Fire kortfarger'})).toHaveAttribute('aria-pressed', 'true');
   await mobil.getByRole('button', {name: 'Regler'}).tap();

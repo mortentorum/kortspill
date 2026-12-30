@@ -354,6 +354,10 @@ final class Rom {
                 if (kort.size() != 1) throw new IllegalArgumentException("Velg ett håndkort.");
                 parti.bytt(plass.id, kort.getFirst(), posisjon);
             }
+            case "FLYTT_BORDKORT" -> {
+                if (kort.size() != 1) throw new IllegalArgumentException("Velg ett bordkort.");
+                parti.flyttBordkort(plass.id, kort.getFirst(), posisjon);
+            }
             case "KLAR" -> parti.meldKlar(plass.id);
             case "SPILL" -> {
                 parti.spill(plass.id, kort);

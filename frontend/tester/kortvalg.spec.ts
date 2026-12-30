@@ -49,6 +49,22 @@ async function visKort(side: Page, hånd: Kort[], åpne: Kort[] = [], situasjon:
   return sendt;
 }
 
+async function draMedFinger(fra: Locator, til: Locator, avbryt = false) {
+  const økt = await fra.page().context().newCDPSession(fra.page());
+  const a = (await fra.boundingBox())!;
+  const b = (await til.boundingBox())!;
+  const punkt = (andel: number) => ({
+    x: (a.x + a.width / 2) * (1 - andel) + (b.x + b.width / 2) * andel,
+    y: (a.y + a.height / 2) * (1 - andel) + (b.y + b.height / 2) * andel,
+  });
+  await økt.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [punkt(0)] });
+  for (let i = 1; i <= 8; i++) {
+    await økt.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [punkt(i / 8)] });
+  }
+  await økt.send('Input.dispatchTouchEvent', { type: avbryt ? 'touchCancel' : 'touchEnd', touchPoints: [] });
+  await økt.detach();
+}
+
 test.describe('Kortvalg på mobil', () => {
   test.use({ isMobile: true, hasTouch: true, viewport: { width: 320, height: 568 } });
 
@@ -58,6 +74,58 @@ test.describe('Kortvalg på mobil', () => {
       await expect(page.locator('.turtekst h2')).toHaveText(tekst);
       await expect(page.locator('.motspiller.aktiv')).toHaveCount(1);
       await expect(page.locator('.eget .aktiv')).toHaveCount(0);
+    });
+  }
+
+  test('Sidelengs sveip ruller hånden, løft mot kast spiller kortene', async ({ page }) => {
+    const sendt = await visKort(page, storHånd);
+    const hånd = page.locator('.hånd');
+    const kort = hånd.locator('button');
+    await draMedFinger(kort.nth(5), kort.nth(1));
+    await expect.poll(() => hånd.evaluate(rad => rad.scrollLeft)).toBeGreaterThan(0);
+    await expect(page.locator('[aria-pressed=true].kortvalg')).toHaveCount(0);
+    expect(sendt).toHaveLength(0);
+    await hånd.evaluate(rad => { rad.scrollLeft = 0; });
+    await draMedFinger(kort.nth(3), page.locator('.kast'));
+    await expect.poll(() => sendt).toMatchObject([{ type: 'SPILL', kort: storHånd.slice(0, 4).map(k => k.id) }]);
+  });
+
+  test('Slipp utenfor kast og avbrutt drag lar valgt gruppe være i fred', async ({ page }) => {
+    const sendt = await visKort(page, storHånd.slice(0, 3));
+    const kort = page.locator('.hånd button');
+    await kort.first().tap();
+    await kort.last().tap();
+    await draMedFinger(kort.first(), page.locator('.egenplass'));
+    await draMedFinger(kort.first(), page.locator('.bunke:not(.kast)'));
+    await draMedFinger(kort.first(), page.locator('.kast'), true);
+    await expect(page.locator('.drakort')).toHaveCount(0);
+    await expect(page.locator('.kortvalg[aria-pressed=true]')).toHaveCount(2);
+    expect(sendt).toHaveLength(0);
+    await draMedFinger(kort.first(), page.locator('.kast'));
+    await expect.poll(() => sendt).toMatchObject([{ type: 'SPILL', kort: ['KLØVERTRE', 'RUTERTRE'] }]);
+  });
+
+  test('Dra et skjult kort til kast sender bare posisjonen', async ({ page }) => {
+    const sendt = await visKort(page, []);
+    await draMedFinger(page.locator('.egenplass button').last(), page.locator('.kast'));
+    await expect.poll(() => sendt).toMatchObject([{ type: 'SNU', posisjon: 3 }]);
+    expect(sendt[0]).not.toHaveProperty('kort');
+  });
+
+  for (const vei of ['til bordet', 'til hånden', 'på bordet']) {
+    test('Dra kort ' + vei + ' før start', async ({ page }) => {
+      await page.setViewportSize({ width: 568, height: 320 });
+      const sendt = await visKort(page, storHånd.slice(0, 3), storHånd.slice(4, 7), 'bytte');
+      const hånd = page.locator('.hånd button').first();
+      const bord = page.locator('.egenplass button');
+      if (vei === 'på bordet') {
+        await draMedFinger(bord.first(), bord.last());
+        await expect.poll(() => sendt).toMatchObject([{ type: 'FLYTT_BORDKORT', kort: ['KLØVERFIRE'], posisjon: 3 }]);
+      } else {
+        if (vei === 'til hånden') await draMedFinger(bord.last(), hånd);
+        else await draMedFinger(hånd, bord.last());
+        await expect.poll(() => sendt).toMatchObject([{ type: 'BYTT', kort: ['KLØVERTRE'], posisjon: 3 }]);
+      }
     });
   }
 
@@ -141,6 +209,12 @@ test.describe('Kortvalg på mobil', () => {
   });
 });
 
+test('Mus kan dra siste håndkort og like åpne kort til kast samtidig', async ({ page }) => {
+  const sendt = await visKort(page, [storHånd[0]], storHånd.slice(1, 3), 'kombinert');
+  await page.locator('.egenplass button').first().dragTo(page.locator('.kast'));
+  await expect.poll(() => sendt).toMatchObject([{ type: 'SPILL', kort: storHånd.slice(0, 3).map(k => k.id) }]);
+});
+
 test('Dobbeltklikk på et valgt bordkort spiller det tilpassede utvalget én gang', async ({ page }) => {
   const sendt = await visKort(page, [], storHånd.slice(0, 3));
   const kort = page.locator('.egenplass button');
@@ -167,7 +241,7 @@ async function dobbelttrykk(kort: Locator) {
 }
 
 for (const nettlesertype of ['chromium', 'webkit'] as const) {
-  test.describe('Dobbelttrykk i ' + nettlesertype, () => {
+  test.describe('Kortbevegelser i ' + nettlesertype, () => {
     test.use({
       page: async ({ playwright, baseURL }, bruk) => {
         const nettleser = await playwright[nettlesertype].launch();
@@ -178,6 +252,12 @@ for (const nettlesertype of ['chromium', 'webkit'] as const) {
           await nettleser.close();
         }
       },
+    });
+
+    test('Et åpent kort kan dras til kastebunken', async ({ page }) => {
+      const sendt = await visKort(page, [], [storHånd[0]]);
+      await page.locator('.egenplass button').first().dragTo(page.locator('.kast'));
+      await expect.poll(() => sendt).toMatchObject([{ type: 'SPILL', kort: ['KLØVERTRE'] }]);
     });
 
     test('To trykk på samme kort spiller alle like fra en stor hånd', async ({ page }) => {

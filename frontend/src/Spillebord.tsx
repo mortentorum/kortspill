@@ -1,4 +1,5 @@
 import { useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { brukKortdrag, Drakort } from './Kortdrag';
 import { Ikon } from './Felles';
 import { Kortvisning, type Kort } from './Kortvisning';
 import type { Deltaker, Handling, Plass, Rom, Send, Spill } from './rom';
@@ -11,8 +12,9 @@ function kanVelges(valg: Spill['valg'], kort: Kort) {
   return valg.kanBytte || valg.spillbareKort.includes(kort.id) || valg.bordkortTilOpptak.includes(kort.id);
 }
 
-function Bordkort({ plass, fire, valgt = [], posisjon, valg, velg }: {
+function Bordkort({ plass, fire, valgt = [], posisjon, valg, velg, dra, mål }: {
   plass: Plass; fire: boolean; valgt?: string[]; posisjon?: number;
+  dra?: (e: React.PointerEvent<HTMLButtonElement>, kort?: Kort, nr?: number) => void; mål?: string;
   valg?: Spill['valg']; velg?: (e: Korttrykk, nr: number, kort?: Kort) => void;
 }) {
   return <div className="bordkort">{[1,2,3].map(nr => {
@@ -25,7 +27,8 @@ function Bordkort({ plass, fire, valgt = [], posisjon, valg, velg }: {
       {bakside && kort && <span className="under" aria-hidden><Kortvisning /></span>}
       <Kortvisning kort={kort} fireFarger={fire} skala={0.65} />
     </>;
-    return valg ? <button key={nr} className="kortvalg" aria-pressed={merket}
+    return valg ? <button key={nr} className="kortvalg" data-plass={nr} data-mål={mål === String(nr)}
+      onPointerDown={e => dra?.(e, kort, nr)} aria-pressed={merket}
       aria-label={kort ? undefined : 'Skjult kort ' + nr} disabled={!lovlig}
       onClick={e => velg?.(e, nr, kort)}>{innhold}</button> :
       <span className="kortplass" key={nr}>{innhold}</span>;
@@ -103,6 +106,11 @@ function EgetOmråde({ rom, spill, send, fire, låst, egen, beskjed, neste }: Bo
     }
     return [...hånd, ...Object.values(egen.åpne)].filter((k): k is Kort => k?.verdi === kort.verdi && kanVelges(valg, k));
   }
+  const drag = brukKortdrag(låst, bytte, send, () => { forrigeTrykk.current = null; });
+  function dra(e: React.PointerEvent<HTMLButtonElement>, kort?: Kort, nr?: number) {
+    const kortvalg = !kort ? [] : bytte ? [kort] : markert.includes(kort.id) ? valgt : kortEtterTrykk(kort);
+    drag.begynn(e, kortvalg, nr);
+  }
   function velg(e: Korttrykk, kort: Kort) {
     const neste = kortEtterTrykk(kort);
     // Ved dobbelttrykk på et valgt kort spiller vi utvalget fra før første trykk.
@@ -115,15 +123,17 @@ function EgetOmråde({ rom, spill, send, fire, låst, egen, beskjed, neste }: Bo
   };
   const hjelp = !valg.kanBytte ? beskjed : kanBytte ? 'Bekreft byttet eller velg andre kort' :
     valgt.length ? 'Velg et åpent kort å bytte med' : posisjon ? 'Velg et kort fra hånden' :
-      'Velg et håndkort og et bordkort for å bytte';
-  return <section className="eget" aria-label="Dine kort">
+      'Velg to kort eller dra dem for å bytte';
+  return <section className="eget" aria-label="Dine kort" {...drag.hendelser}>
+    {drag.visning && <Drakort visning={drag.visning} bytte={bytte} fire={fire} />}
     <div className={'egenplass' + (minTur && !hånd.length ? ' aktiv' : '')} inert={rom.pause}>
       <div className="korttittel">
         {egen.plassId.id === spill.giver.id && <Giver />}
         {Object.keys(egen.åpne).length > 0 && <Ikon navn="øye" />}Dine bordkort
         {plassering >= 0 && <small>{plassering + 1}. plass</small>}
       </div>
-      <Bordkort plass={egen} fire={fire} valgt={markert} posisjon={posisjon} valg={valg} velg={velgBord} />
+      <Bordkort plass={egen} fire={fire} valgt={markert} posisjon={posisjon} valg={valg} velg={velgBord}
+        dra={dra} mål={drag.visning?.mål} />
     </div>
     <div className="håndsone">
       <div className="turtekst" aria-live="polite">
@@ -133,13 +143,14 @@ function EgetOmråde({ rom, spill, send, fire, låst, egen, beskjed, neste }: Bo
           {neste && <div className="neste" title={'Neste i spillerekkefølgen er ' + neste}>
             <Ikon navn="pil" />Deretter <strong>{neste}</strong>
           </div>}
-          <span>{bytte ? hjelp : sisteTrekk(rom) || 'Trykk for å velge. Dobbelttrykk for å spille.'}</span>
+          <span>{bytte ? hjelp : sisteTrekk(rom) || 'Velg, dobbelttrykk eller dra til kastebunken.'}</span>
         </>}
       </div>
       {hånd.length > 0 && <>
         <div className="korttittel"><Ikon navn="lås" />Din hånd · {hånd.length}</div>
-        <div className={'hånd' + (hånd.length <= 3 ? ' vifte' : '') + (minTur ? ' aktiv' : '')} aria-label="Din hånd">
-          {hånd.map(kort => <button className="kortvalg" key={kort.id}
+        <div className={'hånd' + (hånd.length <= 3 ? ' vifte' : '') + (minTur ? ' aktiv' : '')} aria-label="Din hånd" ref={drag.hånd}>
+          {hånd.map(kort => <button className="kortvalg" key={kort.id} data-kort={kort.id}
+            data-mål={drag.visning?.mål === kort.id} onPointerDown={e => dra(e, kort)}
             disabled={rom.pause || (!valg.kanBytte && !valg.spillbareKort.includes(kort.id))}
             aria-pressed={markert.includes(kort.id)} onClick={e => velg(e, kort)}>
             <Kortvisning kort={kort} fireFarger={fire} />

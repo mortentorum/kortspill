@@ -67,6 +67,23 @@ class IdiotTest {
     }
 
     @Test
+    void flyttingBytterBareEgneÅpneKortFørKlar() {
+        var parti = new Idiot(PLASSER, OLA, STANDARD, kort);
+        var før = parti.visningFor(KARI);
+        assertThatIllegalArgumentException().isThrownBy(() -> parti.flyttBordkort(KARI, kort.get(7).id(), 2));
+        assertThatIllegalArgumentException().isThrownBy(() -> parti.flyttBordkort(KARI, kort.get(0).id(), 2));
+        assertThatIllegalArgumentException().isThrownBy(() -> parti.flyttBordkort(KARI, kort.get(6).id(), 4));
+        assertThat(parti.visningFor(KARI)).isEqualTo(før);
+        parti.flyttBordkort(KARI, kort.get(6).id(), 3);
+        assertThat(parti.visningFor(OLA).plasser().getFirst().åpne())
+                .containsEntry(1, kort.get(10)).containsEntry(2, kort.get(8)).containsEntry(3, kort.get(6));
+        assertThat(parti.visningFor(KARI).hånd()).isEqualTo(før.hånd());
+        assertThat(parti.alleKort()).containsExactlyInAnyOrderElementsOf(kort);
+        parti.meldKlar(KARI);
+        assertThatIllegalArgumentException().isThrownBy(() -> parti.flyttBordkort(KARI, kort.get(6).id(), 1));
+    }
+
+    @Test
     void personligeMeldingerViserBareEgenHåndOgÅpneKort() throws Exception {
         var parti = start(STANDARD);
         var json = new ObjectMapper();

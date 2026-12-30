@@ -34,7 +34,7 @@ export type Handling =
   | { type: 'KLAR' | 'SJANSE' | 'TA_INN' }
   | { type: 'REGLER'; regler: Regler }
   | { type: 'SPILL'; kort: string[] }
-  | { type: 'BYTT'; kort: string[]; posisjon: number }
+  | { type: 'BYTT' | 'FLYTT_BORDKORT'; kort: string[]; posisjon: number }
   | { type: 'SNU'; posisjon: number };
 export type Send = (handling: Handling) => void;
 

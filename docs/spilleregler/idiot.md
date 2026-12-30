@@ -18,7 +18,7 @@ Resten av kortene ligger med baksiden opp i **trekkbunken** midt på bordet. Ved
 
 ## Hvem begynner?
 
-Før første tur kan du bytte så mange kort du vil mellom hånden og de åpne kortene dine. Du skal fortsatt ha tre av hver. Det kan lønne seg å spare en toer eller en tier på bordet til slutten av spillet.
+Før første tur kan du bytte så mange kort du vil mellom hånden og de åpne kortene dine. Du kan også bytte plass på to åpne kort uten å flytte de skjulte kortene under. Du skal fortsatt ha tre av hver. Det kan lønne seg å spare en toer eller en tier på bordet til slutten av spillet.
 
 Når alle er klare, begynner **spilleren til venstre for giveren**. Den som begynner, velger fritt hvilket kort som skal spilles ut, og kan legge flere kort med samme verdi samtidig.
 

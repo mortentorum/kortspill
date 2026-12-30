@@ -87,6 +87,25 @@
 .under .kort { border-width: 1px; }
 .tomplass { display: block; border: 1px dashed #ead7a852; background: #03291e29; }
 .kortvalg { -webkit-tap-highlight-color: transparent; transition: transform .16s ease; }
+.kortvalg:enabled {
+  touch-action: pinch-zoom; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.hånd.rullbar .kortvalg:enabled { touch-action: pan-x pinch-zoom; }
+.drakort {
+  --bredde: clamp(44px, 8svh, 72px); position: fixed; z-index: 10; pointer-events: none;
+  transform: translate(-50%, -85%) rotate(-5deg); filter: drop-shadow(0 6px 8px #001a16a8);
+}
+.drakort b {
+  position: absolute; top: -5px; right: -9px; background: #ffdc90; color: #133f34;
+  border-radius: 30px; padding: 3px 6px;
+}
+.spillebord:has(.drakort[data-kast=true]) .kast {
+  outline: 2px dashed var(--gull); outline-offset: 5px;
+}
+.spillebord:has(.drakort[data-kast=true][data-treff=true]) .kast,
+.kortvalg[data-mål=true] {
+  outline: 3px solid #ffe49a; outline-offset: 5px; box-shadow: 0 0 22px #ffce5e;
+}
 .kortvalg:enabled > .kort { outline: 2px solid #ebc176; }
 .kortvalg[aria-pressed=true] { transform: translateY(-8px); }
 .kortvalg[aria-pressed=true] > .kort { outline: 3px solid #ffcf6d; }
