@@ -4,11 +4,13 @@ Målet er at du med ett blikk ser hvem som har tur, hva som ligger øverst i kas
 
 ## Bordet sett fra din plass
 
-Du sitter alltid nederst. Motspillerne står i spillerekkefølge fra venstre mot høyre, med første spiller etter deg øverst til venstre. På smale skjermer fortsetter rekkefølgen på neste rad. Ved fem spillere får alle de tolv åpne motspillerkortene plass uten at du må åpne et panel.
+Du sitter alltid nederst ved bordet. Ved fem spillere sitter den neste til venstre for deg. Følg pilene opp til venstre, over til høyre og ned langs høyre side. Trekkbunken og kastebunken ligger i midten. Du kan se alle tolv åpne motspillerkortene samtidig, også på en liten mobil.
 
 Hver spiller har tre faste kortplasser. Kanten av en kortbakside under et åpent kort viser at et skjult kort ligger der. Når det åpne kortet er brukt, ser du hele baksiden. Når begge er brukt, står plassen tom. Kortene skifter aldri posisjon for å fylle et hull.
 
-Brikken «G» viser hvem som er giver. Håndsymbolet ved navnet viser antall håndkort. En ramme markerer motspilleren som har tur. Teksten under bunkene viser hvem som skal spille, også når vi venter på en frakoblet spiller.
+Brikken «G» viser hvem som er giver. Den lille blå kortviften ved navnet viser hvor mange håndkort spilleren har. En gullramme markerer motspilleren som har tur. «Deretter» viser hvem som følger i spillerekkefølgen når turen går videre. Vi hopper over ferdige spillere og lar alle beholde plassen sin, også ved ekstratur og nettbrudd.
+
+«Dine bordkort» ligger på filten. Et øye ved overskriften viser at du har åpne kort der. «Din hånd» har et låssymbol og en mørkere bakgrunn. Bare du ser disse kortene. Her ser du også hvem som har tur, siste trekk og hva du kan gjøre.
 
 ## Velge og spille kort
 
@@ -23,7 +25,7 @@ Brikken «G» viser hvem som er giver. Håndsymbolet ved navnet viser antall hå
 
 Den grønne bakgrunnen har en svak tekstur. Lyse kort, mørke tall og røde symboler gir kontrast mot bordet. Fargeknappen veksler mellom to og fire kortfarger. Sortene har også hvert sitt symbol. Skrifttypene Fraunces og DM Sans leveres sammen med nettsiden.
 
-Motspillernes små kort viser verdien og symbolet midt på kortet. Håndkortene viser dem i hjørnene slik at de kan overlappe. Store hender kan rulles sidelengs uten at resten av bordet flytter seg. I liggende mobilformat deler motspillerne og bunkene venstre side, mens hånden og knappene står til høyre.
+Kortbaksidene er kongeblå med lys kant og rutemønster. Bordkortene viser verdien og symbolet midt på kortet. Håndkortene viser dem i hjørnene. To eller tre håndkort ligger i en svak vifte. Flere kort ligger på en rett rad og overlapper når det trengs. Store hender kan rulles sidelengs uten at resten av bordet flytter seg. I liggende mobilformat står hele bordet til venstre, mens hånden og knappene står til høyre.
 
 Korte bevegelser viser hvilke kort som velges og når et kort lander på bunken. Når enheten ber om redusert bevegelse, slås overgangene av. Haken og teksten beskriver fortsatt hva som skjer.
 

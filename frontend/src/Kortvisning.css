@@ -41,31 +41,24 @@
 .kort--grønn { color: #2d6b3a; }
 
 .kort--bakside {
-  background: repeating-linear-gradient(
-      45deg,
-      #174a2c 0px,
-      #174a2c 6px,
-      #0b241a 6px,
-      #0b241a 12px
-    );
-  border: 1px solid #8a6a28;
-  box-shadow:
-    0 2px 5px rgb(0 0 0 / 25%),
-    inset 0 0 0 2px #0e2418,
-    inset 0 0 0 3px #8a6a28,
-    inset 0 0 0 4px #0e2418;
-  position: relative;
+  background-color: var(--kortblå, #3456a0);
+  background-image: repeating-linear-gradient(45deg, #fff0b83d 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(-45deg, #fff0b83d 0 1px, transparent 1px 5px);
+  border: 2px solid #fff8e8;
+  box-shadow: inset 0 0 0 2px var(--kortblå, #3456a0), inset 0 0 0 3px #edd59b, 0 2px 4px #001b1966;
 }
 
 .kort--bakside::after {
   content: '♠';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  color: #8a6a28;
-  font-size: 1.3em;
-  opacity: 0.8;
+  display: grid;
+  place-items: center;
+  width: 1.3em;
+  height: 1.3em;
+  border-radius: 50%;
+  border: 1px solid #edd59b;
+  font: 1.3em/1 Georgia, serif;
+  color: #ffecb7;
+  background: var(--kortblå, #3456a0);
 }
 
 .kort__hjørne {

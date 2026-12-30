@@ -1,140 +1,215 @@
-.spillside { --mot: clamp(37px, 5.7vh, 59px); --egen: clamp(46px, 7.4vh, 75px);
-  --hånd: clamp(62px, 10.3vh, 110px); --bunke: clamp(58px, 9vh, 97px);
-  --topp: 64px; --mellom: clamp(12px, 2vh, 24px);
+.spillside {
+  --kortblå: #3456a0;
+  --topp: clamp(44px, 6.4svh, 64px);
+  --mot: clamp(29px, min(9vw, 6svh), 62px);
+  --egen: clamp(44px, 6.6svh, 73px);
+  --hånd: clamp(53px, 9.3svh, 102px);
+  --bunke: clamp(42px, min(13.4vw, 8.6svh), 96px);
+  --mellom: clamp(6px, 1.5svh, 18px);
 }
 .spillside .topp { height: var(--topp); }
 .bordkode { color: #efdbb1; letter-spacing: .12em; font-size: .9rem; font-weight: 650; }
-.spillebord { width: min(1160px,100%); margin: auto; min-height: calc(100svh - var(--topp)); padding: 0 16px 22px;
-  display: flex; flex-direction: column; gap: var(--mellom); justify-content: space-evenly; align-items: center; }
-.motspillere { display: flex; align-items: center; justify-content: space-evenly; gap: 8px; width: 100%; }
-.motspiller { padding: 8px 10px 13px; border-radius: 16px; border: 1px solid transparent; min-width: 0; }
+.spillebord {
+  min-height: calc(100svh - var(--topp)); display: grid; grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto max-content; align-items: center;
+}
+.eget { display: contents; }
+
+/* Sett fra egen plass går turen opp langs venstre side og ned langs høyre. */
+.motspillere {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center;
+  width: min(100%, 960px); margin: auto; row-gap: clamp(20px, 3.2svh, 40px); padding: 4px 0;
+  container-type: inline-size;
+}
+.motspiller {
+  grid-area: 1 / 1 / 2 / -1; justify-self: center;
+  width: min(32.5%, calc(3 * var(--mot) + 52px)); padding: 6px 2px 12px;
+  border-radius: 14px; border: 1px solid transparent; position: relative;
+}
 .motspiller.aktiv { background: #f2ca8120; border-color: var(--gull); }
-.spillernavn { display: flex; align-items: center; justify-content: center; gap: 8px; line-height: 1.1;
-  margin: 0 auto 9px; min-height: 21px; max-width: calc(var(--mot) * 3 + 24px); }
+.antall-2 .motspiller:first-of-type, .antall-4 .motspiller:nth-of-type(2) { translate: -22cqw; }
+.antall-2 .motspiller:last-of-type, .antall-4 .motspiller:nth-of-type(3) { translate: 22cqw; }
+:is(.antall-3,.antall-4) .motspiller:first-of-type { grid-row: 2; translate: -33cqw; }
+:is(.antall-3,.antall-4) .motspiller:last-of-type { grid-row: 2; translate: 33cqw; }
+.retning { grid-area: 1 / 2; justify-self: center; color: #f7daa7c9; }
+.retning svg { width: 32px; height: 32px; stroke-width: 1.3; }
+.bue {
+  grid-area: 2 / 1; height: 100%; position: relative; color: #f7daa7c9; pointer-events: none;
+}
+.bue.høyre { grid-column: 3; }
+.bue svg { position: absolute; left: 50%; bottom: 100%; width: 22px; height: 22px; }
+.bue svg:last-child { top: 104%; left: 65%; rotate: -90deg; }
+.bue.høyre svg { left: auto; right: 50%; rotate: 90deg; }
+.bue.høyre svg:last-child { right: 65%; rotate: 180deg; }
+.spillernavn {
+  display: flex; align-items: center; justify-content: center; gap: 6px; line-height: 1.1;
+  margin: 0 auto 7px; min-height: 22px; font-size: clamp(.78rem, 3.7cqw, 1rem);
+}
 .spillernavn .maskin { display: flex; color: var(--gull); }
 .spillernavn .maskin svg { width: 1.1em; height: 1.1em; }
-.spillernavn strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.giver { display: inline-grid; place-items: center; background: var(--gull); color: #163b32; border-radius: 50%;
-  font-weight: 800; width: 19px; height: 19px; flex: none; font-size: .74rem; }
-.spillernavn small { color: #f7d494; white-space: nowrap; }
-.håndtall { font-size: .83rem; display: flex; align-items: center; gap: 5px; color: #e4eadd; }
-.håndtall::before { content: ''; width: 9px; height: 12px; border-radius: 2px; border: 1px solid; box-shadow: -3px 1px #91ac9d; }
-.bordkort,.hånd,.bunker,.handlinger { display: flex; gap: 9px; align-items: center; justify-content: center; }
-.bordkort { --bredde: var(--mot); }
-.egenplass .bordkort { --bredde: var(--egen); }
-.hånd { --bredde: var(--hånd); }
-.bunker { --bredde: var(--bunke); }
+.spillernavn strong,.neste strong,.turtekst h2 strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.giver {
+  display: inline-grid; place-items: center; background: var(--gull); color: #163b32; border-radius: 50%;
+  font-weight: 800; width: 1.45em; height: 1.45em; flex: none; font-size: .82em;
+}
+.spillernavn small,.korttittel small { color: #f7d494; white-space: nowrap; }
+.håndtall {
+  display: flex; align-items: center; gap: 4px; flex: none; padding: 2px 7px 2px 5px;
+  border-radius: 20px; background: #fcf3dc; color: #162e31; font-size: .875rem;
+  font-weight: 800; font-variant-numeric: tabular-nums;
+}
+.håndtall svg { width: 20px; height: 17px; fill: var(--kortblå); stroke: #fcf3dc; stroke-width: 1.4; }
+
+.bordkort,.hånd,.bunker,.handlinger { display: flex; align-items: center; justify-content: center; }
+.bordkort { --bredde: var(--mot); gap: clamp(3px, 1cqw, 9px); }
+.egenplass { text-align: center; padding: var(--mellom) 0 calc(var(--mellom) + 7px); }
+.egenplass .bordkort { --bredde: var(--egen); gap: 12px; margin-top: 15px; }
+.korttittel { display: flex; align-items: center; justify-content: center; gap: 7px; font-size: .95rem; font-weight: 650; }
+.korttittel svg { color: #f3dcb3; width: 1.15em; height: 1.15em; }
 .spillebord .kort, .tomplass, .bunke {
   width: var(--bredde) !important; height: calc(var(--bredde) * 1.42) !important;
-  font-size: calc(var(--bredde) * .32) !important; border-radius: calc(var(--bredde) * .096); }
+  font-size: calc(var(--bredde) * .32) !important; border-radius: calc(var(--bredde) * .096);
+}
 .spillebord .kort--forside { background: linear-gradient(130deg,#fffef7,#f3ecd7); color: #162b26; }
 .spillebord .kort--rød { color: #b22933; }
 .spillebord .kort--grønn { color: #13733a; }
 .spillebord .kort--blå { color: #1c55a7; }
-.spillebord .kort--bakside { background-color: #164c3b;
-  background-image: repeating-linear-gradient(45deg,#deb86d40 0 1px,transparent 1px 6px),
-    repeating-linear-gradient(-45deg,#deb86d40 0 1px,transparent 1px 6px);
-  border: 2px solid #e6d3a5; box-shadow: inset 0 0 0 2px #134234,inset 0 0 0 3px #d0b57a,0 1px 3px #001c18a8; }
-.spillebord .kort--bakside::after { background: #143f32; border-radius: 50%; width: 1.25em; height: 1.25em; line-height: 1.2;
-  text-align: center; color: var(--gull); opacity: 1; font-family: Georgia,serif; }
 .spillebord .kort__midt { font-family: Georgia,serif; }
 .spillebord .kort__hjørne .kort__verdi { font-size: .82em; }
 .spillebord .kort__hjørne .kort__sort { font-size: .7em; }
-.spillebord .kort--lite .kort__midt { font-size: 1.13em; }
-.kortvalg,.kortplass,.bunke { display: block; position: relative; border-radius: 7px; }
+.spillebord .kort--lite .kort__midt { font-size: 1.29em; }
+.kortvalg,.kortplass,.bunke { display: block; position: relative; border-radius: 7px; flex: none; }
 .under { position: absolute; inset: 0; transform: translateY(6px); }
+.under .kort { border-width: 1px; }
 .tomplass { display: block; border: 1px dashed #ead7a852; background: #03291e29; }
-.kortvalg { transition: transform .16s ease; }
-.kortvalg:enabled .kort { box-shadow: 0 2px 5px #08221788,0 0 0 2px #ebc176; }
-/* Behold rekkefølgen slik at et løftet kort ikke dekker neste trykkflate. */
-.kortvalg[aria-pressed=true] { transform: translateY(-9px); }
-.kortvalg[aria-pressed=true] > .kort { box-shadow: 0 0 0 3px #ffcf6d,0 7px 15px #001a1080; }
-.kortvalg[aria-pressed=true]::after { content: '✓'; background: #ffcf6d; font-weight: 800; color: #123c31;
-  border-radius: 50%; position: absolute; top: -7px; right: -6px; width: 22px; height: 22px; line-height: 22px; }
+.kortvalg { -webkit-tap-highlight-color: transparent; transition: transform .16s ease; }
+.kortvalg:enabled > .kort { outline: 2px solid #ebc176; }
+.kortvalg[aria-pressed=true] { transform: translateY(-8px); }
+.kortvalg[aria-pressed=true] > .kort { outline: 3px solid #ffcf6d; }
+.kortvalg[aria-pressed=true]::after {
+  content: '✓'; background: #ffcf6d; font-weight: 800; color: #123c31;
+  position: absolute; top: -5px; right: -5px; width: 21px; height: 21px;
+  border-radius: 50%; line-height: 21px; pointer-events: none;
+}
 @media (hover: hover) {
-  .kortvalg:enabled:not([aria-pressed=true]):hover { transform: translateY(-5px); }
+  .kortvalg:enabled:not([aria-pressed=true]):hover { transform: translateY(-4px); }
   .handlinger button:enabled:hover { filter: brightness(1.12); }
 }
-.bunker { gap: clamp(36px,6vw,88px); padding: 10px 0 0; }
-.bunker > div { display: grid; justify-items: center; align-items: center; gap: 12px; color: #f8e6c1; font-weight: 600; font-size: .88rem; }
+.bunker { grid-area: 2 / 2; gap: min(2.4cqw, 30px); --bredde: var(--bunke); }
+.bunker > div {
+  display: grid; justify-items: center; gap: 9px; color: #f8e6c1; white-space: nowrap;
+  font-weight: 600; font-size: clamp(.7rem, 3.1cqw, .9rem);
+}
 .stablet { box-shadow: 0 2px #dad0ac,0 3px #224637,0 5px #dad0ac,0 7px 9px #001c1899; }
-.kast b { white-space: nowrap; position: absolute; bottom: -3px; right: -22px; color: #143f32;
-  font-size: .72rem; background: var(--gull); border-radius: 8px; padding: 2px 6px; }
+.kast b {
+  white-space: nowrap; position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%);
+  color: #143f32; font-size: .69rem; background: var(--gull); border-radius: 6px; padding: 1px 4px;
+}
 .kast:not(.tomplass) { animation: leggUt .24s ease-out; }
 @keyframes leggUt { from { transform: translateY(-12px) rotate(-6deg); opacity: .6; } }
-.eget { display: flex; width: 100%; flex-direction: column; align-items: center; gap: var(--mellom); }
-.turtekst { text-align: center; max-width: 100%; overflow-wrap: anywhere; }
-.turtekst h2 { font-size: clamp(1.5rem,3.6vh,2.2rem); color: var(--gull); }
-.turtekst span { font-size: .95rem; display: block; margin-top: 5px; }
-.egenplass { position: relative; margin: 0 auto 6px; }
-.egenplass .spillernavn { position: absolute; right: calc(100% + 16px); top: 40%; white-space: nowrap; }
-.hånd { padding: 10px 0 2px; gap: 12px; max-width: 100%; }
-.hånd.mange { justify-content: safe center; gap: 0; padding: 16px 8px 6px; overflow-x: auto; scrollbar-width: thin; }
-.hånd.mange .kortvalg:not(:last-child) { margin-right: max(calc(44px - var(--hånd)), calc(var(--hånd) * -.5)); }
-.hånd:has(:nth-child(4)) .kortvalg[aria-pressed=true]::after { right: auto; left: 19px; top: -6px; }
-.hånd .kortvalg:disabled .kort { filter: brightness(.87); }
-.handlinger { gap: 12px; width: min(490px,100%); margin-top: 2px; }
-.handlinger button { flex: 1; padding: 0 8px; min-height: 50px; border-radius: 13px;
-  border: 1px solid #dfebd878; background: #0e362c; font-weight: 700; }
+
+.håndsone {
+  background: linear-gradient(#092f29eb,#07251f); border-top: 1px solid #ffedc74a;
+  padding: var(--mellom) 12px max(var(--mellom), env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; align-items: center; gap: var(--mellom); min-width: 0;
+}
+.turtekst {
+  display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 2px 8px;
+  width: min(100%, 490px); overflow-wrap: anywhere;
+}
+.turtekst h2 { font-size: clamp(1.22rem, 3.1svh, 1.9rem); color: var(--gull); }
+.turtekst h2:has(strong) { display: flex; column-gap: .25em; white-space: nowrap; }
+.turtekst h2 strong { font-weight: inherit; }
+.turtekst span { grid-column: 1 / -1; font-size: .9rem; color: #e6eddf; }
+.neste { display: flex; white-space: nowrap; align-items: center; gap: 4px; font-size: .87rem; color: #f6e6c9; max-width: min(38vw,205px); }
+.neste svg { width: 17px; flex: none; }
+.håndsone .korttittel { width: min(100%, 490px); }
+.håndsone .korttittel::before,.håndsone .korttittel::after { content: ''; height: 1px; background: #fae8c240; flex: 1; }
+.hånd {
+  --bredde: var(--hånd); justify-content: safe center; max-width: 100%;
+  padding: 16px 9px 8px; margin-block: calc(-1 * var(--mellom)) -4px; overflow-x: auto; scrollbar-width: thin;
+}
+/* La minst 44 piksler av hvert kort være tilgjengelig før hånden ruller. */
+.hånd:not(.vifte) .kortvalg:not(:last-child) {
+  flex: 0 1 calc(var(--hånd) + 6px); min-width: max(44px, calc(var(--hånd) * .56));
+}
+.hånd:not(.vifte) .kortvalg[aria-pressed=true]::after { right: auto; left: 19px; }
+.hånd.vifte { gap: 5px; padding: 18px 12px 10px; }
+.vifte .kortvalg:not(:only-child):first-child { rotate: -7deg; }
+.vifte .kortvalg:not(:only-child):last-child { rotate: 7deg; }
+.vifte .kortvalg:not(:only-child):is(:first-child,:last-child) { top: 4px; }
+.hånd .kortvalg { text-align: left; }
+.hånd .kortvalg::after { text-align: center; }
+.hånd .kortvalg:disabled .kort { filter: brightness(.84); }
+.handlinger { gap: 10px; width: min(490px,100%); }
+.handlinger button {
+  flex: 1; padding: 0 6px; min-height: 48px; border-radius: 12px;
+  border: 1px solid #dfebd878; background: #0e362c; font-weight: 700;
+}
 .handlinger button.gull { flex: 1.5; background: var(--gull); color: #18362a; border-color: #f9d899; }
 .handlinger button:disabled { opacity: .49; }
-@media (max-width: 850px) {
-  .spillside { --mot: 38px; }
-  .motspiller { padding-inline: 6px; }
-  .hånd { gap: 7px; }
-  .hånd:not(.mange):has(:nth-child(4)) .kortvalg:not(:last-child) { margin-right: min(0px, calc((100vw - 94px - 6 * var(--hånd))/5)); }
+
+@container (max-width: 620px) {
+  .motspiller { padding: 3px 1px 9px; border-radius: 10px; }
+  .spillernavn { gap: 3px; margin-bottom: 4px; min-height: 19px; }
+  .håndtall { font-size: .78rem; padding: 2px 5px 2px 4px; gap: 2px; }
+  .håndtall svg { width: 17px; height: 15px; }
+  .under { transform: translateY(5px); }
 }
-@media (max-width: 640px) {
-  .spillside { --mot: clamp(31px, 9.7vw, 44px); --egen: clamp(44px, 6.6svh, 60px);
-    --hånd: clamp(56px, 8.9svh, 74px); --bunke: clamp(48px, 7.9svh, 70px);
-    --topp: 52px; --mellom: clamp(10px,1.7svh,18px); }
-  .spillebord { padding: 0 10px max(12px,env(safe-area-inset-bottom)); }
+@container (max-width: 380px) {
+  .spillernavn small span { display: none; }
+  .spillernavn .giver { position: absolute; bottom: 0; right: 0; z-index: 1; }
+  .bunker { gap: 4px; }
+  .bunker > div { font-size: .68rem; }
+}
+@media (max-width: 760px) {
   .spillside .merke { font-size: 1.05rem; }
-  .spillside .topp { padding: 0 12px; }
+  .spillside .topp { padding: 0 10px; }
   .spillside .lenke { font-size: .87rem; }
   .bordkode { font-size: .74rem; }
-  .motspillere { gap: 5px; flex-wrap: wrap; max-width: 420px; }
-  .motspiller { width: 48%; padding: 4px 0 9px; border-radius: 10px; }
-  .spillernavn { font-size: .85rem; gap: 6px; margin-bottom: 5px; min-height: 18px; }
-  .giver { width: 16px; height: 16px; font-size: .66rem; }
-  .bordkort { gap: 6px; }
-  .under { transform: translateY(4px); }
-  .bunker { padding: 0; gap: 38px; }
-  .bunker > div, .turtekst span { font-size: .82rem; }
-  .turtekst h2 { font-size: 1.45rem; }
-  .egenplass .spillernavn { right: calc(100% + 9px); flex-wrap: wrap; width: 56px; top: 30%; }
+  .turtekst span,.neste { font-size: .8rem; }
+  .korttittel { font-size: .88rem; }
   .handlinger { gap: 7px; }
-  .handlinger button { font-size: .92rem; min-height: 46px; border-radius: 11px; }
+  .handlinger button { font-size: .92rem; min-height: 46px; }
   .spillebord .kort__hjørne--øverst { top: 2px; left: 3px; }
   .spillebord .kort__hjørne--nederst { bottom: 2px; right: 3px; }
 }
 @media (max-height: 730px) {
-  .spillside { --topp: 46px; --mellom: 9px; --mot: 32px; --egen: 44px; --bunke: 48px; --hånd: 56px; }
-  .spillebord { padding-bottom: 8px; }
-  .motspiller { padding-block: 2px 6px; }
-  .motspillere { gap: 2px; }
-  .turtekst h2 { font-size: 1.2rem; }
-  .turtekst span { font-size: .78rem; margin-top: 2px; }
+  .spillside { --mellom: 7px; --topp: 44px; }
+  .turtekst span { font-size: .78rem; }
   .handlinger button { min-height: 44px; }
 }
-@media (max-height: 620px) and (orientation: portrait) {
-  .spillside { --topp: 38px; --mellom: 5px; --mot: 30px; --hånd: 51px; --bunke: 43px; }
-  .spillside .topp { padding: 0 9px; }
-  .spillside .verktøy { gap: 8px; }
-  .spillernavn { margin-bottom: 2px; }
-  .bunker > div { gap: 6px; font-size: .75rem; }
-  .turtekst span { font-size: .74rem; }
-  .hånd { padding-top: 6px; }
-  .spillebord { padding-bottom: 5px; }
+@media (max-height: 620px) {
+  .spillside { --mellom: 5px; --mot: 29px; --egen: 44px; --bunke: 43px; --hånd: 53px; }
+  .turtekst h2 { font-size: 1.16rem; }
+  .motspillere { row-gap: 19px; padding-block: 1px; }
+  .hånd.vifte { padding-block: 15px 9px; }
+  .egenplass .bordkort { margin-top: 13px; }
+  .motspiller { padding-block: 2px 8px; }
+  .spillernavn { margin-bottom: 3px; min-height: 18px; }
+  .bue svg { width: 17px; height: 17px; }
+  .bunker > div { gap: 7px; }
+  .korttittel { font-size: .82rem; }
+  .turtekst span { font-size: .74rem; line-height: 1.2; }
+  .neste { font-size: .75rem; gap: 3px; }
 }
-@media (orientation: landscape) and (max-height: 530px) {
-  .spillebord { display: grid; grid-template-columns: 42% 56%; grid-template-rows: auto 1fr; gap: 6px 2%; }
-  .motspillere { flex-wrap: wrap; align-self: center; }
-  .motspiller { width: 48%; }
-  .eget { grid-area: 1/2/3/3; }
-  .bunker { grid-area: 2/1; }
-  .spillside { --mellom: 6px; }
-  .hånd:not(.mange):has(:nth-child(4)) .kortvalg:not(:last-child) { margin-right: -22px; }
+@media (orientation: landscape) and (max-height: 540px) {
+  .spillebord { grid-template-columns: 52% 48%; grid-template-rows: auto auto; }
+  .motspillere { --mot: clamp(25px, 4.5vw, 38px); --bunke: clamp(36px, 6.5vw, 60px); }
+  .egenplass { grid-area: 2 / 1; }
+  .håndsone {
+    grid-area: 1 / 2 / 3; align-self: stretch; justify-content: space-evenly; padding-inline: 9px;
+    --hånd: clamp(52px, min(16svh, 12vw), 80px);
+  }
+  .hånd.vifte { padding: 16px 10px 10px; }
+  .neste { max-width: 19vw; }
+  .turtekst h2 { font-size: 1.12rem; }
+  .turtekst span,.neste { font-size: .75rem; }
+}
+@media (max-height: 355px) {
+  .motspillere { --mot: 25px; --bunke: 36px; row-gap: 15px; }
+  .bue svg { width: 14px; height: 14px; }
+  .egenplass { padding-block: 2px 7px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .kast:not(.tomplass) { animation: none; }

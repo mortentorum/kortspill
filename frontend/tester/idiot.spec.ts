@@ -149,10 +149,28 @@ test('Fem spillere ser alle åpne bordkort på mobil, nettbrett og datamaskin', 
   const spillere = await opprett(browser, 5);
   const mobil = spillere[1].side;
   await mobil.evaluate(() => document.fonts.ready);
-  for (const [width, height] of [[320,568],[390,844],[430,932],[844,390],[768,1024],[1366,768],[1920,1080],[2560,1440]]) {
+  await expect(mobil.getByText('Dine bordkort')).toBeVisible();
+  await expect(mobil.getByText('Din hånd · 3')).toBeVisible();
+  await expect(mobil.locator('.motspiller strong')).toHaveText([...navn.slice(2), navn[0]]);
+  await expect(mobil.locator('.motspiller .håndtall')).toHaveText(['3', '3', '3', '3']);
+  for (const [width, height] of [[320,568],[390,844],[430,932],[568,320],[844,390],[768,1024],[1366,768],[1920,1080],[2560,1440]]) {
     await mobil.setViewportSize({ width, height });
     await kontrollerBredde(mobil);
     await expect(mobil.locator('.motspiller .kort--forside')).toHaveCount(12);
+    const [venstre, oppeVenstre, oppeHøyre, høyre, trekk, kast, eget, hånd] =
+      await mobil.locator('.motspiller .bordkort, .bunker .bunke, .egenplass .bordkort, .hånd').evaluateAll(felt =>
+        felt.map(f => {
+          const { left, right, top, bottom } = f.getBoundingClientRect();
+          return { left, right, top, bottom };
+        }));
+    expect(venstre.right).toBeLessThan(trekk.left);
+    expect(kast.right).toBeLessThan(høyre.left);
+    expect(oppeVenstre.right).toBeLessThan(oppeHøyre.left);
+    expect(oppeVenstre.bottom).toBeLessThan(venstre.top);
+    expect(oppeHøyre.bottom).toBeLessThan(høyre.top);
+    expect(kast.bottom).toBeLessThan(eget.top);
+    expect(eget.bottom <= hånd.top || eget.right <= hånd.left).toBe(true);
+    await expect(mobil.locator('.handlinger')).toBeInViewport({ ratio: 1 });
     const høyde = await mobil.evaluate(() => document.documentElement.scrollHeight);
     expect(høyde, 'Skjerm ' + width + ' × ' + height).toBeLessThanOrEqual(height + 1);
   }
@@ -226,6 +244,10 @@ async function spillFerdig(spillere: Awaited<ReturnType<typeof opprett>>) {
     expect(spill.fase).toBe(medKort.length === 1 ? 'FERDIG' : 'SPILL');
     if (spill.fase === 'FERDIG') break;
     const aktiv = spillere.find(s => s.siste().minPlass.id === spill.påTur?.id)!;
+    const indeks = medKort.findIndex(p => p.plassId.id === spill.påTur?.id);
+    const neste = medKort[(indeks + 1) % medKort.length];
+    const navn = aktiv.siste().deltakere.find(d => d.plass.id === neste.plassId.id)!.navn;
+    await expect(aktiv.side.locator('.neste strong')).toHaveText(navn);
     const før = aktiv.siste().versjon;
     const valg = aktiv.siste().spill!.valg;
     const side = aktiv.side;

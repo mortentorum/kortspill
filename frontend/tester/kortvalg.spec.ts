@@ -101,7 +101,13 @@ test.describe('Kortvalg på mobil', () => {
 
   test('Kortbytte velger bare ett håndkort og én plass selv med like kort', async ({ page }) => {
     await visKort(page, storHånd.slice(0, 3), storHånd.slice(4, 7), 'bytte');
-    await page.locator('.hånd button').first().tap();
+    const kort = page.locator('.hånd button');
+    const [venstre, midten, høyre] = await kort.evaluateAll(knapper => knapper.map(k => k.getBoundingClientRect().y));
+    expect(venstre).toBeGreaterThan(midten);
+    expect(høyre).toBeGreaterThan(midten);
+    await kort.first().tap();
+    await page.setViewportSize({ width: 568, height: 320 });
+    await expect(kort.first()).toHaveAttribute('aria-pressed', 'true');
     await page.locator('.egenplass button').first().tap();
     await expect(page.locator('.kortvalg[aria-pressed=true]')).toHaveCount(2);
     await expect(page.getByRole('button', { name: 'Bytt kort' })).toBeEnabled();

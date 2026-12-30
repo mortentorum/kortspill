@@ -161,7 +161,6 @@
 
 .romchat [role=alert] { padding: 8px 14px; color: #ffda97; }
 .med-chat { display: grid; grid-template-columns: minmax(0, 1fr) 310px; max-width: 1550px; margin: auto; }
-.med-chat .spillebord { --mot: min(4.4vw, 5.7vh, 59px); }
 .sidechat { position: sticky; top: 12px; height: calc(100dvh - var(--topp,84px) - 20px); padding-right: 18px; }
 .sidechat .romchat { border: 1px solid #e9c99240; }
 dialog .romchat { height: min(560px, 90dvh - 66px); border-radius: 0; }
