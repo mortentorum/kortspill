@@ -8,8 +8,12 @@ public final class Testkort {
     private Testkort() {}
 
     public static List<Kort> stokket(long startverdi) {
-        var stokk = new Kortstokk(1, 0, new Random(startverdi));
+        return stokket(startverdi, 0);
+    }
+
+    public static List<Kort> stokket(long startverdi, int jokere) {
+        var stokk = new Kortstokk(1, jokere, new Random(startverdi));
         stokk.stokk();
-        return new ArrayList<>(stokk.delUt(52));
+        return new ArrayList<>(stokk.delUt(stokk.antallIgjen()));
     }
 }

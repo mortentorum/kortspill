@@ -53,7 +53,7 @@ Bruk kløver 3 mens du har andre kort igjen og det ligger kort på bordet. Da fj
 
 ## Slik bruker du jokere
 
-En joker kan være et hvilket som helst vanlig kort. Den kan aldri være kløver 3. Spiller du bare jokere, sier du hvilken verdi de skal ha. Sammen med vanlige kort får de samme verdi som de andre kortene i utspillet.
+En joker kan være et hvilket som helst vanlig kort. Den kan aldri være kløver 3. Spiller du bare jokere, sier du hvilken verdi de skal ha. Alle jokerne i samme utspill må ha samme verdi. Sammen med vanlige kort får de samme verdi som de andre kortene i utspillet.
 
 En joker alene kan på det meste være en toer. Du kan svare på en toer med en joker som toer, og neste spiller kan svare med enda en toer. En konge og en joker er et par konger.
 
@@ -82,7 +82,7 @@ Når du har spilt alle kortene dine, går du ut og får den beste ledige plasser
 >
 > Ola og Per er igjen, i den rekkefølgen. Ola passer. Per svarer med to konger. Siden Ola allerede har passet, får Per begynne på tomt bord.
 >
-> Hvis Per også passer på damene, begynner Ola på tomt bord fordi han sitter først etter Kari. Det gjelder også om Ola allerede hadde passet før Kari la damene.
+> Hvis Per i stedet passer på damene, begynner Ola på tomt bord fordi han sitter først etter Kari. Det gjelder også om Ola allerede hadde passet før Kari la damene.
 
 Hopp over alle som er ferdige. Når bare én spiller er med, får denne spilleren den siste ledige plasseringen. Da er runden over.
 
