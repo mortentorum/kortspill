@@ -38,23 +38,25 @@ Skriv reglene i `docs/spilleregler/<spill>.md` når spillet utvikles. La nettkli
 - [x] **2.2 Tilpass bordet til skjermen.** Prioriter stående mobilformat med handlingene innenfor tommelens rekkevidde. Gi store hender plass uten vannrett rulling av hele siden. Behold valget mellom to og fire kortfarger.
 - [x] **2.3 Gjør trekk lette å følge.** Vis hvem som la ut, hva et skjult kort viste og hvor bunken ble av. Prøv korte animasjoner og kontroller at hendelsene også er forståelige uten bevegelse.
 - [x] **2.4 Koble til romchatten.** Gjenbruk chatkomponenten. Vis chat ved siden av bordet på brede skjermer og i et panel på mobil. Begrens tilgang til spillere med plass, meldinger til 300 tegn og historikken til de siste 100 meldingene.
-- [ ] **2.5 Forenkle invitasjoner.** QR-kode og konfigurerbar basisadresse er på plass. Playwright leser av koden og sammenligner med kopiert lenke. Deling mellom fysiske telefoner gjenstår.
+- [x] **2.5 Forenkle invitasjoner.** QR-invitasjon og delt lenke er testet og godkjent mellom telefoner. Playwright sammenligner QR-koden med den kopierte lenken.
 - [x] **2.6 Legg til venteliste og spillerbytte.** La en ny økt vente uten innsyn. Kontroller at bare verten kan overføre plassen, og at den gamle fanen mister tilgang til trekk og oppdateringer.
 - [x] **2.7 Håndter pause og vertsskifte.** Prøv manuell og automatisk overføring av vertsrollen, også når alle har vært frakoblet.
 - [x] **2.8 Håndter lengre avbrudd.** Vis hvem bordet venter på. Rydd opp i forlatte rom, stopp nye tilkoblingsforsøk til tapte rom og gi spilleren en vei tilbake til forsiden.
-- [ ] **2.9 Gjennomfør testplanen nedenfor.** Bruk Playwright til repeterbare nettlesertester og suppler med fysiske telefoner.
-- [ ] **2.10 Kontroller drift og dokumentasjon.** Test HTTPS og WSS gjennom mellomtjeneren, også med endret intern port. Oppdater README og eventuelle endrede arkitekturbeslutninger. Kontroller bygg fra en ren utsjekk.
+- [x] **2.9 Gjennomfør testplanen nedenfor.** Bruk Playwright til repeterbare nettlesertester og suppler med fysiske telefoner.
+- [x] **2.10 Kontroller drift og dokumentasjon.** Test HTTPS og WSS gjennom mellomtjeneren, også med endret intern port. Oppdater README og eventuelle endrede arkitekturbeslutninger. Kontroller bygg fra en ren utsjekk.
 - [x] **2.11 Maskinspillere i Idiot.** Verten kan fylle ledige plasser fra én nettleser. Strategien kan byttes ut og prøves på faste utdelinger med alle kombinasjoner av husregler.
 
-### Lokale kontroller i omgang 2
+### Kontroller i omgang 2
 
 - [Romtestene](../src/test/java/no/kortspill/rom/RomTest.java) kontrollerer tilgang etter spillerbytte, automatisk vertsskifte, pause og tidsfrister med en styrt klokke.
 - [Nettlesertestene](../frontend/tester/idiot.spec.ts) prøver et fullt bord med en ekstra økt, nye deltakere mellom partier og chat med et valgt kort på mobil. [WebKit-testen](../frontend/tester/nettlesere.spec.ts) bruker berøring og 390 × 844 piksler. [Invitasjonstesten](../frontend/tester/invitasjon.spec.ts) leser pikslene i QR-koden.
 - En lokal HTTPS-mellomtjener med midlertidig sertifikat videresendte til to ulike interne porter etter tur. Med fem spillere virket WSS, sikre informasjonskapsler, chat, gjenoppkobling og trekk på begge portene. En ren Git-kopi ble bygget med `npm ci`, `npm run build` og `./mvnw verify`. Alle 39 Java-tester og 16 nettlesertester (`npm test`) besto i den rene kopien.
-- [Manuell publisering](deploy.md) er prøvd med en isolert Ubuntu-maskin, Caddy og systemd. Manuell tilbakeføring, feil versjon, uteblitt HTTPS-bekreftelse og lagring av fem utgaver er kontrollert. Første kjøring fra GitHub Actions mot produksjon gjenstår.
-- Etter publisering må vi prøve det offentlige domenet og den faktiske mellomtjeneren. Skann en QR-kode fra en annen telefon, åpne en delt lenke, bruk skjermtastaturet og bytt mellom mobilnett og trådløst nett midt i et trekk.
+- [Manuell publisering](deploy.md) er prøvd med en isolert Ubuntu-maskin, Caddy og systemd. Manuell tilbakeføring, feil versjon, uteblitt HTTPS-bekreftelse og lagring av fem utgaver er kontrollert.
+- GitHub Actions publiserte `aa8960e` til produksjon. Vi bekreftet versjonen over HTTPS og prøvde QR-invitasjon, gjenoppkobling og maskintrekk over WSS ved et bord med fem spillere.
 
 ### Testplan for mobil og datamaskin
+
+**Første versjon er testet og godkjent.**
 
 | Skjerm | Eksempler på bredde × høyde i CSS-piksler |
 | --- | --- |
@@ -63,10 +65,23 @@ Skriv reglene i `docs/spilleregler/<spill>.md` når spillet utvikles. La nettkli
 | Nettbrett | 768 × 1024 |
 | Bærbar og stasjonær datamaskin | 1366 × 768, 1920 × 1080, 2560 × 1440 |
 
-- Prøv 2–5 spillere, lange navn og hender med 1, 3, 10 og over 20 kort. Velg flere like kort, ombestem deg og bekreft et utspill.
-- Følg overgangen fra tom trekkbunke til åpne og skjulte kort. Kontroller at det er lett å skille en ferdig spiller fra en frakoblet spiller.
-- Åpne og lukk reglene og chatten, skriv med skjermtastaturet og snu telefonen underveis. Kontroller at kortvalg og tur bevares.
-- Spill på fysiske telefoner med Safari på iPhone og Chrome på Android. Bytt mellom trådløst nett og mobilnett. Prøv også mus og tastatur på datamaskin.
+#### Spillebord og kort
+
+- [x] Spill med 2–5 spillere og lange navn.
+- [x] Prøv hender med 1, 3, 10 og over 20 kort.
+- [x] Velg flere like kort, ombestem deg og bekreft et utspill.
+- [x] Følg overgangen fra tom trekkbunke til åpne og skjulte bordkort.
+- [x] Prøv spillebordet i stående og liggende format.
+
+#### Brukervennlighet, enheter og nettverk
+
+- [x] Åpne og lukk reglene og chatten med kort valgt.
+- [x] Skriv med skjermtastaturet og kontroller at bordet vises riktig når tastaturet lukkes.
+- [x] Snu telefonen underveis og kontroller at kortvalg og tur bevares.
+- [x] Kontroller at det er lett å skille en ferdig spiller fra en frakoblet spiller.
+- [x] Spill på fysiske telefoner med Safari på iPhone og Chrome på Android.
+- [x] Bytt mellom trådløst nett og mobilnett midt i et trekk.
+- [x] Prøv mus og tastatur på datamaskin.
 
 ## Kontroller underveis
 
