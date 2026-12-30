@@ -38,7 +38,7 @@ De vanlige kortene er, fra lavest til høyest, **3, 4, 5, 6, 7, 8, 9, knekt, dam
 
 | Det du spiller | Hva skjer? |
 | --- | --- |
-| **Toer** | Du kan alltid legge en toer. Bunken blir liggende, og neste spiller kan legge hva som helst. |
+| **Toer** | Du kan alltid legge en toer. Bunken blir liggende, og neste spiller kan legge hva som helst. Med husregelen «Spill videre på toer» må du spille videre fra hånden hvis du kan. |
 | **Tier** | Du kan alltid legge en tier. Hele kastebunken går ut av spillet, og du får begynne på en ny bunke. |
 | **Fire like på rad** | Når de fire øverste kortene har samme verdi, går hele kastebunken ut av spillet. Den som la det fjerde kortet, får begynne på en ny bunke. |
 
@@ -94,17 +94,16 @@ Spiller dere igjen, blir spilleren til venstre for den forrige giveren ny giver.
 
 ## Husregler
 
-Reglene over gjelder hvis dere ikke avtaler noe annet. Avtal husreglene før dere deler ut. Valgene gjelder hele partiet.
+Avtal husreglene før dere deler ut. Valgene gjelder hele partiet. De fire første husreglene er på som standard.
 
-**Spill videre på toer** er av som standard. Slår dere den på og du har håndkort igjen etter å ha lagt en toer, må du selv legge ut igjen før du trekker. Du kan legge hva som helst på toeren. Du kan verken sjanse eller ta inn bunken i stedet.
-
-Har du ingen håndkort igjen etter toeren, trekker du opp til tre hvis det er mulig, og turen går videre. Det gjelder også hvis du spilte toeren fra bordet. Fjerner fire toere bunken, gjelder regelen for fire like. Da trekker du før du spiller igjen.
-
-Disse fire husreglene er på som standard.
-
-| Husregel | Hva skjer hvis dere spiller uten den? |
+| Husregel | Hva kan dere endre? |
 | --- | --- |
-| Kortbytte før start | Du beholder håndkortene og de åpne kortene slik de ble delt ut. |
-| Sjanse | Du kan bare trekke fra trekkbunken når du fyller opp hånden etter et utspill. |
-| Frivillig opptak | Du kan bare ta inn bunken hvis du ikke har et lovlig utspill, eller hvis du snur et kort som ikke passer. Har du skjulte kort igjen og ingen andre kort, må du snu ett. |
-| Fire like | Fire like på rad gir ingen egen ekstratur. En tier fjerner fortsatt bunken. |
+| Kortbytte før start | Uten kortbytte beholder du håndkortene og de åpne kortene slik de ble delt ut. |
+| Sjanse | Uten sjanse kan du bare trekke fra trekkbunken når du fyller opp hånden etter et utspill. |
+| Frivillig opptak | Uten frivillig opptak kan du bare ta inn bunken hvis du ikke har et lovlig utspill eller snur et kort som ikke passer. Har du bare skjulte kort igjen, må du snu ett. |
+| Fire like | Uten denne regelen blir fire like liggende, og du får ingen ekstratur for dem. En tier fjerner fortsatt bunken. |
+| Spill videre på toer | **Av som standard.** Med regelen på må du spille videre før du trekker, så lenge du har håndkort igjen. Du kan legge hva som helst, men du kan verken sjanse eller ta inn bunken i stedet. |
+
+**Hvis du er tom for håndkort etter en toer**, trekker du opp til tre hvis det er mulig, og turen går videre. Det gjelder også om dere har avtalt å spille videre på toer, eller du la toeren fra bordet.
+
+**Hvis fire toere fjerner bunken**, gjelder regelen for fire like. Da trekker du før du spiller igjen.

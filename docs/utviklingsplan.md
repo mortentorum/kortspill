@@ -8,7 +8,7 @@ Spillmotoren følger [spillereglene for Idiot](spilleregler/idiot.md). [Arkitekt
 
 - [x] **1.1 Skriv regelteksten.** Forklar spillet for nye spillere, med eksempler og en oversikt over husreglene.
 - [x] **1.2 Bygg spillmotoren i vanlig Java.** Test utdeling, kortbytte, turrekkefølge, utspill, opptak, spesialkort, overgangen til bordkort og avslutning. Spill gjennom hele partier med fast startverdi og kontroller at alle 52 kort kan gjøres rede for etter hvert trekk.
-- [x] **1.3 Gjør husreglene valgbare.** La verten velge kortbytte, sjanse, frivillig opptak og fire like. Alle fire er på som standard. Valider valgene på serveren og lås en versjon av reglene ved start.
+- [x] **1.3 Gjør husreglene valgbare.** La verten velge kortbytte, sjanse, frivillig opptak og fire like. Disse fire er på som standard. Verten kan også slå på «Spill videre på toer». Valider valgene på serveren og lås en versjon av reglene ved start.
 - [x] **1.4 Lag en personlig visning for hver plass.** Vis egne håndkort, antall håndkort hos andre, åpne bordkort og egne lovlige handlinger. Bruk bare posisjoner for skjulte bordkort. Kontroller innholdet i de faktiske meldingene, også ved gjenoppkobling.
 - [x] **1.5 Opprett rom i serverminnet.** Gi verten en kode og en invitasjonslenke. Skill mellom plass, nettleserøkt og forbindelse. La verten starte med 2–5 spillere og la flere rom spille uavhengig av hverandre.
 - [x] **1.6 Koble til spillerne.** Bruk HTTP for å opprette og bli med i rom og WebSocket for trekk og oppdateringer. Kontroller tilgang og trekk på serveren. Behandle én endring om gangen per rom, send svar utenfor romlåsen og hindre at samme trekk utføres to ganger. Vent på en frakoblet spiller og gjenopprett plassen automatisk med samme økt.

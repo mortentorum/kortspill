@@ -185,6 +185,7 @@ test('Fem spillere ser alle åpne bordkort på mobil, nettbrett og datamaskin', 
   await expect(mobil.getByRole('button', {name: 'Fire kortfarger'})).toHaveAttribute('aria-pressed', 'true');
   await mobil.getByRole('button', {name: 'Regler'}).tap();
   await expect(mobil.getByRole('dialog')).toContainText('Hvem begynner?');
+  await expect(mobil.getByRole('row', { name: /Spill videre på toer Av som standard/ })).toBeVisible();
   await mobil.getByRole('button', {name: 'Lukk'}).tap();
   await mobil.locator('.hånd button').first().tap();
   await mobil.locator('.egenplass button').first().tap();
@@ -307,6 +308,9 @@ test('Regelteksten kan åpnes uten rom', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Hvem deler ut?' })).toBeVisible();
   await page.reload();
   await expect(page.getByText('spilleren til venstre for giveren', {exact:true})).toBeVisible();
+  const husregler = page.getByRole('table').filter({ has: page.getByRole('columnheader', { name: 'Husregel' }) });
+  await expect(husregler.locator('tbody tr')).toHaveCount(5);
+  await expect(husregler.getByRole('row', { name: /Spill videre på toer/ })).toContainText('Av som standard');
 });
 
 test('En stor hånd ruller uavhengig av bordet og de andre spillerne', async ({browser}) => {
