@@ -51,7 +51,7 @@
 }
 .spillernavn .maskin { display: flex; color: var(--gull); }
 .spillernavn .maskin svg { width: 1.1em; height: 1.1em; }
-.spillernavn strong,.neste strong,.turtekst h2 strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.spillernavn strong,.neste strong,:is(.turtekst,.bomstur) h2 strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .giver {
   display: inline-grid; place-items: center; background: var(--gull); color: #163b32; border-radius: 50%;
   font-weight: 800; width: 1.45em; height: 1.45em; flex: none; font-size: .82em;
@@ -141,8 +141,8 @@
   width: min(100%, 490px); overflow-wrap: anywhere;
 }
 .turtekst h2 { font-size: clamp(1.22rem, 3.1svh, 1.9rem); color: var(--gull); }
-.turtekst h2:has(strong) { display: flex; column-gap: .25em; white-space: nowrap; }
-.turtekst h2 strong { font-weight: inherit; }
+:is(.turtekst,.bomstur) h2:has(strong) { display: flex; column-gap: .25em; white-space: nowrap; }
+:is(.turtekst,.bomstur) h2 strong { font-weight: inherit; }
 .turtekst span { grid-column: 1 / -1; font-size: .9rem; color: #e6eddf; }
 .neste { display: flex; white-space: nowrap; align-items: center; gap: 4px; font-size: .87rem; color: #f6e6c9; max-width: min(38vw,205px); }
 .neste svg { width: 17px; flex: none; }

@@ -3,7 +3,7 @@ import { marked } from 'marked';
 import tekst from '../../docs/spilleregler/idiot.md?raw';
 import boms from '../../docs/spilleregler/boms.md?raw';
 import { standardBoms } from './boms';
-import { standard, type Rom, type SpillId } from './rom';
+import { standard, type Deltaker, type Rom, type SpillId } from './rom';
 
 const regeltekst = {
   idiot: marked.parse(tekst, { async: false }),
@@ -31,6 +31,12 @@ const stier = {
 export function Ikon({ navn }: { navn: keyof typeof stier }) {
   return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
     strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={stier[navn]} /></svg>;
+}
+
+export function MotspillersTur({ spiller }: { spiller: Deltaker }) {
+  const { navn, maskin, tilkoblet } = spiller;
+  if (!maskin && !tilkoblet) return <>Venter på <strong title={navn}>{navn}</strong></>;
+  return <><strong title={navn}>{navn}{/[sxz]$/i.test(navn) ? '’' : 's'}</strong> tur</>;
 }
 
 export function Topp({ barn, visRegler }: { barn?: ReactNode; visRegler?: () => void }) {

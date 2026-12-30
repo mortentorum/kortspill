@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Ikon, Panel } from './Felles';
+import { Ikon, MotspillersTur, Panel } from './Felles';
 import { Kortvisning, tegn, type Kort } from './Kortvisning';
 import { kanBytte, kløverTre, muligeUtspill, pålagteKort, styrke, type Boms, type Bomsplass, type Rolle, type Verdi } from './boms';
 import type { Bomsrom, Id, Send } from './rom';
@@ -135,7 +135,7 @@ function Hånd({ rom, spill, send, låst, fire }: Borddata) {
   const klar = bytte ? valgte.length === bytte.antall : mulige.length > 0;
   const aktiv = spill.påTur && deltaker(rom, spill.påTur);
   const tittel = rom.pause ? 'Pause' : bytte ? 'Velg kort' : spill.fase === 'KORTBYTTE' ? 'Du er klar' :
-    tur ? 'Din tur' : aktiv && !aktiv.tilkoblet && !aktiv.maskin ? 'Venter på ' + aktiv.navn : aktiv?.navn + ' har tur';
+    tur ? 'Din tur' : aktiv && <MotspillersTur spiller={aktiv} />;
   const hjelp = rom.pause ? 'Verten kan fortsette spillet.' :
     bytte ? bytte.pålagt.length ? 'Gi dine høyeste kort · ' + bytte.pålagt.map(v => tegn[v]).join(' + ') :
       bytte.antall === 1 ? 'Velg ett kort.' : 'Velg to kort.' :

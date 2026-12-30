@@ -1,6 +1,6 @@
 import { useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { brukKortdrag, Drakort } from './Kortdrag';
-import { Ikon } from './Felles';
+import { Ikon, MotspillersTur } from './Felles';
 import { Kortvisning, type Kort } from './Kortvisning';
 import type { Deltaker, Handling, Plass, Idiotrom as Rom, Send, Spill } from './rom';
 import './bord.css';
@@ -198,11 +198,9 @@ export function Spillebord(data: Borddata) {
   const minTur = tur?.plass.id === rom.minPlass.id;
   const venter = rom.deltakere.filter((_, i) => !spill.plasser[i].klar);
   const { valg } = spill;
-  const navn = <strong title={tur?.navn}>{tur?.navn}</strong>;
   const beskjed = spill.fase === 'KORTBYTTE' ?
     'Venter på ' + (venter.length === 1 ? venter[0].navn : venter.length + ' spillere') :
-    !tur?.maskin && !tur?.tilkoblet ? <>Venter på {navn}</> : !minTur && tur ?
-      <><strong title={tur.navn}>{tur.navn}{/[sxz]$/i.test(tur.navn) ? '’' : 's'}</strong> tur</> :
+    tur && !minTur ? <MotspillersTur spiller={tur} /> :
     valg.kanSnu.length ? 'Velg et skjult kort' : valg.måSpilleVidere ? 'Legg ut igjen' :
     !valg.spillbareKort.length ? valg.kanSjanse ? 'Ta inn eller ta sjansen' : 'Ta inn bunken' : 'Din tur';
   return <main className="spillebord">

@@ -148,7 +148,7 @@ test('Fire maskiner ved bordet og fire roller i resultatlisten', async ({ page }
   await expect(page.locator('.bomstall tbody tr')).toHaveCount(5);
 });
 
-test('Joker alene får valgt verdi, og kløver 3 på tomt bord gir varsel', async ({ page }) => {
+async function visBomsbord(page: Page) {
   const minPlass = { id: '1' };
   const annen = { id: '2' };
   const regler = { ...standardBoms, jokere: 1 };
@@ -179,6 +179,37 @@ test('Joker alene får valgt verdi, og kløver 3 på tomt bord gir varsel', asyn
     oppdater();
   });
   await page.goto('/rom/ABC123');
+  await page.locator('.bomstur').waitFor();
+  return { rom, sendt, oppdater: () => {
+    rom.versjon++;
+    oppdater();
+  } };
+}
+
+test('Boms viser hvem sin tur det er for maskin, venn og frakoblet spiller', async ({ page }) => {
+  const { rom, oppdater } = await visBomsbord(page);
+  const tittel = page.locator('.bomstur h2');
+  await expect(tittel).toHaveText('Din tur');
+  const spiller = rom.deltakere[1];
+  rom.spill!.påTur = spiller.plass;
+  rom.spill!.utspill = [];
+  spiller.navn = 'Olga';
+  spiller.maskin = true;
+  spiller.tilkoblet = false;
+  oppdater();
+  await expect(tittel).toHaveText('Olgas tur');
+  spiller.navn = 'Anders';
+  spiller.maskin = false;
+  spiller.tilkoblet = true;
+  oppdater();
+  await expect(tittel).toHaveText('Anders’ tur');
+  spiller.tilkoblet = false;
+  oppdater();
+  await expect(tittel).toHaveText('Venter på Anders');
+});
+
+test('Joker alene får valgt verdi, og kløver 3 på tomt bord gir varsel', async ({ page }) => {
+  const { sendt, oppdater } = await visBomsbord(page);
   await page.locator('[data-kort=tre]').click();
   await expect(page.getByText('Bli boms')).toBeVisible();
   await page.locator('[data-kort=joker]').click();
@@ -186,8 +217,7 @@ test('Joker alene får valgt verdi, og kløver 3 på tomt bord gir varsel', asyn
   await page.locator('[data-kort=ess]').click();
   await expect(page.getByLabel('Jokerverdi')).toHaveCount(0);
   await expect(page.getByText('Bli boms')).toBeVisible();
-  rom.versjon++;
-  oppdater!();
+  oppdater();
   await page.locator('[data-kort=ess]').click();
   await page.getByLabel('Jokerverdi').selectOption('ESS');
   await page.locator('.bomshånd .gull').click();
