@@ -64,7 +64,7 @@ npx playwright install webkit
 npm test
 ```
 
-Testene starter den pakkede tjenesten på lokal port 8092 med egne rom. Den vanlige tjenesten på port 8091 kan kjøre samtidig. Testene dekker hele partier, kort på små skjermer, tilgang ved spillerbytte, pause, chat og avlesing av QR-koden. For å prøve en offentlig invitasjonsadresse lokalt kan du kjøre `KORTSPILL_BASISADRESSE=https://spill.example npm test -- invitasjon`. Testen leser av bildet i nettleseren uten å åpne lenken.
+Testene starter den pakkede tjenesten på lokal port 8092 med egne rom. Alle testspillerne bruker samme adresse, så Playwright setter `KORTSPILL_ADGANGSGRENSE=500` for denne prosessen. Standardgrensen er 120 adgangsforsøk per adresse per minutt. Den vanlige tjenesten på port 8091 kan kjøre samtidig. Testene dekker hele partier, kort på små skjermer, tilgang ved spillerbytte, pause, chat og avlesing av QR-koden. For å prøve en offentlig invitasjonsadresse lokalt kan du kjøre `KORTSPILL_BASISADRESSE=https://spill.example npm test -- invitasjon`. Testen leser av bildet i nettleseren uten å åpne lenken.
 
 ## Prosjektstruktur
 

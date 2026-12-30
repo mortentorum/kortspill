@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 @ApplicationScoped
 public class Romregister {
@@ -18,8 +19,14 @@ public class Romregister {
     private final SecureRandom tilfeldig = new SecureRandom();
     private final Map<String, Rom> rom = new ConcurrentHashMap<>();
     private final Map<String, Integer> forsøk = new HashMap<>();
+    private final int adgangsgrense;
     private long minutt;
     private long tidsur;
+
+    Romregister(@ConfigProperty(name = "kortspill.adgangsgrense", defaultValue = "120") int adgangsgrense) {
+        if (adgangsgrense < 1) throw new IllegalArgumentException("kortspill.adgangsgrense må være positiv.");
+        this.adgangsgrense = adgangsgrense;
+    }
 
     void start(@Observes StartupEvent start, Vertx vertx) {
         tidsur = vertx.setPeriodic(1000, id -> {
@@ -41,7 +48,7 @@ public class Romregister {
             forsøk.clear();
             minutt = nå;
         }
-        return forsøk.merge(adresse, 1, Integer::sum) <= 120;
+        return forsøk.merge(adresse, 1, Integer::sum) <= adgangsgrense;
     }
 
     synchronized String opprett(UUID økt, String navn, Romspill spill) {
