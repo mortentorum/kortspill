@@ -41,6 +41,27 @@ Kjør bygg og tester før oppgraderinger tas inn. [Quarkus 3.40 har støtte til 
 
 4. Etter partiet kan gruppen spille igjen i samme rom. Nye deltakere kan komme inn i rommet underveis og bli med i neste parti. Ingen trenger konto, passord eller app.
 
+## Plan for spillvalg
+
+I dag kan vi spille Idiot. [Boms](spilleregler/boms.md) er neste spill. Dette er forslaget til hvordan vi utvider fra ett til flere spill.
+
+**Verten velger spill når rommet opprettes.** På forsiden viser vi navn, antall spillere, en kort beskrivelse og en lenke til reglene for hvert spill. Idiot er forhåndsvalgt. Ved bytte av spill vises det nye spillets standardvalg. Navnet spilleren har skrevet, blir stående. Vi tilbyr bare spill som kan startes.
+
+**Rommet beholder spillet.** En gjest trenger bare navn og kode eller invitasjonslenke. Resultatet, valget «Spill igjen» og en ny tilkobling gjelder alltid samme spill. Gruppen kan endre husregler mellom partier. Vil den bytte spill, oppretter den et nytt rom. Dermed slipper vi å overføre plasser, maskiner og resultater mellom spill med ulike krav.
+
+### Fra spillvalg til spillebord
+
+1. **Spilloversikt.** Hver spillmodul oppgir en stabil ID (`idiot` eller `boms`), navn, minste og største spillertall, støtte for maskinspillere og tilgjengelige husregler med standardverdier. Serveren samler de spillbare modulene i et register og leverer oversikten på `GET /api/spill`. «President» er et annet navn på Boms og bruker samme ID.
+2. **Opprettelse.** Verten sender `navn`, `spillId` og `regler` til `POST /api/rom`. Serveren finner modulen og kontrollerer reglene før den reserverer rommet. Ukjent spill, feil type, ukjente husregler og verdier utenfor tillatt område gir en forklaring og ingen romkode. Ved innmelding sender gjesten bare navn. Romstatus og personlige visninger oppgir rommets `spillId`.
+3. **Venterom.** Rommet bruker modulens grenser ved innmelding, valg fra ventelisten og start. Vis bare valg for maskiner når spillet har en strategi. Verten kan justere husreglene før start. Modulen kontrollerer valgene mot de faktiske plassene ved start og låser reglene for hele partiet.
+4. **Spill.** Rommet behandler felles handlinger som pause og spillerbytte. Modulen tolker spilltrekk, kontrollerer dem og lager én personlig visning per plass. Nettklienten bruker `spillId` til å velge riktig bord, resultat og regeltekst. Ved gjenoppkobling brukes nøyaktig samme valg.
+
+### Hva må endres i dagens kode?
+
+- Flytt tolkningen av Idiot-regler fra `Romregister` og spilltrekkene fra `Rom` til en egen del for Idiot. La nettlaget lese JSON og sende typede handlinger til vanlig Java. Rommet trenger å vite hvilke plasser som kan handle, hvilke steg som skal fornyes og om partiet er ferdig. Hvert spill bestemmer betydningen av et trekk.
+- Behold invitasjon, venteliste, chat, økter, meldingskø og låsing felles. Alle spill bruker samme format for romkoder og samme adressesti, `/api/rom/{kode}/spill`. Valgt modul følger rommet, også når en melding kommer fra en gammel fane.
+- Del typene i `frontend/src/rom.ts` i felles romdata og spillspesifikke regler, handlinger og visninger. La `spillId` avgjøre hvilke typer som hører sammen. Gjenbruk kortvisningen og la hvert spill ha sitt eget bord. Les `docs/spilleregler/<spillId>.md` ved bygging både for panelet ved bordet og for direkte besøk på `/spilleregler/<spillId>`.
+
 ## Når noen faller ut
 
 **Vi venter som standard.** Når spillet trenger svar fra en frakoblet spiller, viser bordet «Venter på Ola» og setter eventuelle frister for ham på pause. De andre kan fortsatt chatte og gjøre det spillet tillater.
@@ -53,11 +74,11 @@ Kjør bygg og tester før oppgraderinger tas inn. [Quarkus 3.40 har støtte til 
 
 3. **Verten velger «Bytt spiller»** på den gamle plassen og velger Ola fra ventelisten. Ola overtar hånden, turen, poengene og tidligere valg. Samme funksjon kan brukes hvis en venn skal spille videre for ham.
 
-Bare spillere med plass får se spillet og chatten. Navnet er til visning. Hvis flere venter med samme navn, viser ventelisten et kort kjennetegn som spilleren kan oppgi til verten. Kjennetegnet gir ingen tilgang. Den som blir byttet ut, går til ventelisten i alle åpne faner. Verten kan velge ventende til ledige plasser ved neste start. Nye plasser legges sist i rekkefølgen før giveren flyttes.
+Bare spillere med plass får se spillet og chatten. Navnet er til visning. Hvis flere venter med samme navn, viser ventelisten et kort kjennetegn som spilleren kan oppgi til verten. Kjennetegnet gir ingen tilgang. Den som blir byttet ut, går til ventelisten i alle åpne faner. Verten kan velge ventende til ledige plasser ved neste start. Nye plasser legges sist i rekkefølgen før spillet velger giver.
 
 ### Hvem er vert?
 
-Den som oppretter rommet, blir vert og kan gi rollen videre, bytte spillere, starte et parti, sette det på pause og avslutte det. Verten får samme innsyn i kortene som en vanlig spiller. I en pause kan deltakerne fortsatt chatte, og verten kan bytte spillere. Avslutter verten et pågående parti, går alle til venterommet uten resultat. Ved neste utdeling går giveren én plass videre.
+Den som oppretter rommet, blir vert og kan gi rollen videre, bytte spillere, starte et parti, sette det på pause og avslutte det. Verten får samme innsyn i kortene som en vanlig spiller. I en pause kan deltakerne fortsatt chatte, og verten kan bytte spillere. Avslutter verten et pågående parti, går alle til venterommet uten resultat. Spillet avgjør hvem som blir neste giver.
 
 Hvis verten faller ut og fortsatt er borte etter 90 sekunder, overtar neste tilkoblede spiller i seterekkefølge. Den nye verten beholder rollen når den gamle kommer tilbake.
 
@@ -77,7 +98,7 @@ Spillmodulen er vanlig Java uten avhengigheter til Quarkus eller WebSocket. Den 
 
 - **[Idiot](https://www.kortspillguiden.no/spill/idiot/)** har håndkort, åpne bordkort og skjulte bordkort. Når Ola velger det midterste skjulte kortet, sender mobilen bare posisjonen. Selv Ola får først vite verdien når serveren snur kortet.
 
-- **[Boms](https://www.kortspillguiden.no/spill/presidenten/)** kan bruke plasseringene fra forrige runde til å styre kortbytte. Antall jokere er et naturlig valg for verten.
+- **[Boms](spilleregler/boms.md)** bruker plasseringene fra forrige runde til å bestemme giver, kortbytte og første utspill. [Planen for Boms](utviklingsplan.md#omgang-3--spillvalg-og-boms) beskriver reglene vi skal teste.
 
 - **[Selbuvist](https://kortregler.no/selbuvist)** kan la alle melde stikk i skjul og vise meldingene samlet. Verten kan velge antall runder innenfor det spillet tillater.
 
@@ -108,6 +129,7 @@ Plassene har en fast rekkefølge rundt bordet med klokken. Plassen til venstre f
 Hvert spill avgjør når giverrollen går videre og hvordan den påvirker meldinger og utspill. Et parti kan ha flere runder, og hver utdeling kan ha sin egen giver.
 
 - I [Idiot](spilleregler/idiot.md) er det én utdeling per parti. Spillet trekker tilfeldig blant plassene ved første parti. Spilleren til venstre for giveren begynner etter eventuelt kortbytte. Ved nytt parti i samme rom går giverrollen én plass videre med klokken. Behold derfor forrige givers plass til neste giver er valgt. Fjernes giverens maskinplass mellom partier, bruker vi plassen rett før den som utgangspunkt når vi går ett steg videre.
+- I [Boms](spilleregler/boms.md) trekker spillet første giver. Den som har ruter 3, begynner. Er kortet ikke delt ut, begynner plassen til venstre for giveren. Deretter er forrige rundes boms både giver og den som begynner etter kortbyttet. Utdelingen starter alltid til venstre, så giveren kan få ett kort mindre enn andre.
 - I Selbuvist kan giverrollen gå videre mellom rundene i samme parti. Spillet kan bruke giverens plass til å bestemme hvem som spiller ut til første stikk, også når alle melder samtidig.
 
 ## Poengskjema og romchat

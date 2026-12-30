@@ -20,7 +20,8 @@ Verten kan fjerne en maskin med krysset ved navnet før start eller mellom parti
 ## Spilleregler og utvikling
 
 - [Slik spiller du Idiot](docs/spilleregler/idiot.md) forklarer spillet med eksempler og husregler.
-- [Utviklingsplanen](docs/utviklingsplan.md) viser veien til første spillbare versjon og hvordan vi skal teste på mobil og datamaskin.
+- [Boms (President)](docs/spilleregler/boms.md) er et regelutkast dere kan prøve med en vanlig kortstokk. Spillet er ennå ikke tilgjengelig på nettsiden.
+- [Utviklingsplanen](docs/utviklingsplan.md) viser hva som er ferdig i Idiot og hvordan vi vil prøve ut Boms og spillvalg.
 - [Arkitekturen](docs/arkitektur.md) beskriver spillflyt, tilgang til kort, gjenoppkobling og teknologivalg.
 - [Kortbordet](docs/design.md) viser hvordan du velger kort og hvordan bordet tilpasses små skjermer.
 
