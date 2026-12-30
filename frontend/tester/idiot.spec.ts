@@ -356,7 +356,7 @@ test('Én spiller kan fylle bordet med maskiner og spille fra mobilen', async ({
   await mobil.locator('form .primær').tap();
   const leggTil = mobil.getByRole('button', { name: 'Legg til maskinspiller' });
   await leggTil.tap();
-  await mobil.getByRole('button', { name: 'Fjern Ada' }).tap();
+  await mobil.getByRole('button', { name: 'Fjern Anna' }).tap();
   await expect(mobil.getByText('Start spillet')).toBeDisabled();
   for (let i = 0; i < 4; i++) await leggTil.tap();
   await expect(leggTil).toHaveCount(0);

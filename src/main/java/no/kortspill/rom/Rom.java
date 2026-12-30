@@ -269,7 +269,7 @@ final class Rom {
 
     private void leggTilMaskin(Idiotvisning før) {
         if (bord.size() >= 5) throw new IllegalArgumentException("Bordet er fullt.");
-        var navn = List.of("Ada", "Alfred", "Olga", "Bjarne", "Vera").stream()
+        var navn = List.of("Anna", "Alfred", "Olga", "Bjarne", "Vera").stream()
                 .filter(n -> bord.stream().noneMatch(p -> p.person.navn.equalsIgnoreCase(n)))
                 .findFirst().orElseThrow();
         tilbakeTilVenterommet(før);
