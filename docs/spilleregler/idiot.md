@@ -59,10 +59,14 @@ Du har to andre valg med standardreglene. Du kan bruke dem selv om du har et kor
 
 Du kan begynne på bordkortene dine så snart **både trekkbunken og hånden din er tomme**. De andre kan fortsatt ha kort på hånden.
 
-1. **Spill de åpne kortene først.** Du kan legge flere like samtidig. Hvis ingen passer, må du ta inn kastebunken. La de åpne kortene ligge på bordet.
+1. **Spill de åpne kortene først.** Du kan legge flere like samtidig. Hvis ingen passer, må du ta inn kastebunken. Når du tar inn bunken, kan du la alle bordkortene ligge eller ta med ett eller flere like åpne kort som er for lave.
 2. **Spill deretter de skjulte kortene.** Velg ett kort uten å se på det. Snu det og spill det med én gang. Passer det ikke, må du ta det på hånden sammen med hele kastebunken. Turen går da videre.
 
 Hver gang du får kort på hånden igjen, må du spille dem ut før du kan fortsette med bordkortene.
+
+> **To femmere på to ess**
+>
+> Du har to åpne femmere igjen, og det ligger to ess i kastebunken. Du kan ta inn bare essene, legge én femmer på essene og ta inn alle tre kortene, eller legge begge femmerne på og ta inn alle fire. Turen går videre.
 
 > **Du snur en firer på en konge**
 >

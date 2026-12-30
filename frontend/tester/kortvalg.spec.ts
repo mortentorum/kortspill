@@ -6,7 +6,11 @@ const sorter = ['KLØVER', 'RUTER', 'HJERTER', 'SPAR'] as const;
 const storHånd: Kort[] = (['TRE', 'FIRE', 'FEM', 'SEKS', 'SJU'] as const).flatMap(verdi =>
   sorter.map(sort => ({ id: sort + verdi, sort, verdi })));
 
-async function visKort(side: Page, hånd: Kort[], åpne: Kort[] = [], bytte = false) {
+const femmere = storHånd.slice(9, 11);
+
+async function visKort(side: Page, hånd: Kort[], åpne: Kort[] = [], situasjon: 'spill' | 'bytte' | 'to ess' = 'spill') {
+  const bytte = situasjon === 'bytte';
+  const toEss = situasjon === 'to ess';
   const minPlass = { id: '1' };
   const annen = { id: '2' };
   const regler = { kortbytte: bytte, sjanse: true, frivilligOpptak: true, fireLike: true };
@@ -21,14 +25,16 @@ async function visKort(side: Page, hånd: Kort[], åpne: Kort[] = [], bytte = fa
     ],
     spill: {
       fase: bytte ? 'KORTBYTTE' : 'SPILL', giver: annen, påTur: bytte ? null : minPlass, regler,
-      hånd, plasseringer: [], antallITrekkbunken: 0, antallIKastebunken: 0, øversteKort: null, likePåRad: 0,
+      hånd, plasseringer: [], antallITrekkbunken: 0, antallIKastebunken: toEss ? 2 : 0,
+      øversteKort: toEss ? { id: 'SPARESS', sort: 'SPAR', verdi: 'ESS' } : null, likePåRad: toEss ? 2 : 0,
       plasser: [
         { plassId: minPlass, klar: !bytte, antallPåHånden: hånd.length,
-          åpne: Object.fromEntries(åpne.map((kort, i) => [i + 1, kort])), skjultePosisjoner: [1, 2, 3] },
+          åpne: Object.fromEntries(åpne.map((kort, i) => [i + (toEss ? 2 : 1), kort])), skjultePosisjoner: [1, 2, 3] },
         { plassId: annen, klar: !bytte, antallPåHånden: 3, åpne: {}, skjultePosisjoner: [1, 2, 3] },
       ],
-      valg: { kanBytte: bytte, kanMeldeKlar: bytte, kanSjanse: false, kanTaInn: false,
-        kanSnu: skjulte ? [1, 2, 3] : [], spillbareKort: bytte ? [] : (hånd.length ? hånd : åpne).map(k => k.id) },
+      valg: { kanBytte: bytte, kanMeldeKlar: bytte, kanSjanse: false, kanTaInn: toEss,
+        bordkortTilOpptak: toEss ? åpne.map(k => k.id) : [],
+        kanSnu: skjulte ? [1, 2, 3] : [], spillbareKort: bytte || toEss ? [] : (hånd.length ? hånd : åpne).map(k => k.id) },
     },
   };
   const sendt: Handling[] = [];
@@ -66,8 +72,35 @@ test.describe('Kortvalg på mobil', () => {
     await expect(page.locator('.egenplass [aria-pressed=true]')).toHaveCount(2);
   });
 
+  for (const antall of [0, 1, 2]) {
+    test(`Ta inn to ess med ${antall} ${antall === 1 ? 'åpen femmer' : 'åpne femmere'}`, async ({ page }) => {
+      const sendt = await visKort(page, [], femmere, 'to ess');
+      await expect(page.getByRole('button', { name: 'Skjult kort 1' })).toBeDisabled();
+      if (!antall) {
+        await page.getByRole('button', { name: 'Ta inn', exact: true }).tap();
+        await expect.poll(() => sendt).toMatchObject([{ type: 'TA_INN' }]);
+        return;
+      }
+      const kort = page.locator('.egenplass button:enabled');
+      await kort.first().tap();
+      await expect(page.getByRole('button', { name: 'Bare bunken' })).toBeEnabled();
+      if (antall === 1) await kort.nth(1).tap();
+      const knapp = page.getByRole('button', { name: `Ta inn med ${antall} kort` });
+      await expect(knapp).toBeInViewport();
+      await knapp.tap();
+      await expect.poll(() => sendt).toMatchObject([{ type: 'SPILL', kort: femmere.slice(0, antall).map(k => k.id) }]);
+    });
+  }
+
+  test('Bare bunken lar valgte femmere ligge på bordet', async ({ page }) => {
+    const sendt = await visKort(page, [], femmere, 'to ess');
+    await page.locator('.egenplass button').last().tap();
+    await page.getByRole('button', { name: 'Bare bunken' }).tap();
+    await expect.poll(() => sendt).toMatchObject([{ type: 'TA_INN' }]);
+  });
+
   test('Kortbytte velger bare ett håndkort og én plass selv med like kort', async ({ page }) => {
-    await visKort(page, storHånd.slice(0, 3), storHånd.slice(4, 7), true);
+    await visKort(page, storHånd.slice(0, 3), storHånd.slice(4, 7), 'bytte');
     await page.locator('.hånd button').first().tap();
     await page.locator('.egenplass button').first().tap();
     await expect(page.locator('.kortvalg[aria-pressed=true]')).toHaveCount(2);
@@ -120,6 +153,12 @@ for (const nettlesertype of ['chromium', 'webkit'] as const) {
       await expect.poll(() => sendt).toMatchObject([{
         type: 'SPILL', kort: ['KLØVERTRE', 'RUTERTRE', 'HJERTERTRE', 'SPARTRE'],
       }]);
+    });
+
+    test('Dobbelttrykk på en lav femmer tar med begge i opptaket', async ({ page }) => {
+      const sendt = await visKort(page, [], femmere, 'to ess');
+      await dobbelttrykk(page.locator('.egenplass button').last());
+      await expect.poll(() => sendt).toMatchObject([{ type: 'SPILL', kort: ['RUTERFEM', 'HJERTERFEM'] }]);
     });
 
     test('Dobbelttrykk på et skjult kort sender bare valgt posisjon', async ({ page }) => {

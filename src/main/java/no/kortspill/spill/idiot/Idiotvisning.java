@@ -19,10 +19,10 @@ public record Idiotvisning(
     public record Plass(PlassId plassId, boolean klar, int antallPåHånden,
                         Map<Integer, Kort> åpne, List<Integer> skjultePosisjoner) {}
 
-    /** Spillbare kort med samme verdi kan kombineres i ett utspill. */
+    /** Åpne bordkort som er for lave, kan bare legges sammen med et opptak. */
     public record Valg(boolean kanBytte, boolean kanMeldeKlar, List<UUID> spillbareKort,
-                       List<Integer> kanSnu, boolean kanSjanse, boolean kanTaInn) {
-        static final Valg INGEN = new Valg(false, false, List.of(), List.of(), false, false);
-        static final Valg KORTBYTTE = new Valg(true, true, List.of(), List.of(), false, false);
+                       List<UUID> bordkortTilOpptak, List<Integer> kanSnu, boolean kanSjanse, boolean kanTaInn) {
+        static final Valg INGEN = new Valg(false, false, List.of(), List.of(), List.of(), false, false);
+        static final Valg KORTBYTTE = new Valg(true, true, List.of(), List.of(), List.of(), false, false);
     }
 }

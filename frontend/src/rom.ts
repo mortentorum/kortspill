@@ -15,7 +15,7 @@ export type Spill = {
   fase: 'KORTBYTTE' | 'SPILL' | 'FERDIG'; giver: Id; påTur: Id | null; regler: Regler;
   hånd: Kort[]; plasser: Plass[]; plasseringer: Id[];
   antallITrekkbunken: number; antallIKastebunken: number; øversteKort: Kort | null; likePåRad: number;
-  valg: { kanBytte: boolean; kanMeldeKlar: boolean; spillbareKort: string[];
+  valg: { kanBytte: boolean; kanMeldeKlar: boolean; spillbareKort: string[]; bordkortTilOpptak: string[];
     kanSnu: number[]; kanSjanse: boolean; kanTaInn: boolean };
 };
 export type Rom = {

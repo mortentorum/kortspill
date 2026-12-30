@@ -9,6 +9,8 @@ import no.kortspill.kort.Testkort;
 import no.kortspill.kort.Verdi;
 import no.kortspill.spill.PlassId;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static no.kortspill.kort.Verdi.*;
 import static no.kortspill.spill.idiot.Idiotregler.STANDARD;
@@ -194,6 +196,78 @@ class IdiotTest {
         parti.taInn(KARI);
         assertThat(parti.visningFor(KARI).hånd()).hasSize(5).contains(kort.get(12), kort.get(13));
         assertThat(parti.visningFor(OLA).påTur()).isEqualTo(OLA);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, 1, 2})
+    void kanTaInnToEssMedIngenÉnEllerBeggeÅpneFemmere(int antall) {
+        var parti = toEssPåBunken(FEM, true);
+        var valg = parti.visningFor(KARI).valg();
+        var femmere = List.of(kort.get(8), kort.get(10));
+        assertThat(valg.kanTaInn()).isTrue();
+        assertThat(valg.spillbareKort()).isEmpty();
+        assertThat(valg.kanSnu()).isEmpty();
+        assertThat(valg.bordkortTilOpptak()).containsExactly(kort.get(8).id(), kort.get(10).id());
+
+        if (antall == 0) parti.taInn(KARI);
+        else parti.spill(KARI, valg.bordkortTilOpptak().subList(0, antall));
+
+        var etter = parti.visningFor(KARI);
+        var bord = etter.plasser().getFirst();
+        assertThat(etter.hånd()).hasSize(2 + antall).contains(kort.get(15), kort.get(17))
+                .containsAll(femmere.subList(0, antall));
+        assertThat(bord.åpne().values()).containsExactlyInAnyOrderElementsOf(femmere.subList(antall, 2));
+        assertThat(bord.skjultePosisjoner()).containsExactly(1, 2, 3);
+        assertThat(etter.antallIKastebunken()).isZero();
+        assertThat(etter.påTur()).isEqualTo(OLA);
+        assertThat(parti.alleKort()).containsExactlyInAnyOrderElementsOf(kort.subList(0, 18));
+
+        spill(parti, OLA, 7);
+        assertThat(parti.visningFor(KARI).valg().kanSnu()).isEmpty();
+        assertThatIllegalArgumentException().isThrownBy(() -> spill(parti, KARI, 10));
+    }
+
+    @Test
+    void tvungetOpptakTillaterBareLikeÅpneBordkort() {
+        var parti = toEssPåBunken(SEKS, false);
+        var før = parti.visningFor(KARI);
+        var fem = kort.get(8).id();
+        assertThatIllegalArgumentException().isThrownBy(() -> parti.spill(KARI, List.of(fem, kort.get(10).id())));
+        assertThatIllegalArgumentException().isThrownBy(() -> parti.spill(KARI, List.of(fem, fem)));
+        assertThatIllegalArgumentException().isThrownBy(() -> spill(parti, KARI, 0));
+        assertThatIllegalArgumentException().isThrownBy(() -> spill(parti, KARI, 7));
+        assertThat(parti.visningFor(KARI)).isEqualTo(før);
+        spill(parti, KARI, 8);
+        assertThat(parti.visningFor(KARI).hånd()).hasSize(3).contains(kort.get(8));
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void enÅpenToerGjørOpptakMedFemmerAvhengigAvFrivilligOpptak(boolean frivillig) {
+        var parti = toEssPåBunken(TO, frivillig);
+        var valg = parti.visningFor(KARI).valg();
+        assertThat(valg.spillbareKort()).containsExactly(kort.get(10).id());
+        assertThat(valg.kanTaInn()).isEqualTo(frivillig);
+        if (frivillig) {
+            spill(parti, KARI, 8);
+            assertThat(parti.visningFor(KARI).hånd()).hasSize(3).contains(kort.get(8));
+        } else {
+            assertThatIllegalArgumentException().isThrownBy(() -> spill(parti, KARI, 8));
+            spill(parti, KARI, 10);
+            assertThat(parti.visningFor(KARI).antallIKastebunken()).isEqualTo(3);
+        }
+    }
+
+    private Idiot toEssPåBunken(Verdi sisteBordkort, boolean frivillig) {
+        // Med tom trekkbunke kan Kari spille tre tiere, så en åpen treer. Ola rydder med den siste tieren.
+        leggFra(6, TRE, KONGE, FEM, FIRE, sisteBordkort, NI, TI, TI, TI, ESS, TI, ESS);
+        var regler = new Idiotregler(false, true, frivillig, true);
+        var parti = new Idiot(PLASSER, OLA, regler, kort.subList(0, 18));
+        parti.spill(KARI, List.of(kort.get(12).id(), kort.get(14).id(), kort.get(16).id()));
+        spill(parti, KARI, 6);
+        spill(parti, OLA, 13);
+        parti.spill(OLA, List.of(kort.get(15).id(), kort.get(17).id()));
+        return parti;
     }
 
     private Idiot start(Idiotregler regler) {

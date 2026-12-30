@@ -131,8 +131,11 @@ public final class Idiot {
         var spillbare = synlige.stream().filter(this::passer).map(Kort::id).toList();
         List<Integer> kanSnu = synlige.isEmpty() ? spiller.skjultePosisjoner() : List.of();
         boolean ingenUtspill = spillbare.isEmpty() && kanSnu.isEmpty();
-        return new Valg(false, false, spillbare, kanSnu, regler.sjanse() && !trekkbunke.isEmpty(),
-                !kastebunke.isEmpty() && (regler.frivilligOpptak() || ingenUtspill));
+        boolean kanTaInn = !kastebunke.isEmpty() && (regler.frivilligOpptak() || ingenUtspill);
+        List<UUID> bordkortTilOpptak = kanTaInn && trekkbunke.isEmpty() && spiller.hånd().isEmpty()
+                ? synlige.stream().filter(k -> !passer(k)).map(Kort::id).toList() : List.of();
+        return new Valg(false, false, spillbare, bordkortTilOpptak, kanSnu,
+                regler.sjanse() && !trekkbunke.isEmpty(), kanTaInn);
     }
 
     public void bytt(PlassId plass, UUID håndkort, int åpenPosisjon) {
@@ -159,8 +162,8 @@ public final class Idiot {
 
     public void spill(PlassId plass, List<UUID> valgteKort) {
         var valg = valgFor(plass);
-        if (valgteKort.isEmpty() || !valg.spillbareKort().containsAll(valgteKort)
-                || new HashSet<>(valgteKort).size() != valgteKort.size()) {
+        if (valgteKort.isEmpty() || new HashSet<>(valgteKort).size() != valgteKort.size()
+                || !(valg.spillbareKort().containsAll(valgteKort) || valg.bordkortTilOpptak().containsAll(valgteKort))) {
             throw new IllegalArgumentException("Velg ett eller flere spillbare kort uten gjentakelser");
         }
         var spiller = spiller(plass);
@@ -187,12 +190,7 @@ public final class Idiot {
     }
 
     private Kort spillUsett(Kort kort) {
-        if (passer(kort)) {
-            leggPåBunken(List.of(kort));
-        } else {
-            kastebunke.add(kort);
-            taInnBunken();
-        }
+        leggPåBunken(List.of(kort));
         return kort;
     }
 
@@ -214,8 +212,13 @@ public final class Idiot {
     }
 
     private void leggPåBunken(List<Kort> kort) {
-        var spiller = spiller(påTur);
+        boolean passer = passer(kort.getFirst());
         kastebunke.addAll(kort);
+        if (!passer) {
+            taInnBunken();
+            return;
+        }
+        var spiller = spiller(påTur);
         boolean fjernet = kort.getLast().verdi() == Verdi.TI || (regler.fireLike() && likePåRad() == 4);
         if (fjernet) {
             uteAvSpill.addAll(kastebunke);

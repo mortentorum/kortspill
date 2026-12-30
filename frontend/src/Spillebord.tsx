@@ -6,6 +6,10 @@ import './bord.css';
 type Borddata = { rom: Rom; spill: Spill; send: Send; låst: boolean; fire: boolean };
 type Korttrykk = MouseEvent<HTMLButtonElement>;
 
+function kanVelges(valg: Spill['valg'], kort: Kort) {
+  return valg.kanBytte || valg.spillbareKort.includes(kort.id) || valg.bordkortTilOpptak.includes(kort.id);
+}
+
 function Bordkort({ plass, fire, valgt = [], posisjon, valg, velg }: {
   plass: Plass; fire: boolean; valgt?: string[]; posisjon?: number;
   valg?: Spill['valg']; velg?: (e: Korttrykk, nr: number, kort?: Kort) => void;
@@ -15,7 +19,7 @@ function Bordkort({ plass, fire, valgt = [], posisjon, valg, velg }: {
     const bakside = plass.skjultePosisjoner.includes(nr);
     if (!kort && !bakside) return <span key={nr} className="tomplass" />;
     const merket = posisjon === nr || !!(kort && valgt.includes(kort.id));
-    const lovlig = valg && (kort ? valg.kanBytte || valg.spillbareKort.includes(kort.id) : valg.kanSnu.includes(nr));
+    const lovlig = valg && (kort ? kanVelges(valg, kort) : valg.kanSnu.includes(nr));
     const innhold = <>
       {bakside && kort && <span className="under" aria-hidden><Kortvisning /></span>}
       <Kortvisning kort={kort} fireFarger={fire} skala={valg ? 1 : 0.65} />
@@ -60,6 +64,8 @@ function EgetOmråde({ rom, spill, send, fire, låst, egen, beskjed }: Borddata 
   const kanBytte = valg.kanBytte && valgt.length === 1 && posisjon !== undefined;
   const hånd = [...spill.hånd].sort((a, b) => rang.indexOf(a.verdi) - rang.indexOf(b.verdi));
   const markert = valgt.map(k => k.id);
+  const tarInn = markert.some(id => valg.bordkortTilOpptak.includes(id));
+  const bareOpptak = !valg.spillbareKort.length && valg.bordkortTilOpptak.length > 0;
   function dobbelttrykk(e: Korttrykk, trekk: Handling) {
     const forrige = forrigeTrykk.current;
     forrigeTrykk.current = null;
@@ -76,7 +82,7 @@ function EgetOmråde({ rom, spill, send, fire, låst, egen, beskjed }: Borddata 
     if (bytte) return [kort];
     if (valgt[0]?.verdi === kort.verdi) return [...valgt, kort];
     const kilde = hånd.length ? hånd : Object.values(egen.åpne);
-    return kilde.filter((k): k is Kort => k?.verdi === kort.verdi && valg.spillbareKort.includes(k.id));
+    return kilde.filter((k): k is Kort => k?.verdi === kort.verdi && kanVelges(valg, k));
   }
   function velg(e: Korttrykk, kort: Kort) {
     const neste = kortEtterTrykk(kort);
@@ -115,13 +121,17 @@ function EgetOmråde({ rom, spill, send, fire, låst, egen, beskjed }: Borddata 
         <button className="gull" disabled={!valg.kanMeldeKlar || låst || kanBytte}
           onClick={() => send({ type: 'KLAR' })}>{egen.klar ? 'Klar ✓' : 'Jeg er klar'}</button>
       </> : <>
-        <button disabled={!valg.kanTaInn || låst} onClick={() => send({ type: 'TA_INN' })}>Ta inn</button>
+        <button disabled={!valg.kanTaInn || låst} onClick={() => send({ type: 'TA_INN' })}>
+          {tarInn ? 'Bare bunken' : 'Ta inn'}
+        </button>
         {spill.regler.sjanse && spill.antallITrekkbunken > 0 &&
           <button disabled={!valg.kanSjanse || låst} onClick={() => send({ type: 'SJANSE' })}>Sjanse</button>}
         {valg.kanSnu.length > 0 ? <button className="gull" disabled={!posisjon || låst}
           onClick={() => posisjon && send({ type: 'SNU', posisjon })}>Snu kort</button> :
           <button className="gull" disabled={!valgt.length || låst}
-            onClick={() => send({ type: 'SPILL', kort: markert })}>Spill {valgt.length || ''} kort</button>}
+            onClick={() => send({ type: 'SPILL', kort: markert })}>
+            {tarInn ? `Ta inn med ${valgt.length} kort` : bareOpptak ? 'Velg bordkort' : <>Spill {valgt.length || ''} kort</>}
+          </button>}
       </>}
     </div>
   </section>;
