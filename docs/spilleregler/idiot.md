@@ -88,11 +88,17 @@ Spiller dere igjen, blir spilleren til venstre for den forrige giveren ny giver.
 
 ## Husregler
 
-Reglene over gjelder hvis dere ikke avtaler noe annet. Før dere deler ut, kan dere bli enige om å spille uten én eller flere av disse fire husreglene. Valgene gjelder hele partiet.
+Reglene over gjelder hvis dere ikke avtaler noe annet. Avtal husreglene før dere deler ut. Valgene gjelder hele partiet.
+
+**Spill videre på toer** er av som standard. Slår dere den på og du har håndkort igjen etter å ha lagt en toer, må du selv legge ut igjen før du trekker. Du kan legge hva som helst på toeren. Du kan verken sjanse eller ta inn bunken i stedet.
+
+Har du ingen håndkort igjen etter toeren, trekker du opp til tre hvis det er mulig, og turen går videre. Det gjelder også hvis du spilte toeren fra bordet. Fjerner fire toere bunken, gjelder regelen for fire like. Da trekker du før du spiller igjen.
+
+Disse fire husreglene er på som standard.
 
 | Husregel | Hva skjer hvis dere spiller uten den? |
 | --- | --- |
 | Kortbytte før start | Du beholder håndkortene og de åpne kortene slik de ble delt ut. |
 | Sjanse | Du kan bare trekke fra trekkbunken når du fyller opp hånden etter et utspill. |
 | Frivillig opptak | Du kan bare ta inn bunken hvis du ikke har et lovlig utspill, eller hvis du snur et kort som ikke passer. Har du skjulte kort igjen og ingen andre kort, må du snu ett. |
-| Fire like | Fire like på rad blir liggende, og turen går videre som vanlig. En tier fjerner fortsatt bunken. |
+| Fire like | Fire like på rad gir ingen egen ekstratur. En tier fjerner fortsatt bunken. |

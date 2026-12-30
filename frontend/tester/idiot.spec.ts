@@ -279,6 +279,22 @@ for (const antall of [3,4,5]) {
   });
 }
 
+test('Spill videre på toer er av som standard og kan velges for rommet', async ({ page }) => {
+  await page.goto('/');
+  const valg = page.locator('.regelvalg');
+  await expect(valg.locator('summary')).toContainText('Standard');
+  await valg.locator('summary').click();
+  const toer = valg.getByRole('switch', { name: /Spill videre på toer/ });
+  await expect(toer).not.toBeChecked();
+  await toer.check();
+  await expect(valg.locator('summary')).toContainText('Tilpasset');
+  await page.getByLabel('Ditt navn').fill('Kari');
+  await page.locator('form .primær').click();
+  await page.locator('.venterom').waitFor();
+  await valg.locator('summary').click();
+  await expect(toer).toBeChecked();
+});
+
 test('Regelteksten kan åpnes uten rom', async ({ page }) => {
   await page.goto('/spilleregler');
   await page.getByText('Idiot · 2–5 spillere').click();

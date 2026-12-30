@@ -370,7 +370,8 @@ final class Rom {
         // Samtidig kortbytte er uavhengig. Et nytt utspill, også en ekstratur, får nye nøkler.
         if (etter.fase() != KORTBYTTE) nyttStegForAlle();
         if (før.fase() == SPILL) {
-            boolean tokInn = etter.hånd().size() > før.hånd().size();
+            // Etter en toer kan vanlig påfyll også gi flere håndkort enn før trekket.
+            boolean tokInn = !før.valg().måSpilleVidere() && etter.hånd().size() > før.hånd().size();
             sisteTrekk = new Trekk(plass.id, handling.type(), vist, tokInn,
                     !tokInn && etter.antallIKastebunken() == 0);
         }

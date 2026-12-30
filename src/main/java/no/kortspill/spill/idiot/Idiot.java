@@ -29,6 +29,7 @@ public final class Idiot {
     private final List<PlassId> plasseringer = new ArrayList<>();
     private Fase fase;
     private PlassId påTur;
+    private boolean måSpilleVidere;
 
     /** Oppgi plassene i rekkefølge med klokken. */
     public static Idiot start(List<PlassId> plasser, Idiotregler regler) {
@@ -131,11 +132,12 @@ public final class Idiot {
         var spillbare = synlige.stream().filter(this::passer).map(Kort::id).toList();
         List<Integer> kanSnu = synlige.isEmpty() ? spiller.skjultePosisjoner() : List.of();
         boolean ingenUtspill = spillbare.isEmpty() && kanSnu.isEmpty();
-        boolean kanTaInn = !kastebunke.isEmpty() && (regler.frivilligOpptak() || ingenUtspill);
+        boolean kanTaInn = !måSpilleVidere && !kastebunke.isEmpty()
+                && (regler.frivilligOpptak() || ingenUtspill);
         List<UUID> bordkortTilOpptak = kanTaInn && trekkbunke.isEmpty() && spiller.hånd().isEmpty()
                 ? synlige.stream().filter(k -> !passer(k)).map(Kort::id).toList() : List.of();
         return new Valg(false, false, spillbare, bordkortTilOpptak, kanSnu,
-                regler.sjanse() && !trekkbunke.isEmpty(), kanTaInn);
+                !måSpilleVidere && regler.sjanse() && !trekkbunke.isEmpty(), kanTaInn, måSpilleVidere);
     }
 
     public void bytt(PlassId plass, UUID håndkort, int åpenPosisjon) {
@@ -219,11 +221,16 @@ public final class Idiot {
             return;
         }
         var spiller = spiller(påTur);
-        boolean fjernet = kort.getLast().verdi() == Verdi.TI || (regler.fireLike() && likePåRad() == 4);
+        var verdi = kort.getLast().verdi();
+        boolean fjernet = verdi == Verdi.TI || (regler.fireLike() && likePåRad() == 4);
         if (fjernet) {
             uteAvSpill.addAll(kastebunke);
             kastebunke.clear();
         }
+        måSpilleVidere = !fjernet && verdi == Verdi.TO && regler.spillViderePåToer()
+                && !spiller.hånd().isEmpty();
+        if (måSpilleVidere) return;
+
         spiller.fyllOppFra(trekkbunke);
         if (spiller.ferdig()) {
             plasseringer.add(påTur);

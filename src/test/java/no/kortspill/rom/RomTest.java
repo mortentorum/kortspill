@@ -360,7 +360,7 @@ class RomTest {
         rom.kobleTil(gjest, ola);
         rom.utfør(ola, ola.handling("START"));
         assertThat(ola.sist.feil()).isNotBlank();
-        var utenBytte = new Idiotregler(false, true, false, true);
+        var utenBytte = new Idiotregler(false, true, false, true, false);
         rom.utfør(ola, new Rom.Handling(UUID.randomUUID(), ola.sist.steg(), "REGLER", null, null, utenBytte));
         assertThat(ola.sist.regler()).isEqualTo(Idiotregler.STANDARD);
         rom.utfør(kari, new Rom.Handling(UUID.randomUUID(), kari.sist.steg(), "REGLER", null, null, utenBytte));
@@ -463,7 +463,7 @@ class RomTest {
         assertThat(Romregister.regler(valg)).isEqualTo(Idiotregler.STANDARD);
         assertThatIllegalArgumentException().isThrownBy(() -> Romregister.regler(json.createObjectNode()));
         var ugyldig = json.createObjectNode().put("sjanse", 1).put("kortbytte", true)
-                .put("frivilligOpptak", false).put("fireLike", true);
+                .put("frivilligOpptak", false).put("fireLike", true).put("spillViderePåToer", false);
         assertThatIllegalArgumentException().isThrownBy(() -> Romregister.regler(ugyldig));
     }
 }

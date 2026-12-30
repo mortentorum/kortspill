@@ -75,8 +75,9 @@ class IdiotPartiTest {
     @ValueSource(ints = {2, 3, 4, 5})
     void helePartierBevarerAlleKortOgGirHverPlassÉnPlassering(int antall) {
         var plasser = plasser(antall);
-        for (int valg = 0; valg < 16; valg++) {
-            var regler = new Idiotregler((valg & 1) != 0, (valg & 2) != 0, (valg & 4) != 0, (valg & 8) != 0);
+        for (int valg = 0; valg < 32; valg++) {
+            var regler = new Idiotregler((valg & 1) != 0, (valg & 2) != 0, (valg & 4) != 0,
+                    (valg & 8) != 0, (valg & 16) != 0);
             var giver = plasser.get(valg % antall);
             var kort = Testkort.stokket(100 * antall + valg);
             var parti = new Idiot(plasser, giver, regler, kort);
@@ -149,7 +150,7 @@ class IdiotPartiTest {
         var siste = kort.stream().filter(k -> k.verdi() == verdi).limit(3).toList();
         kort.removeAll(siste);
         kort.addAll(6, siste);
-        var parti = new Idiot(plasser, plasser.getLast(), new Idiotregler(false, true, true, true), kort);
+        var parti = new Idiot(plasser, plasser.getLast(), new Idiotregler(false, true, true, true, true), kort);
         for (int i = 0; i < 500; i++) {
             var tur = parti.visningFor(plasser.getFirst()).påTur();
             var før = parti.visningFor(tur);
@@ -170,7 +171,7 @@ class IdiotPartiTest {
     @Test
     void skjultePosisjonerErFasteOgEtMislykketKortMåSpillesFraHåndenSenere() {
         var plasser = plasser(3);
-        var regler = new Idiotregler(false, true, false, true);
+        var regler = new Idiotregler(false, true, false, true, false);
         var kort = Testkort.stokket(42);
         var parti = new Idiot(plasser, plasser.getLast(), regler, kort);
         for (int i = 0; i < 500; i++) {

@@ -184,7 +184,7 @@ export function Spillebord(data: Borddata) {
   const beskjed = spill.fase === 'KORTBYTTE' ?
     'Venter på ' + (venter.length === 1 ? venter[0].navn : venter.length + ' spillere') :
     !tur?.maskin && !tur?.tilkoblet ? <>Venter på {navn}</> : !minTur ? <>{navn} har tur</> :
-    valg.kanSnu.length ? 'Velg et skjult kort' :
+    valg.kanSnu.length ? 'Velg et skjult kort' : valg.måSpilleVidere ? 'Legg ut igjen' :
     !valg.spillbareKort.length ? valg.kanSjanse ? 'Ta inn eller ta sjansen' : 'Ta inn bunken' : 'Din tur';
   return <main className="spillebord">
     <section className={'motspillere antall-' + andre.length} aria-label="Motspillere med klokken">

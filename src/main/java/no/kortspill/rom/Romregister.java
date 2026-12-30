@@ -81,12 +81,13 @@ public class Romregister {
     }
 
     static Idiotregler regler(JsonNode valg) {
-        if (valg == null || !valg.isObject() || valg.size() != 4 || !valg.path("kortbytte").isBoolean()
+        if (valg == null || !valg.isObject() || valg.size() != 5 || !valg.path("kortbytte").isBoolean()
                 || !valg.path("sjanse").isBoolean() || !valg.path("frivilligOpptak").isBoolean()
-                || !valg.path("fireLike").isBoolean()) {
-            throw new IllegalArgumentException("Velg av eller på for alle fire husreglene.");
+                || !valg.path("fireLike").isBoolean() || !valg.path("spillViderePåToer").isBoolean()) {
+            throw new IllegalArgumentException("Velg av eller på for alle husreglene.");
         }
         return new Idiotregler(valg.get("kortbytte").asBoolean(), valg.get("sjanse").asBoolean(),
-                valg.get("frivilligOpptak").asBoolean(), valg.get("fireLike").asBoolean());
+                valg.get("frivilligOpptak").asBoolean(), valg.get("fireLike").asBoolean(),
+                valg.get("spillViderePåToer").asBoolean());
     }
 }

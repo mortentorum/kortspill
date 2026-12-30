@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Chatmelding } from './Romchat';
 import type { Kort } from './Kortvisning';
 
-export const standard = { kortbytte: true, sjanse: true, frivilligOpptak: true, fireLike: true };
+export const standard = { kortbytte: true, sjanse: true, frivilligOpptak: true, fireLike: true, spillViderePåToer: false };
 export type Regler = typeof standard;
 export type Id = { id: string };
 export type Ventende = { deltakerId: string; navn: string };
@@ -16,7 +16,7 @@ export type Spill = {
   hånd: Kort[]; plasser: Plass[]; plasseringer: Id[];
   antallITrekkbunken: number; antallIKastebunken: number; øversteKort: Kort | null; likePåRad: number;
   valg: { kanBytte: boolean; kanMeldeKlar: boolean; spillbareKort: string[]; bordkortTilOpptak: string[];
-    kanSnu: number[]; kanSjanse: boolean; kanTaInn: boolean };
+    kanSnu: number[]; kanSjanse: boolean; kanTaInn: boolean; måSpilleVidere: boolean };
 };
 export type Rom = {
   fristMs: number | null; pause: boolean; ventende: Ventende[]; minId: string; meldinger: Chatmelding[]; chatfeil: string | null;

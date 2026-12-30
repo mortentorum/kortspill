@@ -21,8 +21,9 @@ public record Idiotvisning(
 
     /** Åpne bordkort som er for lave, kan bare legges sammen med et opptak. */
     public record Valg(boolean kanBytte, boolean kanMeldeKlar, List<UUID> spillbareKort,
-                       List<UUID> bordkortTilOpptak, List<Integer> kanSnu, boolean kanSjanse, boolean kanTaInn) {
-        static final Valg INGEN = new Valg(false, false, List.of(), List.of(), List.of(), false, false);
-        static final Valg KORTBYTTE = new Valg(true, true, List.of(), List.of(), List.of(), false, false);
+                       List<UUID> bordkortTilOpptak, List<Integer> kanSnu, boolean kanSjanse, boolean kanTaInn,
+                       boolean måSpilleVidere) {
+        static final Valg INGEN = new Valg(false, false, List.of(), List.of(), List.of(), false, false, false);
+        static final Valg KORTBYTTE = new Valg(true, true, List.of(), List.of(), List.of(), false, false, false);
     }
 }

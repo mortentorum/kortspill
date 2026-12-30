@@ -17,7 +17,7 @@ Spillmotoren følger [spillereglene for Idiot](spilleregler/idiot.md). [Arkitekt
 - [x] **1.9 Vis sluttresultatet.** Vis rekkefølgen spillerne gikk ut i og hvem som ble idiot. Behold resultatet til verten starter et nytt parti i samme rom.
 - [x] **1.10 Spill hele partier i separate nettleserøkter.** Gå gjennom sjekklisten nedenfor med mobilvisning og skrivebordsvisning ved samme bord. Følg opp med fysiske telefoner i 2.9.
 
-**Testet lokalt.** [Java-testene](../src/test/java/no/kortspill) dekker 64 partier med alle 16 kombinasjoner av husregler for hvert spillertall fra 2 til 5. [Nettlesertestene](../frontend/tester/idiot.spec.ts) spiller hele partier i Chromium og kontrollerer WebSocket-meldinger, retur til bordet, avbrutte trekk og nye partier. På 320 × 568 havnet knappene først under skjermkanten. Etter justering av kortstørrelser og mellomrom var alle åpne kort og knappene synlige. [Designet](design.md) skal også prøves av spillere på egne enheter.
+**Testet lokalt.** [Java-testene](../src/test/java/no/kortspill) dekker 128 partier med alle 32 kombinasjoner av husregler for hvert spillertall fra 2 til 5. [Nettlesertestene](../frontend/tester/idiot.spec.ts) spiller hele partier i Chromium og kontrollerer WebSocket-meldinger, retur til bordet, avbrutte trekk og nye partier. På 320 × 568 havnet knappene først under skjermkanten. Etter justering av kortstørrelser og mellomrom var alle åpne kort og knappene synlige. [Designet](design.md) skal også prøves av spillere på egne enheter.
 
 ### Når er første omgang ferdig?
 

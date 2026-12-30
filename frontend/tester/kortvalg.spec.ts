@@ -13,7 +13,7 @@ async function visKort(side: Page, hånd: Kort[], åpne: Kort[] = [], situasjon:
   const toEss = situasjon === 'to ess';
   const minPlass = { id: '1' };
   const annen = { id: '2' };
-  const regler = { kortbytte: bytte, sjanse: true, frivilligOpptak: true, fireLike: true };
+  const regler = { kortbytte: bytte, sjanse: true, frivilligOpptak: true, fireLike: true, spillViderePåToer: false };
   const skjulte = !hånd.length && !åpne.length;
   const rom: Rom = {
     kode: 'ABC123', minPlass, vert: minPlass, minId: 'kari', regler, versjon: 1, steg: 'steg',
@@ -32,7 +32,7 @@ async function visKort(side: Page, hånd: Kort[], åpne: Kort[] = [], situasjon:
           åpne: Object.fromEntries(åpne.map((kort, i) => [i + (toEss ? 2 : 1), kort])), skjultePosisjoner: [1, 2, 3] },
         { plassId: annen, klar: !bytte, antallPåHånden: 3, åpne: {}, skjultePosisjoner: [1, 2, 3] },
       ],
-      valg: { kanBytte: bytte, kanMeldeKlar: bytte, kanSjanse: false, kanTaInn: toEss,
+      valg: { kanBytte: bytte, kanMeldeKlar: bytte, kanSjanse: false, kanTaInn: toEss, måSpilleVidere: false,
         bordkortTilOpptak: toEss ? åpne.map(k => k.id) : [],
         kanSnu: skjulte ? [1, 2, 3] : [], spillbareKort: bytte || toEss ? [] : (hånd.length ? hånd : åpne).map(k => k.id) },
     },

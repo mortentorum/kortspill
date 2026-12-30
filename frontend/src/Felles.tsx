@@ -43,6 +43,7 @@ const husregler = [
   ['sjanse', 'Sjanse', 'Prøv kortet øverst i trekkbunken.'],
   ['frivilligOpptak', 'Frivillig opptak', 'Ta inn bunken selv om du kan spille.'],
   ['fireLike', 'Fire like', 'Fire like på rad fjerner bunken.'],
+  ['spillViderePåToer', 'Spill videre på toer', 'Har du håndkort igjen, må du legge på toeren før du trekker.'],
 ] as const;
 
 export function Husregler({ regler, endre }: { regler: Regler; endre?: (r: Regler) => void }) {
@@ -54,7 +55,7 @@ export function Husregler({ regler, endre }: { regler: Regler; endre?: (r: Regle
 }
 
 export function Regelvalg({ regler, endre }: { regler: Regler; endre?: (r: Regler) => void }) {
-  const tilpasset = Object.keys(standard).some(navn => !regler[navn as keyof Regler]);
+  const tilpasset = husregler.some(([navn]) => regler[navn] !== standard[navn]);
   return <details className="regelvalg"><summary><Ikon navn="regler" />Husregler
     <small>{tilpasset ? 'Tilpasset' : 'Standard'}</small><Ikon navn="ned" /></summary>
     <Husregler regler={regler} endre={endre} /></details>;

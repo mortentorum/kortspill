@@ -136,10 +136,59 @@ class IdiotTest {
     }
 
     @Test
+    void toerKreverNyttUtspillUtenPåfyllMensTierGirPåfyllFørEkstraturen() {
+        leggFra(12, ESS, TO, FIRE, TI, NI, TRE);
+        var parti = start(new Idiotregler(false, true, true, true, true));
+        spill(parti, KARI, 12);
+        spill(parti, OLA, 13);
+        var etterToer = parti.visningFor(OLA);
+        assertThat(etterToer.påTur()).isEqualTo(OLA);
+        assertThat(etterToer.antallIKastebunken()).isEqualTo(2);
+        assertThat(etterToer.hånd()).hasSize(2);
+        assertThat(etterToer.valg().måSpilleVidere()).isTrue();
+        assertThatIllegalArgumentException().isThrownBy(() -> parti.taInn(OLA));
+        assertThatIllegalArgumentException().isThrownBy(() -> parti.taSjansen(OLA));
+        spill(parti, OLA, 15);
+        var etterTier = parti.visningFor(OLA);
+        assertThat(etterTier.påTur()).isEqualTo(OLA);
+        assertThat(etterTier.valg().måSpilleVidere()).isFalse();
+        assertThat(etterTier.hånd()).containsExactly(kort.get(17), kort.get(19), kort.get(20));
+        spill(parti, OLA, 17);
+        assertThat(parti.visningFor(KARI).påTur()).isEqualTo(KARI);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {18, 19, 52})
+    void tomHåndEtterToerGirTurenVidereOgsåNårTrekkbunkenErTom(int antall) {
+        leggFra(12, TO, ESS, TO, TRE, TO);
+        var parti = new Idiot(PLASSER, OLA, new Idiotregler(false, true, true, true, true), kort.subList(0, antall));
+        parti.spill(KARI, parti.visningFor(KARI).valg().spillbareKort());
+        var etter = parti.visningFor(KARI);
+        assertThat(etter.hånd()).containsExactlyElementsOf(kort.subList(18, Math.min(21, antall)));
+        assertThat(etter.påTur()).isEqualTo(OLA);
+        assertThat(etter.antallIKastebunken()).isEqualTo(3);
+        assertThat(parti.visningFor(OLA).valg().måSpilleVidere()).isFalse();
+        spill(parti, OLA, 15);
+    }
+
+    @Test
+    void fireToereGirVanligEkstraturMedPåfyll() {
+        leggFra(12, TO, TO, TO, TRE, TO, FEM);
+        var parti = start(new Idiotregler(false, true, true, true, true));
+        parti.spill(KARI, parti.visningFor(KARI).valg().spillbareKort());
+        spill(parti, OLA, 13);
+        var etter = parti.visningFor(OLA);
+        assertThat(etter.hånd()).hasSize(3);
+        assertThat(etter.antallIKastebunken()).isZero();
+        assertThat(etter.påTur()).isEqualTo(OLA);
+        assertThat(etter.valg().måSpilleVidere()).isFalse();
+    }
+
+    @Test
     void fireLikeKanFordelesPåFlereSpillereOgSlåsAv() {
         leggFra(12, NI, NI, NI, NI);
         for (boolean fireLike : List.of(true, false)) {
-            var parti = start(new Idiotregler(true, true, true, fireLike));
+            var parti = start(new Idiotregler(true, true, true, fireLike, false));
             parti.spill(KARI, List.of(kort.get(12).id(), kort.get(14).id()));
             assertThat(parti.visningFor(KARI).hånd()).contains(kort.get(18), kort.get(19));
             assertThat(parti.visningFor(OLA).likePåRad()).isEqualTo(2);
@@ -187,7 +236,7 @@ class IdiotTest {
     @Test
     void utenFrivilligOpptakMåSpillerenMangleLovligeKortForÅTaInn() {
         leggFra(12, DAME, ESS, FIRE, FEM, NI, SEKS, TRE);
-        var parti = start(new Idiotregler(false, false, false, false));
+        var parti = start(new Idiotregler(false, false, false, false, false));
         assertThatIllegalArgumentException().isThrownBy(() -> parti.bytt(KARI, kort.get(12).id(), 1));
         spill(parti, KARI, 12);
         assertThatIllegalArgumentException().isThrownBy(() -> parti.taSjansen(OLA));
@@ -261,7 +310,7 @@ class IdiotTest {
     private Idiot toEssPåBunken(Verdi sisteBordkort, boolean frivillig) {
         // Med tom trekkbunke kan Kari spille tre tiere, så en åpen treer. Ola rydder med den siste tieren.
         leggFra(6, TRE, KONGE, FEM, FIRE, sisteBordkort, NI, TI, TI, TI, ESS, TI, ESS);
-        var regler = new Idiotregler(false, true, frivillig, true);
+        var regler = new Idiotregler(false, true, frivillig, true, false);
         var parti = new Idiot(PLASSER, OLA, regler, kort.subList(0, 18));
         parti.spill(KARI, List.of(kort.get(12).id(), kort.get(14).id(), kort.get(16).id()));
         spill(parti, KARI, 6);
