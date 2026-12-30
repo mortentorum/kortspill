@@ -124,6 +124,8 @@ Spillmodulen er vanlig Java uten avhengigheter til Quarkus eller WebSocket. Den 
 
 Hvert spill kan ha flere strategier. I Idiot tar `Idiotstrategi` imot én personlig `Idiotvisning` og foreslår ett trekk. Strategien får aldri selve partiet, andres hender eller kortstokken. Spillmotoren kontrollerer også maskinens trekk. Den enkle strategien sparer sterke kort på bordet og spiller lave kort først. Vi kan prøve andre strategier med samme grensesnitt og sammenligne dem på faste utdelinger uten nettklient.
 
+I Boms får `Bomsstrategi` én personlig `Bomsvisning` og velger et `Bomstrekk`. Den enkle strategien følger byttekravene, sparer jokere og prøver å bruke kløver 3 før den blir sittende igjen med kortet alene. [Partitestene](../src/test/java/no/kortspill/spill/boms/BomsPartiTest.java) lar maskinene styre alle plasser uten rom eller nettklient.
+
 En maskin har en vanlig plass og en deltaker-ID, men ingen nettleserøkt eller forbindelse. Bare verten kan legge til og fjerne maskiner før start og mellom partier. Endrer verten antall maskiner etter et parti, går alle fra resultatet til venterommet. En ventende spiller kan overta en maskinplass med «Bytt spiller», også underveis. Maskiner kan være giver. Bare mennesker kan være vert.
 
 Rommet planlegger høyst ett maskintrekk per plass og steg. Kortbytte kan foregå samtidig på flere plasser. Ventetiden og strategiens vurdering skjer utenfor romlåsen. Når forslaget kommer tilbake, sjekker rommet steget, hvem som styrer plassen og om partiet fortsatt pågår. Dermed kan et forsinket trekk aldri brukes etter pause, spillerbytte eller ny utdeling. Når alle mennesker ved bordet er frakoblet, venter maskinene. Maskintrekk forlenger ingen frister for inaktive rom.

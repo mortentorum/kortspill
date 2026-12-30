@@ -33,7 +33,7 @@ class BomsTest {
     }
 
     // Legg ønskede kort først i hver hånd, fra plassen til venstre for giveren.
-    private static List<Kort> stokk(int jokere, String... hender) {
+    static List<Kort> stokk(int jokere, String... hender) {
         var stokk = Testkort.stokket(42, jokere);
         var utdeling = new ArrayList<Kort>(java.util.Collections.nCopies(stokk.size(), null));
         for (int i = 0; i < hender.length; i++) {
