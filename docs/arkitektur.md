@@ -91,6 +91,10 @@ Spillmodulen er vanlig Java uten avhengigheter til Quarkus eller WebSocket. Den 
 
 **Hvem kan handle nå?** La spillet oppgi lovlige handlinger per plass. Et utspill kan kreve én bestemt spiller, mens en meldefase kan vente på flere. Rommet trenger dermed ingen felles regel om at alle spiller etter tur.
 
+### Strategier for maskinspillere
+
+Hvert spill kan ha flere strategier. I Idiot tar `Idiotstrategi` imot én personlig `Idiotvisning` og foreslår ett trekk. Strategien får aldri selve partiet, andres hender eller kortstokken. Spillmotoren kontrollerer også maskinens trekk. Den enkle strategien sparer sterke kort på bordet og spiller lave kort først. Vi kan prøve andre strategier med samme grensesnitt og sammenligne dem på faste utdelinger uten nettklient.
+
 ### Giver og spillerekkefølge
 
 **Verten styrer rommet. Giveren er den som deler ut kortene.** På nett utfører serveren selve utdelingen. Spillet knytter giverrollen til en plass (`plassId`) og bestemmer hvem som kan handle. Verten, giveren og spilleren på tur kan være tre forskjellige personer.

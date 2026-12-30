@@ -1,6 +1,5 @@
 package no.kortspill.spill.idiot;
 
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -20,9 +19,29 @@ import static no.kortspill.spill.idiot.Idiotvisning.Fase.*;
 import static org.assertj.core.api.Assertions.*;
 
 class IdiotPartiTest {
-    // Spill lave kort først og spar spesialkortene. Velg bare ut fra egen visning.
-    private static final List<Verdi> PRIORITET = List.of(TRE, FIRE, FEM, SEKS, SJU, ÅTTE, NI,
-            KNEKT, DAME, KONGE, ESS, TO, TI);
+    private static final Idiotstrategi STRATEGI = new EnkelIdiotstrategi();
+
+    @Test
+    void maskinenSparerSpesialkortPåBordetOgSpillerLaveParFørst() {
+        var plasser = plasser(2);
+        var kort = Testkort.stokket(41);
+        var utdeling = List.of(FIRE, FEM, TRE, TO, TI, TRE);
+        for (int i = 0; i < utdeling.size(); i++) {
+            var verdi = utdeling.get(i);
+            int posisjon = 6 + 2 * i;
+            var valgt = kort.stream().skip(posisjon).filter(k -> k.verdi() == verdi).findFirst().orElseThrow();
+            java.util.Collections.swap(kort, posisjon, kort.indexOf(valgt));
+        }
+        var første = plasser.getFirst();
+        var parti = new Idiot(plasser, plasser.getLast(), Idiotregler.STANDARD, kort);
+        parti.meldKlar(plasser.getLast());
+        for (int i = 0; i < 3; i++) spillTrekk(parti, parti.visningFor(første));
+        var min = parti.visningFor(første);
+        assertThat(min.plasser().getFirst().åpne().values()).extracting(Kort::verdi)
+                .containsExactlyInAnyOrder(TO, TI, FEM);
+        assertThat(STRATEGI.velg(min).kort()).containsExactlyInAnyOrderElementsOf(
+                min.hånd().stream().filter(k -> k.verdi() == TRE).map(Kort::id).toList());
+    }
 
     @Test
     void sisteSkjulteKortPåTomBunkeAvslutterPartietForBegge() {
@@ -64,9 +83,11 @@ class IdiotPartiTest {
             var alle = Set.copyOf(kort);
             if (regler.kortbytte()) {
                 for (var plass : plasser) {
-                    parti.bytt(plass, parti.visningFor(plass).hånd().getFirst().id(), 2);
-                    kontrollerKort(parti, alle);
-                    parti.meldKlar(plass);
+                    for (int i = 0; parti.visningFor(plass).valg().kanBytte(); i++) {
+                        assertThat(i).isLessThan(4);
+                        spillTrekk(parti, parti.visningFor(plass));
+                        kontrollerKort(parti, alle);
+                    }
                 }
             }
             var bord = parti.visningFor(giver);
@@ -190,21 +211,14 @@ class IdiotPartiTest {
 
     private static void spillTrekk(Idiot parti, Idiotvisning min) {
         var plass = min.minPlass();
-        var valg = min.valg();
-        if (!valg.spillbareKort().isEmpty()) {
-            var egne = min.plasser().stream().filter(p -> p.plassId().equals(plass)).findFirst().orElseThrow();
-            var kilde = min.hånd().isEmpty() ? egne.åpne().values() : min.hånd();
-            var lavest = kilde.stream().filter(k -> valg.spillbareKort().contains(k.id()))
-                    .min(Comparator.comparingInt(k -> PRIORITET.indexOf(k.verdi()))).orElseThrow();
-            var utspill = kilde.stream().filter(k -> k.verdi() == lavest.verdi()).map(Kort::id).toList();
-            parti.spill(plass, utspill);
-        } else if (!valg.kanSnu().isEmpty()) {
-            parti.snu(plass, valg.kanSnu().getFirst());
-        } else if (valg.kanSjanse()) {
-            parti.taSjansen(plass);
-        } else {
-            assertThat(valg.kanTaInn()).isTrue();
-            parti.taInn(plass);
+        var trekk = STRATEGI.velg(min);
+        switch (trekk.type()) {
+            case BYTT -> parti.bytt(plass, trekk.kort().getFirst(), trekk.posisjon());
+            case KLAR -> parti.meldKlar(plass);
+            case SPILL -> parti.spill(plass, trekk.kort());
+            case SNU -> parti.snu(plass, trekk.posisjon());
+            case SJANSE -> parti.taSjansen(plass);
+            case TA_INN -> parti.taInn(plass);
         }
     }
 
