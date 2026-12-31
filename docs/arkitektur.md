@@ -72,6 +72,20 @@ Rommet har et valgt spill. Hvert parti har ett fast spill og ett låst regelsett
 - Boms har en egen status `RUNDE_FERDIG`. Verten kan velge `NESTE_RUNDE` med samme plasser og regler eller `AVSLUTT` for å gå tilbake til venterommet. Ved kortbytte fornyes bare steget til spilleren som leverte sitt valg, frem til siste valg utløser det samlede byttet. Da får alle nye steg. `SPILL` sender kort-ID-er og `jokerverdi` når alle valgte kort er jokere. `PASS` og `BYTT` behandles i samme kø som maskinens trekk.
 - I `frontend/src/rom.ts` avgjør `spillId` om klienten mottar `Idiotrom` eller `Bomsrom`. De deler romdata og kortvisning, og har egne regler, spillervisninger og bord. Nettklienten leser `docs/spilleregler/<spillId>.md` ved bygging både for panelet ved bordet og for direkte besøk på `/spilleregler/<spillId>`.
 
+### Gjenbruk i nye spill
+
+Bygg et nytt bord av de felles delene nedenfor. Bruk [designdokumentet](design.md) til å avklare hva spilleren skal kjenne igjen og hvilke deler av bordet som må tilpasses.
+
+| Del | Gjenbruk | Spillet bestemmer |
+| --- | --- | --- |
+| Rom og navigasjon | [Bordsiden](../frontend/src/hoved.tsx), [rompanelet](../frontend/src/Rompanel.tsx), [chatten](../frontend/src/Romchat.tsx) og [felles paneler og ikoner](../frontend/src/Felles.tsx) | Logo, beskrivelse, husregler, regeltekst og innholdet i hver spillfase |
+| Kort og handlinger | [Kortvisning](../frontend/src/Kortvisning.tsx), [kortkontroll](../frontend/src/Kortkontroll.tsx) og turtekst i `Felles.tsx` | Sortering, utvalg, mål for drag og hvilke handlinger som kan bekreftes |
+| Utseende | [Grunnstiler](../frontend/src/stil.css) og [bordstiler](../frontend/src/bord.css) | Plassering av motspillere, bunker og stikk, egne rollemerker og resultatvisning |
+
+Når to spill bruker samme visning eller oppførsel, trekk den ut i en felles komponent eller funksjon før du kopierer den videre. Givermerket i [Idiot](../frontend/src/Spillebord.tsx) og [Boms](../frontend/src/Bomsbord.tsx) er et eksempel. Spillet oppgir hvem som deler ut. Merket kan tegnes på samme måte overalt.
+
+Velg spillspesifikt innhold med `spillId` på ett sted per valg. Når et tredje spill legges til, samle navn, beskrivelse, logo og standardvalg i et typet oppslag i nettklienten. La [logoviften](../frontend/src/Kortvifte.tsx) få motivet fra oppslaget i stedet for flere ja/nei-flagg. Bruk samme oppslag på forsiden, ved opprettelse og ved spillbytte. Serverens spillregister avgjør hvilke spill som er tilgjengelige.
+
 ### Felles kortkontroll i nettklienten
 
 Spillene bruker samme kortvisning, turtekst og gullramme. [Kortkontroll.tsx](../frontend/src/Kortkontroll.tsx) samler håndkort, vifte, siderulling, dobbeltklikk, dobbelttrykk og dra-og-slipp. [Bordstilene](../frontend/src/bord.css) gir felles markering av kortvalg og slippsted. Endringer i disse modulene gjelder alle spill som bruker dem.
@@ -116,7 +130,7 @@ Spillmodulen er vanlig Java uten avhengigheter til Quarkus eller WebSocket. Den 
 
 - **[Idiot](https://www.kortspillguiden.no/spill/idiot/)** har håndkort, åpne bordkort og skjulte bordkort. Når Ola velger det midterste skjulte kortet, sender mobilen bare posisjonen. Selv Ola får først vite verdien når serveren snur kortet.
 
-- **[Boms](spilleregler/boms.md)** bruker plasseringene fra forrige runde til å bestemme giver, kortbytte og første utspill. [Planen for Boms](utviklingsplan.md#omgang-3--spillvalg-og-boms) beskriver reglene vi skal teste.
+- **[Boms](spilleregler/boms.md)** bruker plasseringene fra forrige runde til å bestemme giver, kortbytte og første utspill. [Planen for Boms](utviklingsplan.md#omgang-3--spillvalg-og-boms) beskriver hvordan vi testet spillet.
 
 - **[Selbuvist](https://kortregler.no/selbuvist)** kan la alle melde stikk i skjul og vise meldingene samlet. Verten kan velge antall runder innenfor det spillet tillater.
 

@@ -19,9 +19,11 @@ Les [arkitekturen](docs/arkitektur.md) før du endrer spillmodellen, rom eller n
 
 ## Felles kortbord
 
+- Les [designdokumentet](docs/design.md) før du lager eller endrer et bord. Ved nye spill, beskriv først hva som kan gjenbrukes fra [nettklienten](docs/arkitektur.md#gjenbruk-i-nye-spill) og hva spillereglene krever av egne løsninger.
+- Bruk eksisterende komponenter og stiler for rom, paneler, knapper, kort og status. Trenger flere spill samme endring, gjør den på ett sted. Avgrens egne stiler til spillets bord.
 - Gi samme handling samme kontroll og uttrykk i alle spill når reglene tillater det. Gjenbruk [kortkontrollen](frontend/src/Kortkontroll.tsx), håndviften, turteksten og gullrammen. Unngå egne kopier av trykk, dobbelttrykk, dra-og-slipp og siderulling.
 - La hvert spill bestemme hvilke kort som velges sammen, hva som er et komplett trekk og hvor kort kan slippes. Behold valg med tastatur og en knapp for å bekrefte trekket.
-- Beskriv nødvendige avvik i [designdokumentet](docs/design.md). Når felles kontroller endres, prøv alle berørte spill med både mus og berøring.
+- Beskriv nødvendige avvik og grunnen til dem i designdokumentet. Følg [sjekklisten for kortbord](docs/design.md#sjekkliste-for-kortbord) ved nye spill og endringer i felles kontroller. Prøv alle berørte spill.
 
 ## Kontroll ved endringer
 

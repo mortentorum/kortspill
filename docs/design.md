@@ -1,10 +1,22 @@
 # Kortbordene
 
+## Felles uttrykk
+
+Hvert spill har sitt eget motiv i kortviften. Bruk samme logo på forsiden, i skjemaet for å opprette rom og ved spillbytte. Behold plasseringen av regler, kortfarger, rom og chat når gruppen bytter spill.
+
+Den grønne filten har en svak tekstur som gir kontrast til de lyse kortene og panelene. Skrifttypene Fraunces og DM Sans leveres sammen med nettsiden. Kortbaksidene er kongeblå med lys kant og rutemønster. Fargeknappen veksler mellom to og fire kortfarger. Sortene har også hvert sitt symbol.
+
+Egen hånd og handlingsknappene ligger nederst på stående mobil og til høyre på liggende mobil. Bruk gull på hovedknappen og skriv hva den gjør, for eksempel «Spill 2 kort». Bordflaten gir plass til det som er viktig i spillet, som åpne bordkort i Idiot eller siste utspill og antall like på rad i Boms.
+
+«G» viser giveren. En gullramme markerer spilleren som har tur. Bruk «Din tur», «Olgas tur» eller «Venter på Olga» i turteksten. Unngå en ekstra «På tur» under navnet. Når flere velger samtidig, vis hva du selv skal gjøre og om valget er levert.
+
 ## Felles kontroller
 
-En gullramme viser hvem som har tur. Har du to eller tre kort, ligger de i en lett bøyd vifte. Store hender kan rulles sidelengs. Trykk for å velge kort, og trykk på et valgt kort for å ta det ut av gruppen. Bekreft med knappen, dobbelttrykk på et kort eller dra utvalget til bunken. Med mus kan du dobbeltklikke. Slipper du utenfor, beholder du utvalget.
+To eller tre håndkort ligger i en lett bøyd vifte. Store hender kan rulles sidelengs uten at resten av bordet flytter seg. Trykk for å velge kort, og trykk på et valgt kort for å ta det ut av gruppen. Bekreft med knappen, dobbelttrykk på et kort eller dra utvalget til bunken. Med mus kan du dobbeltklikke. Slipper du utenfor, beholder du utvalget.
 
 Bruk Tab og Enter eller mellomrom for å velge med tastatur. Regler åpnes over bordet og kan lukkes med Escape. Valgte kort blir stående mens du leser.
+
+Korte bevegelser viser hvilke kort som velges og når et kort lander på bunken. Når enheten ber om redusert bevegelse, slås overgangene av. Haken og teksten beskriver fortsatt hva som skjer.
 
 ## Boms
 
@@ -24,7 +36,7 @@ Begge settene har samme filnavn per rolle. For å bytte fra [tronene](../fronten
 
 Målet er at du med ett blikk ser hvem som har tur, hva som ligger øverst i kastebunken og hvilke kort de andre har på bordet. [Spillereglene](spilleregler/idiot.md) beskriver hvilke valg du kan gjøre.
 
-## Bordet sett fra din plass
+### Bordet sett fra din plass
 
 Du sitter alltid nederst ved bordet. Ved fem spillere sitter den neste til venstre for deg. Følg pilene opp til venstre, over til høyre og ned langs høyre side. Trekkbunken og kastebunken ligger i midten. Du kan se alle tolv åpne motspillerkortene samtidig, også på en liten mobil.
 
@@ -34,7 +46,7 @@ Brikken «G» viser hvem som er giver. Den lille blå kortviften ved navnet vise
 
 «Dine bordkort» ligger på filten. Et øye ved overskriften viser at du har åpne kort der. «Din hånd» har et låssymbol og en mørkere bakgrunn. Bare du ser disse kortene. Her ser du også hvem som har tur, siste trekk og hva du kan gjøre.
 
-## Velge og spille kort
+### Velge og spille kort
 
 - Ved kortbytte velger du ett håndkort og ett åpent bordkort i valgfri rekkefølge. Bekreft med «Bytt kort» eller dra kortene direkte mellom hånd og bord. Dra et åpent kort over et annet for å bytte plass på dem. Hånden sorteres automatisk. Du kan gjøre flere bytter før du velger «Jeg er klar».
 - Kort du kan spille, har en lys kant. Trykk på ett kort for å velge alle spillbare kort med samme verdi. De løftes og får en hake. Trykk på et enkeltkort for å velge det bort eller legge det til igjen. En annen verdi erstatter utvalget. Ved tom trekkbunke kan like åpne bordkort bli med når du spiller de siste håndkortene. Velger du bort et håndkort, blir bordkortene liggende. Knappen viser hvor mange kort du spiller.
@@ -42,13 +54,9 @@ Brikken «G» viser hvem som er giver. Den lille blå kortviften ved navnet vise
 - Når du velger åpne bordkort som er for lave, viser knappen hvor mange du tar med i tillegg til bunken. «Bare bunken» lar alle bordkortene ligge.
 - Velg et skjult kort og trykk «Snu kort», eller dobbelttrykk på det skjulte kortet. Siste trekk beskriver kortet og om bunken ble tatt inn eller fjernet. Det siste trekket vises også ved sluttresultatet.
 
-## Størrelse og uttrykk
+### Størrelse og uttrykk
 
-Den grønne bakgrunnen har en svak tekstur. Lyse kort, mørke tall og røde symboler gir kontrast mot bordet. Fargeknappen veksler mellom to og fire kortfarger. Sortene har også hvert sitt symbol. Skrifttypene Fraunces og DM Sans leveres sammen med nettsiden.
-
-Kortbaksidene er kongeblå med lys kant og rutemønster. Bordkortene viser verdien og symbolet midt på kortet. Håndkortene viser dem i hjørnene. To eller tre håndkort ligger i en svak vifte. Flere kort ligger på en rett rad og overlapper når det trengs. Store hender kan rulles sidelengs uten at resten av bordet flytter seg. I liggende mobilformat står hele bordet til venstre, mens hånden og knappene står til høyre.
-
-Korte bevegelser viser hvilke kort som velges og når et kort lander på bunken. Når enheten ber om redusert bevegelse, slås overgangene av. Haken og teksten beskriver fortsatt hva som skjer.
+Bordkortene viser verdien og symbolet midt på kortet. Håndkortene viser dem i hjørnene. Med flere enn tre håndkort ligger kortene på en rett rad og overlapper når det trengs.
 
 ## Invitasjoner og chat
 
@@ -56,6 +64,9 @@ I venterommet kan du kopiere romkoden eller lenken og vise QR-koden i et eget pa
 
 Knappen med to personer åpner «Rom og spillere». Den gir tilgang til invitasjonen også etter spillstart. Verten ser en gullprikk når noen venter på plass. På små skjermer står knappene for å kopiere lenken og vise QR-koden på samme linje i venterommet. Da kan verten se startknappen også med fem spillere på en skjerm på 320 × 568 piksler med vanlige navnelengder.
 
-## Videre utprøving
+## Sjekkliste for kortbord
 
-[Nettlesertestene](../frontend/tester/idiot.spec.ts) bruker Chromium med egne nettleserøkter, berøring og ulike skjermstørrelser. Ved utprøving på fysiske telefoner bør vi særlig vurdere lesbarheten av små kort, hvor lett det er å treffe riktig kort i en stor hånd, og om knappene er innen rekkevidde når nettleserens verktøylinje er synlig.
+- Sammenlign det nye eller endrede bordet med et annet spill på skrivebord og på mobil i 320 × 568 og 844 × 390. Bruk fullt bord, lange navn og stor hånd. Sjekk at du ser hvem som har tur, hva som ligger på bordet og hva du kan gjøre uten å rulle hele siden.
+- Prøv samme utspill med knapp, tastatur, dobbeltklikk, dobbelttrykk og drag der spillet tillater det. Kontroller i [nettlesertestene](../frontend/tester) at hvert forsøk sender riktig trekk én gang. Bruk [de felles berøringsbevegelsene](../frontend/tester/kortbevegelser.ts).
+- Velg kort, avbryt et drag og åpne og lukk chat eller regler. Utvalget skal bestå så lenge steget er det samme. Bytt spill i samme rom og sjekk at kortvalg og spillspesifikke stiler fra forrige bord er borte.
+- Sjekk lesbarhet med to og fire kortfarger, synlig tastaturfokus og redusert bevegelse. På en fysisk telefon bør du også prøve å treffe kortene og nå knappene med nettleserens verktøylinje synlig.
