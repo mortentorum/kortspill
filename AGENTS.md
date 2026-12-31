@@ -7,7 +7,7 @@ Les [arkitekturen](docs/arkitektur.md) før du endrer spillmodellen, rom eller n
 - Bruk norsk bokmål i grensesnitt, dokumentasjon, kommentarer, testnavn, feilmeldinger og navn vi velger selv. Behold navn som er gitt av eksterne verktøy og biblioteker.
 - Skriv regelteksten slik at nye spillere kan skrive den ut og spille med en vanlig kortstokk uten tilgang til nettsiden. Bruk «giver» om den som deler ut, og beskriv rekkefølgen rundt bordet. Hold veiledning om knapper, menyer og rom utenfor regelteksten.
 - Hold prosjektet selvstendig. Bygg og tester skal fungere fra en ren utsjekk.
-- Koden kan bli offentlig. Hold personlige filstier, private adresser, nøkler, øktdata og lokale innstillinger utenfor Git.
+- Koden er offentlig. Hold personlige filstier, private adresser, nøkler, øktdata og lokale innstillinger utenfor Git.
 
 ## Spill og rom
 

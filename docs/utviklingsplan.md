@@ -50,7 +50,7 @@ Skriv reglene i `docs/spilleregler/<spill>.md` når spillet utvikles. La nettkli
 - [Nettlesertestene](../frontend/tester/idiot.spec.ts) prøver et fullt bord med en ekstra økt, nye deltakere mellom partier og chat med et valgt kort på mobil. [WebKit-testen](../frontend/tester/nettlesere.spec.ts) bruker berøring og 390 × 844 piksler. [Invitasjonstesten](../frontend/tester/invitasjon.spec.ts) leser pikslene i QR-koden.
 - En lokal HTTPS-mellomtjener med midlertidig sertifikat videresendte til to ulike interne porter etter tur. Med fem spillere virket WSS, sikre informasjonskapsler, chat, gjenoppkobling og trekk på begge portene. En ren Git-kopi ble bygget med `npm ci`, `npm run build` og `./mvnw verify`. Alle 39 Java-tester og 16 nettlesertester (`npm test`) besto i den rene kopien.
 - [Manuell publisering](deploy.md) er prøvd med en isolert Ubuntu-maskin, Caddy og systemd. Manuell tilbakeføring, feil versjon, uteblitt HTTPS-bekreftelse og lagring av fem utgaver er kontrollert.
-- GitHub Actions publiserte `aa8960e` til produksjon. Vi bekreftet versjonen over HTTPS og prøvde QR-invitasjon, gjenoppkobling og maskintrekk over WSS ved et bord med fem spillere.
+- Vi publiserte Idiot med maskinspillere via GitHub Actions. Vi bekreftet versjonen over HTTPS og prøvde QR-invitasjon, gjenoppkobling og maskintrekk over WSS ved et bord med fem spillere.
 
 ### Testplan for mobil og datamaskin
 
@@ -83,7 +83,7 @@ Skriv reglene i `docs/spilleregler/<spill>.md` når spillet utvikles. La nettkli
 
 ## Omgang 3 – Spillvalg og Boms
 
-**Boms 1.0 er testet og godkjent i produksjon.** Punkt 3.1–3.7 er fullført. Taggen `boms-v1.0` peker på den godkjente versjonen (`797f391`).
+**Boms 1.0 er testet og godkjent i produksjon.** Punkt 3.1–3.7 er fullført. Taggen `boms-v1.0` peker på den godkjente versjonen.
 
 Boms kan spilles i nettleseren med venner og maskinspillere. [Reglene](spilleregler/boms.md) tar utgangspunkt i [den norske varianten av Presidenten](https://no.wikipedia.org/wiki/Presidenten_%28kortspill%29#Norske_regler). Spilleren til venstre for giveren åpner første runde fritt. Fra andre runde deler bomsen ut og begynner.
 
