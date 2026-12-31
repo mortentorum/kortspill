@@ -83,7 +83,9 @@ Skriv reglene i `docs/spilleregler/<spill>.md` når spillet utvikles. La nettkli
 
 ## Omgang 3 – Spillvalg og Boms
 
-**Boms er spillbart i nettleseren med venner og maskinspillere.** [Reglene](spilleregler/boms.md) tar utgangspunkt i [den norske varianten av Presidenten](https://no.wikipedia.org/wiki/Presidenten_%28kortspill%29#Norske_regler). Spilleren til venstre for giveren åpner første runde fritt. Fra andre runde deler bomsen ut og begynner.
+**Boms 1.0 er testet og godkjent i produksjon.** Punkt 3.1–3.7 er fullført. Taggen `boms-v1.0` peker på den godkjente versjonen (`797f391`).
+
+Boms kan spilles i nettleseren med venner og maskinspillere. [Reglene](spilleregler/boms.md) tar utgangspunkt i [den norske varianten av Presidenten](https://no.wikipedia.org/wiki/Presidenten_%28kortspill%29#Norske_regler). Spilleren til venstre for giveren åpner første runde fritt. Fra andre runde deler bomsen ut og begynner.
 
 ### Rekkefølge
 
@@ -95,7 +97,7 @@ Skriv reglene i `docs/spilleregler/<spill>.md` når spillet utvikles. La nettkli
 - [x] **3.6 Prøv mobilbordet.** Start med fem plasser. Vurder seks hvis fem motspillere med lange navn, kortantall, pass, giver og tur er lesbare sammen med bunken, egen hånd og handlingene på 320 × 568 og 844 × 390. Prøv også en hånd med 28 kort ved to spillere, tre jokere og full utdeling.
 - [x] **3.7 Bytt spill i samme rom.** Velg en logo på forsiden, bytt spill i skjemaet og opprett rom. Prøv Idiot → Boms → Idiot med samme lenke. Kontroller chat, plasser, venteliste og egne regelvalg for hvert spill. Avvis bytte under spill og pause. Kontroller at gamle trekk og resultater ikke følger med.
 
-**Kontroll av 3.1 og 3.3.** [Regeltestene](../src/test/java/no/kortspill/spill/boms/BomsTest.java) bruker en digital kortstokk med faste utdelinger. I to sammenhengende runder blir Kari og Ola president og boms én gang hver. Testene dekker også eksemplene nedenfor, hemmelige bytter og avviste trekk. Alle 77 Java-tester og 46 nettlesertester besto. En fysisk spilltest gjenstår.
+**Kontroll av 3.1 og 3.3.** [Regeltestene](../src/test/java/no/kortspill/spill/boms/BomsTest.java) bruker en digital kortstokk med faste utdelinger. I to sammenhengende runder blir Kari og Ola president og boms én gang hver. Testene dekker også eksemplene nedenfor, hemmelige bytter og avviste trekk. Alle 77 Java-tester og 46 nettlesertester besto.
 
 **Kontroll av 3.2.** Nettklienten bygget med streng typekontroll. Alle 60 Java-tester og 46 nettlesertester besto. Fire nettlesertester måtte kjøres på nytt etter at mange lokale tilkoblinger traff grensen for forsøk per minutt.
 
