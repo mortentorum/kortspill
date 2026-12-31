@@ -1,16 +1,17 @@
 .spillebord.bomsbord { grid-template-rows: 1fr auto; align-items: stretch; }
-.bomsfilt { display: grid; grid-template-rows: auto auto 1fr; min-width: 0; text-align: center; }
+.bomsfilt { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr;
+  container-type: inline-size; text-align: center; }
 .bomsfilt header, .bomsplasser { width: min(96%, 890px); margin: auto; display: flex; align-items: center; }
 .bomsfilt header { justify-content: space-between; border-top: 1px solid #ffe6bc38; color: var(--gull); font-weight: 650; }
 .bomsplasser { justify-content: center; gap: min(1vw, 12px); padding-top: var(--mellom); }
-.bomsplass { width: min(100%, 180px); min-width: 0; padding: 10px 4px 7px; border: 1px solid transparent; border-radius: 18px; }
+.bomsplass { width: min(100%, 220px); min-width: 0; padding: 10px 4px 7px; border: 1px solid transparent; border-radius: 18px; }
 .bomsplass.aktiv { background: #01281e65; border-color: var(--gull); color: var(--gull); }
 .bomsplass small { display: block; min-height: 1.35em; }
 .rollemerke { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; }
 .rollemerke img { width: 26px; height: 26px; }
 :is(.bomsplass, .bomstur) .rollemerke img { filter: drop-shadow(0 0 .6px #fff5d6) drop-shadow(0 1px 1px #092821); }
 .bomstur .rollemerke img, .tegnforklaring img { width: 22px; height: 22px; }
-.bomsplass.ute { opacity: .67; }
+.bomsplass.ute { opacity: .78; }
 .liten-vifte { --bredde: var(--mot); position: relative; display: grid; place-items: center;
   height: calc(var(--bredde) * 1.5); margin-bottom: 8px; }
 .liten-vifte .kort { grid-area: 1 / 1; transform-origin: 50% 95%; }
@@ -19,7 +20,8 @@
 .liten-vifte b { position: absolute; bottom: -4px; background: #0b322a; border: 1px solid #d4b072;
   padding: 1px 6px; border-radius: 16px; font-size: .8rem; color: var(--krem); }
 .bomsnavn { display: flex; justify-content: center; align-items: center; gap: 5px; }
-.bomsnavn strong { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.bomsnavn strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  overflow: hidden; overflow-wrap: anywhere; line-height: 1.15; }
 .bomsnavn svg { flex: none; width: 17px; }
 .bomsbunke { align-self: center; justify-self: center; position: relative; width: min(93%, 535px);
   display: grid; justify-items: center; gap: var(--mellom); padding: 3svh 14px; margin-block: 1svh;
@@ -40,9 +42,11 @@
 .bomstur h2 { color: var(--gull); font-size: clamp(1.2rem, 3svh, 1.8rem); }
 .bomstur span, .bomstur p { font-size: .9rem; }
 .bomstur p { grid-column: 1 / -1; }
+.bomstur h2:has(strong) { grid-column: 1 / -1; }
+.bomstur h2:has(strong) ~ p { grid-area: 2 / 1; }
 .bomstur .fare { color: #ffcd9d; font-weight: 700; }
 .bomshånd .handlinger label { font-size: .88rem; }
-.bomshånd .handlinger select { margin-left: 6px; }
+.bomshånd .handlinger select { margin-left: 6px; min-height: 44px; }
 .bomshånd .kortvalg[aria-pressed=true] { box-shadow: 0 3px 18px #e7ae4d5c; }
 .bomshånd .kortvalg[aria-pressed=true] > .kort { background: #ffe3a4; }
 .bomsresultat { overflow-wrap: anywhere; }
@@ -71,7 +75,9 @@ dialog .bomstall { padding: 14px; }
 @media (max-height: 650px) {
   .bomsfilt header .lenke { min-height: 34px; }
   .bomsplasser { padding: 0; }
-  .bomsbunke { padding-block: 12px; gap: 4px; }
+  .bomsbunke { padding: 7px 8px; gap: 4px; border-radius: 45% / 32%; }
+  .bomsbunke p, .bomsbunke small { max-width: 94%; }
+  .utlagte { --bredde: clamp(40px, 8svh, 48px); }
   .bomsplass { padding-block: 4px; }
   .liten-vifte { --bredde: 25px; }
   .liten-vifte b { font-size: .7rem; }
@@ -79,7 +85,28 @@ dialog .bomstall { padding: 14px; }
 @media (orientation: landscape) and (max-height: 540px) {
   .spillebord.bomsbord { grid-template-rows: auto; }
   .bomsbord .bomshånd { grid-area: 1 / 2; }
-  .bomsbunke { padding-block: 8px; }
+}
+
+/* Fire motspillere får to plasser per rad på smale bord. */
+@container (max-width: 540px) {
+  .bomsplasser:has(> :nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 3px;
+
+    .bomsplass {
+      position: relative; display: grid; grid-template-columns: 15cqw minmax(0, 1fr);
+      align-content: center; padding: 3px 1px; border-radius: 12px; width: 100%; text-align: left;
+    }
+    .liten-vifte { grid-area: 1 / 1 / 3; align-self: center; --bredde: clamp(20px, 6.5cqw, 30px); }
+    .bomsnavn { font-size: clamp(.75rem, 3.8cqw, .875rem); justify-content: start; }
+    .giver { position: absolute; left: 0; top: 0; }
+    small { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
+  }
+}
+@media (max-height: 355px) {
+  .bomsplass .rollemerke img { width: 19px; height: 19px; }
 }
 
 /* To rader på høye mobiler, med minst 44 piksler å trykke på per kort. */

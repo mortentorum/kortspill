@@ -1,6 +1,7 @@
 import { brukMobil, dobbelttrykk, draMedFinger } from './kortbevegelser';
 import { expect, test, type Page } from '@playwright/test';
 import { kløverTre, standardBoms } from '../src/boms';
+import type { Kort } from '../src/Kortvisning';
 import type { Bomsrom, Handling } from '../src/rom';
 
 function følgRom(side: Page) {
@@ -319,8 +320,32 @@ test.describe('Dra kort i Boms på mobil', () => {
   });
 });
 
+const mobilskjermer = [{ width: 320, height: 568 }, { width: 844, height: 390 }];
+
+async function sjekkMobilbord(side: Page) {
+  await side.evaluate(() => document.fonts.ready);
+  const { width, height } = side.viewportSize()!;
+  const mål = await side.evaluate(() => {
+    const område = (velger: string) => document.querySelector(velger)!.getBoundingClientRect();
+    const plasser = område('.bomsplasser');
+    const bunke = område('.bomsbunke');
+    const hånd = område('.bomshånd');
+    return {
+      bredde: document.documentElement.scrollWidth, høyde: document.documentElement.scrollHeight,
+      mellomrom: bunke.top - plasser.bottom,
+      klaring: Math.max(hånd.top - bunke.bottom, hånd.left - Math.max(plasser.right, bunke.right)),
+    };
+  });
+  expect(mål.bredde).toBeLessThanOrEqual(width);
+  expect(mål.høyde).toBeLessThanOrEqual(height);
+  expect(mål.mellomrom).toBeGreaterThanOrEqual(0);
+  expect(mål.klaring).toBeGreaterThanOrEqual(0);
+  await expect(side.getByText('Resultater')).toBeInViewport({ ratio: 1 });
+  await expect(side.locator('.hånd')).toBeInViewport({ ratio: 1 });
+}
+
 for (const nettlesertype of ['chromium', 'webkit'] as const) {
-  test.describe('Kortvifte i Boms i ' + nettlesertype, () => {
+  test.describe('Mobilbord i Boms i ' + nettlesertype, () => {
     brukMobil(nettlesertype);
     test('Tre kort ligger i vifte og dobbelttrykk spiller kløver 3', async ({ page }) => {
       const { sendt } = await visBomsbord(page);
@@ -328,6 +353,100 @@ for (const nettlesertype of ['chromium', 'webkit'] as const) {
       await expect(tre).toHaveCSS('rotate', '7deg');
       await dobbelttrykk(tre);
       await expect.poll(() => sendt).toMatchObject([{ type: 'SPILL', kort: ['tre'] }]);
+    });
+
+    test('Fem plasser med lange navn, giver, pass, tur og tre kort i bunken', async ({ page }) => {
+      const { rom, oppdater } = await visBomsbord(page);
+      const spill = rom.spill!;
+      const navn = ['Hanne Kristine Gundersen', 'Ole Andreas Fredriksen', 'Marianne Kristoffersen', 'Kristian Aleksandersen'];
+      const roller = ['BOMS', 'PRESIDENT', 'VISEBOMS', 'NØYTRAL'] as const;
+      rom.deltakere = [rom.deltakere[0], ...navn.map((navn, i) => ({
+        ...rom.deltakere[1], navn, plass: { id: String(i + 2) }, deltakerId: 'spiller' + i,
+      }))];
+      spill.runde = 2;
+      spill.plasser = rom.deltakere.map(({ plass }, i) => ({
+        ...spill.plasser[0], plassId: plass, rolle: i ? roller[i - 1] : 'VISEPRESIDENT',
+        antallPåHånden: 10 - i, passet: i >= 3,
+      }));
+      const kort = (verdi: Kort['verdi'], i: number): Kort => verdi === 'JOKER' ?
+        { id: 'joker', verdi, sort: null } : { id: verdi + i, verdi, sort: i % 2 ? 'SPAR' : 'HJERTER' };
+      spill.hånd = (['FIRE','FEM','SEKS','SJU','ÅTTE','TI','KNEKT','ESS','ESS','JOKER'] as const).map(kort);
+      spill.topp = { plass: rom.deltakere[2].plass, verdi: 'NI', likePåRad: 3,
+        kort: [kort('NI', 0), kort('NI', 1), { id: 'ni', verdi: 'NI', sort: 'RUTER' }] };
+      rom.sisteTrekk = { plass: rom.deltakere[4].plass, type: 'PASS' };
+      for (const skjerm of mobilskjermer) {
+        await page.setViewportSize(skjerm);
+        spill.påTur = spill.giver;
+        spill.utspill = [];
+        oppdater();
+        await expect(page.locator('.bomsplass.aktiv .giver')).toBeVisible();
+        await expect(page.locator('.bomsnavn strong')).toHaveText(navn);
+        await expect(page.locator('.liten-vifte b')).toHaveText(['9', '8', '7', '6']);
+        await expect(page.locator('.bomsplass small').filter({ hasText: 'Pass' })).toHaveCount(2);
+        await sjekkMobilbord(page);
+        // Chromium kan runde høyden på to tekstlinjer én piksel opp.
+        const avkortet = await page.locator('.bomsnavn strong').evaluateAll(felt => felt
+          .filter(f => f.scrollHeight > f.clientHeight + 1 || f.scrollWidth > f.clientWidth)
+          .map(f => f.textContent));
+        expect(avkortet).toEqual([]);
+        spill.påTur = rom.minPlass;
+        spill.utspill = [{ verdi: 'ESS', antall: 3 }];
+        oppdater();
+        await expect(page.locator('.utlagte .kort')).toHaveCount(3);
+        await expect(page.locator('.handlinger')).toBeInViewport({ ratio: 1 });
+        await sjekkMobilbord(page);
+      }
+      await page.setViewportSize(mobilskjermer[0]);
+      spill.fase = 'KORTBYTTE';
+      spill.topp = null;
+      spill.påTur = null;
+      spill.utspill = [];
+      spill.plasser.forEach((plass, i) => {
+        plass.passet = false;
+        plass.venterPåBytte = i > 0 && plass.rolle !== 'NØYTRAL';
+      });
+      oppdater();
+      await expect(page.locator('.bomsbunke')).toContainText('Venter på 3 spillere');
+      await expect(page.locator('.bomsplass small').filter({ hasText: 'Velger kort' })).toHaveCount(3);
+      await sjekkMobilbord(page);
+    });
+
+    test('Full utdeling med tre jokere gir en rullbar hånd på 28 kort', async ({ page }) => {
+      const gjest = await page.context().browser()!.newPage({ isMobile: true, hasTouch: true });
+      const vertensRom = følgRom(page);
+      const gjestensRom = følgRom(gjest);
+      await page.goto('/spill/boms');
+      await page.locator('summary').click();
+      await page.getByLabel('Antall jokere').selectOption('3');
+      await page.getByRole('switch', { name: /13 kort/ }).uncheck();
+      await opprett(page, 'Kari');
+      await gjest.goto(page.url());
+      await opprett(gjest, 'Ola');
+      await page.getByText('Start spillet').click();
+      for (const side of [page, gjest]) await side.locator('.bomshånd').waitFor();
+      const hender = [vertensRom().spill!.hånd, gjestensRom().spill!.hånd];
+      expect(hender.flat().filter(k => k.verdi === 'JOKER')).toHaveLength(3);
+      const først = hender[0].length === 28 ? page : gjest;
+      const hånd = først.locator('.hånd.aktiv');
+      const kort = hånd.locator('.kortvalg');
+      await expect(kort).toHaveCount(28);
+      await expect(først.locator('.liten-vifte b')).toHaveText('27');
+      for (const skjerm of mobilskjermer) {
+        await først.setViewportSize(skjerm);
+        await expect(hånd).toHaveClass(/rullbar/);
+        await kort.first().scrollIntoViewIfNeeded();
+        await expect(kort.first()).toBeInViewport();
+        await kort.last().scrollIntoViewIfNeeded();
+        await expect(kort.last()).toBeInViewport();
+        expect(await hånd.evaluate(rad => rad.scrollLeft)).toBeGreaterThan(0);
+        await sjekkMobilbord(først);
+      }
+      await kort.last().tap();
+      await expect(kort.last()).toHaveAttribute('aria-pressed', 'true');
+      await expect(først.locator('.handlinger')).toBeInViewport({ ratio: 1 });
+      const antall = await hånd.locator('[aria-pressed=true]').count();
+      await først.locator('.handlinger .gull').tap();
+      await expect(først.locator('.bomshånd .kortvalg')).toHaveCount(28 - antall);
     });
   });
 }

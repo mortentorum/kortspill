@@ -99,7 +99,7 @@ function Motspiller({ rom, spill, plass }: Pick<Borddata, 'rom' | 'spill'> & { p
       {d.maskin && <Ikon navn="maskin" />}
       <strong title={d.navn}>{d.navn}</strong>
     </div>
-    <small><Rollemerke rolle={rolle} /> {status}</small>
+    <small><Rollemerke rolle={rolle} /> {rolle === 'NØYTRAL' && status && '· '}{status}</small>
   </div>;
 }
 
@@ -107,6 +107,7 @@ function Bunke({ rom, spill, fire }: Pick<Borddata, 'rom' | 'spill' | 'fire'>) {
   const topp = spill.topp;
   const sist = spill.sisteUtspill;
   const bytte = spill.bytte;
+  const velger = spill.plasser.filter(p => p.venterPåBytte);
   const pass = rom.sisteTrekk?.type === 'PASS' && navn(rom, rom.sisteTrekk.plass);
   const forklaring = !sist ? 'Første utspill er fritt' : pass ? pass + ' passet' :
     spill.automatiskBoms?.id === sist.plass.id ? navn(rom, sist.plass) + ' ble boms med kløver 3' :
@@ -116,7 +117,7 @@ function Bunke({ rom, spill, fire }: Pick<Borddata, 'rom' | 'spill' | 'fire'>) {
       <Ikon navn="folk" />
       <h2>Kortbytte</h2>
       <p>{bytte ? 'Gi ' + bytte.antall + ' kort til ' + navn(rom, bytte.mottaker) :
-        'Venter på ' + spill.plasser.filter(p => p.venterPåBytte).map(p => navn(rom, p.plassId)).join(', ')}</p>
+        'Venter på ' + (velger.length === 1 ? navn(rom, velger[0].plassId) : velger.length + ' spillere')}</p>
     </> : topp ? <>
       <p>{navn(rom, topp.plass)} la {utspillstekst(topp)}</p>
       <div className="utlagte" key={topp.kort[0].id}>

@@ -8,7 +8,7 @@ Bruk Tab og Enter eller mellomrom for å velge med tastatur. Regler åpnes over 
 
 ## Boms
 
-Du sitter nederst. De andre vises fra venstre mot høyre i spillerekkefølge. Kortviftene viser antall kort, «G» viser giveren og en gullramme markerer turen. Midt på bordet ser du siste utspill, hvilken verdi jokerne fikk og hvor mange like kort som ligger på rad.
+Du har hånden nederst i stående mobilformat og til høyre i liggende format. Motspillerne vises fra venstre mot høyre i spillerekkefølge. På smale bord sitter fire motspillere på to rader. Les øverste rad først. Navnene får opptil to linjer ved siden av kortviftene. Kortviftene viser antall kort, «G» viser giveren og en gullramme markerer turen. Midt på bordet ser du siste utspill, hvilken verdi jokerne fikk og hvor mange like kort som ligger på rad.
 
 Ett trykk velger like vanlige kort opp til antallet du kan spille. Legg til jokere selv. Kløver 3 velges alltid alene. Et ufullstendig par kan ikke sendes. Med bare jokere er standardverdien 2. Velg en annen verdi før du bekrefter hvis du vil spille lavere. Den valgte verdien gjelder også ved dobbelttrykk og drag. Når et valg gjør deg til boms med kløver 3, får du en advarsel og knappen endrer tekst til «Bli boms». På høye mobilskjermer får en vanlig hånd plass på to rader. Større hender kan rulles sidelengs.
 

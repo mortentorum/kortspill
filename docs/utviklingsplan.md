@@ -1,6 +1,6 @@
 # Utviklingsplan for kortspill
 
-[Idiot](spilleregler/idiot.md) og [Boms](spilleregler/boms.md) kan spilles på mobil og datamaskin. Neste steg er [mobilbord og spillbytte](#omgang-3--spillvalg-og-boms). [Arkitekturen](arkitektur.md) beskriver ansvarsdelingen mellom spill, rom og nettklient.
+[Idiot](spilleregler/idiot.md) og [Boms](spilleregler/boms.md) kan spilles på mobil og datamaskin. Neste steg er å [bytte spill i samme rom](#omgang-3--spillvalg-og-boms). [Arkitekturen](arkitektur.md) beskriver ansvarsdelingen mellom spill, rom og nettklient.
 
 ## Omgang 1 – Første spillbare versjon
 
@@ -92,7 +92,7 @@ Skriv reglene i `docs/spilleregler/<spill>.md` når spillet utvikles. La nettkli
 - [x] **3.3 Lag Boms i vanlig Java.** Test utdeling, utspill, pass, utslag, plasseringer og kortbytte med eksemplene nedenfor.
 - [x] **3.4 Lag en maskinspiller for Boms.** Prøv [maskinstrategien](#maskinspillere-i-boms) i hele partier uten nettklient. Bruk den samme strategien når vi kobler Boms til rommet i 3.5.
 - [x] **3.5 Koble Boms til rom og nettklient.** Vis Boms i spillvalget når spillerne kan gjennomføre et helt parti. La verten spille alene mot én til fire maskiner eller fylle ledige plasser når venner er med. Prøv spillene i hvert sitt rom samtidig. Sjekk at en invitasjon, en ny fane og gjenoppkobling åpner riktig bord og riktig regeltekst.
-- [ ] **3.6 Prøv mobilbordet.** Start med fem plasser. Vurder seks hvis fem motspillere med lange navn, kortantall, pass, giver og tur er lesbare sammen med bunken, egen hånd og handlingene på 320 × 568 og 844 × 390. Prøv også en hånd med 28 kort ved to spillere, tre jokere og full utdeling.
+- [x] **3.6 Prøv mobilbordet.** Start med fem plasser. Vurder seks hvis fem motspillere med lange navn, kortantall, pass, giver og tur er lesbare sammen med bunken, egen hånd og handlingene på 320 × 568 og 844 × 390. Prøv også en hånd med 28 kort ved to spillere, tre jokere og full utdeling.
 - [ ] **3.7 Bytt spill i samme rom.** Velg en logo på forsiden, bytt spill i skjemaet og opprett rom. Prøv Idiot → Boms → Idiot med samme lenke. Kontroller chat, plasser, venteliste og egne regelvalg for hvert spill. Avvis bytte under spill og pause. Kontroller at gamle trekk og resultater ikke følger med.
 
 **Kontroll av 3.1 og 3.3.** [Regeltestene](../src/test/java/no/kortspill/spill/boms/BomsTest.java) bruker en digital kortstokk med faste utdelinger. I to sammenhengende runder blir Kari og Ola president og boms én gang hver. Testene dekker også eksemplene nedenfor, hemmelige bytter og avviste trekk. Alle 77 Java-tester og 46 nettlesertester besto. En fysisk spilltest gjenstår.
@@ -102,6 +102,12 @@ Skriv reglene i `docs/spilleregler/<spill>.md` når spillet utvikles. La nettkli
 **Kontroll av 3.4.** [Partitestene](../src/test/java/no/kortspill/spill/boms/BomsPartiTest.java) gjennomførte 128 runder med faste utdelinger. En egen lokal langtest med 100 runder per kombinasjon av spillertall og husregler gjennomførte 6 400 runder og 285 689 trekk uten å miste eller duplisere kort. Nettklienten bygget med `npm ci` og `npm run build`. Alle 83 Java-tester besto med `./mvnw verify`. Alle 46 nettlesertester besto med `npm test` fordelt på tre grupper mot den pakkede tjenesten.
 
 **Kontroll av 3.5.** [Romtestene](../src/test/java/no/kortspill/rom/BomsromTest.java) dekker to runder med fire maskiner, pause og overtakelse av en maskinplass under kortbytte. [Nettlesertestene](../frontend/tester/boms.spec.ts) spiller to runder mot én maskin, starter et nytt parti og kontrollerer husregler, jokerverdi og resultatliste. De prøver også Boms og Idiot samtidig, med invitasjon, ny fane, gjenoppkobling og riktig regeltekst. Nettklienten bygget med `npm ci` og `npm run build`. Alle 86 Java-tester besto med `./mvnw verify`. Alle 50 nettlesertester besto samlet med `npm test` mot den pakkede tjenesten.
+
+**Kontroll av 3.6.** [Mobiltestene](../frontend/tester/boms.spec.ts) bruker Chromium og WebKit på 320 × 568 og 844 × 390. Fire motspillere får to rader på smale bord. Vi prøvde lange navn, kortantall, pass, giver, tur, kortbytte og tre kort i bunken. Med to spillere, full utdeling og tre jokere fikk startspilleren 28 kort og giveren 27. Bare hånden rullet sidelengs, og startspilleren kunne spille fra enden av raden.
+
+**Vi beholder fem plasser.** I en lokal prøve med en simulert sjette plass trengte motspillerne en tredje rad. På 320 × 568 havnet nederste del av knappene omtrent 25 piksler under skjermkanten når det var din tur. På 844 × 390 ble bordet også for høyt.
+
+Nettklienten bygget med `npm ci` og `npm run build`. Alle 88 Java-tester besto med `./mvnw verify`, og alle 63 nettlesertester besto med `npm test` mot den pakkede tjenesten. Mobilskjermene var emulert.
 
 ### Maskinspillere i Boms
 
