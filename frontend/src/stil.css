@@ -86,7 +86,17 @@ summary::-webkit-details-marker { display: none; }
 .midt { display: grid; place-items: center; min-height: 75svh; padding: 12px 16px 42px; }
 .midt .papir { width: min(100%,460px); display: grid; gap: 20px; text-align: center; }
 .etikett { font-size: .79rem; text-transform: uppercase; font-weight: 750; letter-spacing: .14em; }
-.venterom .etikett + h1 { margin-top: -10px; }
+.romspill { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.romspill + h1 { margin-top: -10px; }
+.bytt-spill { font-size: .85rem; min-height: 44px; margin-block: -12px; gap: 3px; }
+.bytt-spill::before { content: ''; height: 1em; border-left: 1px solid #17443850; margin-right: 9px; }
+.bytt-spill svg { width: 16px; }
+.bytt-spill:hover { text-decoration: underline; }
+dialog:has(.spillbytte) { max-width: 420px; }
+.spillbytte { display: grid; gap: 14px; padding: 20px 22px 10px; line-height: 1.45; }
+.spillbytte .kortvifte { display: block; width: 74px; margin: 0; }
+.spillbytte .primær { padding: 9px 0; }
+.spillbytte .lenke { justify-self: center; }
 .sluttresultat h2 { font-size: 1.5rem; margin-bottom: 4px; overflow-wrap: anywhere; }
 .invitasjon { display: grid; justify-items: center; background: #e9e9db; padding: 17px 10px 9px; border-radius: 14px; }
 .qr { display: grid; justify-items: center; gap: 10px; padding: 20px; overflow-wrap: anywhere; }

@@ -2,7 +2,13 @@
 
 Nettbaserte kortspill for vennegjenger. Målet er å kunne velge spill og husregler, dele en romkode eller en lenke og spille sammen uten konto.
 
-Velg Idiot eller Boms på forsiden. Begge kan spilles alene mot maskiner eller med venner, med 2–5 plasser ved bordet. Velg husregler, opprett et rom og del romkode, lenke eller QR-kode. Du kan bytte spill i skjemaet før du oppretter rommet. Rommene lever i serverminnet. Omstart avslutter alle partier.
+Velg Idiot eller Boms på forsiden. Begge kan spilles alene mot maskiner eller med venner, med 2–5 plasser ved bordet. Velg husregler, opprett et rom og del romkode, lenke eller QR-kode. Rommene lever i serverminnet. Omstart avslutter alle partier.
+
+## Bytt spill i samme rom
+
+Verten kan velge «Bytt spill» øverst i venterommet eller på resultatsiden i Idiot. I Boms velger verten først «Avslutt partiet» etter en runde. Vil dere bytte midt i et parti, må verten avslutte det i «Rom og spillere». En pause beholder det pågående partiet.
+
+Alle beholder romlenken, plassene, chatten og ventelisten. Maskinspillere blir med videre. Rommet husker husreglene for hvert spill. Når dere bytter, forsvinner det gamle resultatet og neste parti får en ny trekning av giver.
 
 ## Spill alene eller fyll ledige plasser
 

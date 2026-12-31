@@ -11,6 +11,8 @@ import java.util.concurrent.Executors;
 import no.kortspill.spill.idiot.EnkelIdiotstrategi;
 import no.kortspill.spill.idiot.Idiotregler;
 import no.kortspill.spill.idiot.Idiotvisning;
+import no.kortspill.spill.boms.Bomsregler;
+import no.kortspill.spill.boms.Bomsvisning;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.*;
@@ -32,6 +34,11 @@ class RomTest {
 
         Rom.Handling handling(String type) {
             return new Rom.Handling(UUID.randomUUID(), sist.steg(), type, null, null, null);
+        }
+
+        Rom.Handling byttTil(String spillId) {
+            return new Rom.Handling(UUID.randomUUID(), sist.steg(), "BYTT_SPILL", null, null, null,
+                    null, null, null, null, spillId);
         }
     }
 
@@ -58,6 +65,85 @@ class RomTest {
 
     private Rom.Handling fjern(UUID id) {
         return new Rom.Handling(UUID.randomUUID(), kari.sist.steg(), "FJERN_MASKIN", null, null, null, id, null, null);
+    }
+
+    @Test
+    void spillbytteBeholderPlasserOgChatOgGirAlleNyeSteg() {
+        samleSpillere();
+        rom.utfør(kari, kari.handling("LEGG_TIL_MASKIN"));
+        var ekstra = UUID.randomUUID();
+        var venter = new Fane();
+        rom.bliMed(ekstra, "Ola");
+        rom.kobleTil(ekstra, venter);
+        rom.skriv(ola, UUID.randomUUID(), "En runde Boms?");
+        var før = kari.sist;
+        var gammeltSteg = ola.sist.steg();
+        var start = kari.handling("START");
+        var bytte = kari.byttTil("boms");
+        rom.utfør(kari, bytte);
+        assertThat(kari.sist.feil()).isNull();
+        assertThat(rom.spillId()).isEqualTo("boms");
+        assertThat(kari.sist.regler()).isEqualTo(Bomsregler.STANDARD);
+        assertThat(kari.sist.vert()).isEqualTo(før.vert());
+        assertThat(kari.sist.deltakere()).isEqualTo(før.deltakere());
+        assertThat(kari.sist.ventende()).isEqualTo(før.ventende()).hasSize(1);
+        assertThat(ola.sist.ventende()).isEmpty();
+        assertThat(ola.sist.meldinger()).isEqualTo(før.meldinger()).hasSize(1);
+        assertThat(ola.sist.steg()).isNotEqualTo(gammeltSteg);
+        assertThat(kari.sist.steg()).isNotEqualTo(før.steg());
+        assertThat(venter.sist.spillId()).isEqualTo("boms");
+        assertThat(venter.sist.minPlass()).isNull();
+        assertThat(venter.sist.deltakere()).isEmpty();
+        assertThat(venter.sist.meldinger()).isEmpty();
+        assertThat(venter.sist.regler()).isNull();
+        var etter = kari.sist;
+        rom.utfør(kari, bytte);
+        assertThat(kari.sist).isEqualTo(etter);
+        rom.utfør(kari, start);
+        assertThat(kari.sist.feil()).contains("endret");
+        assertThat(kari.sist.spill()).isNull();
+    }
+
+    @Test
+    void bareVertenKanBytteOgBareMellomPartier() {
+        samleSpillere();
+        var før = kari.sist;
+        rom.utfør(ola, ola.byttTil("boms"));
+        assertThat(ola.sist.feil()).contains("verten");
+        assertThat(kari.sist).isSameAs(før);
+        for (var id : new String[]{null, "ukjent", "idiot"}) {
+            rom.utfør(kari, kari.byttTil(id));
+            assertThat(kari.sist.feil()).isNotBlank();
+            assertThat(kari.sist.steg()).isEqualTo(før.steg());
+            assertThat(rom.spillId()).isEqualTo("idiot");
+        }
+        for (var type : List.of("START", "PAUSE", "FORTSETT")) {
+            rom.utfør(kari, kari.handling(type));
+            var underveis = kari.sist;
+            rom.utfør(kari, kari.byttTil("boms"));
+            assertThat(kari.sist.feil()).contains("Avslutt");
+            assertThat(kari.sist.spill()).isEqualTo(underveis.spill());
+            assertThat(kari.sist.pause()).isEqualTo(underveis.pause());
+            assertThat(kari.sist.steg()).isEqualTo(underveis.steg());
+        }
+    }
+
+    @Test
+    void gammeltMaskinvalgOgKortbytteKanIkkePåvirkeNyttSpill() {
+        var bord = medMaskiner(1);
+        bord.utfør(kari, kari.handling("START"));
+        var klar = kari.handling("KLAR");
+        assertThat(kø).hasSize(1);
+        bord.utfør(kari, kari.handling("AVSLUTT"));
+        bord.utfør(kari, kari.byttTil("boms"));
+        bord.utfør(kari, kari.handling("START"));
+        var ny = kari.sist;
+        assertThat(ny.spill()).isInstanceOf(Bomsvisning.class);
+        kø.remove().run();
+        assertThat(kari.sist).isSameAs(ny);
+        bord.utfør(kari, klar);
+        assertThat(kari.sist.feil()).contains("endret");
+        assertThat(kari.sist.spill()).isEqualTo(ny.spill());
     }
 
     @Test

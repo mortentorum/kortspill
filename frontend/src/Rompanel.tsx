@@ -41,9 +41,9 @@ export function visNavn(d: Ventende) {
   return d.navn + ' · ' + kjennetegn(d.deltakerId);
 }
 
-export function Venteliste({ id, tilkoblet }: { id: string; tilkoblet: boolean }) {
+export function Venteliste({ id, spill, tilkoblet }: { id: string; spill: string; tilkoblet: boolean }) {
   return <main className="midt"><div className="papir">
-    <span className="etikett">Venteliste</span>
+    <span className="etikett" role="status">Venteliste · {spill}</span>
     <h1>Venter på plass</h1>
     <p>Verten kan gi deg en plass ved bordet. Hold denne siden åpen.</p>
     <p>Oppgi <strong>{kjennetegn(id)}</strong> til verten hvis flere har samme navn.</p>

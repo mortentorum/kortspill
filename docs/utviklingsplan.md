@@ -1,6 +1,6 @@
 # Utviklingsplan for kortspill
 
-[Idiot](spilleregler/idiot.md) og [Boms](spilleregler/boms.md) kan spilles på mobil og datamaskin. Neste steg er å [bytte spill i samme rom](#omgang-3--spillvalg-og-boms). [Arkitekturen](arkitektur.md) beskriver ansvarsdelingen mellom spill, rom og nettklient.
+[Idiot](spilleregler/idiot.md) og [Boms](spilleregler/boms.md) kan spilles på mobil og datamaskin. Verten kan [bytte spill i samme rom](arkitektur.md#bytte-spill-i-samme-rom) mellom partiene. [Arkitekturen](arkitektur.md) beskriver ansvarsdelingen mellom spill, rom og nettklient.
 
 ## Omgang 1 – Første spillbare versjon
 
@@ -93,7 +93,7 @@ Skriv reglene i `docs/spilleregler/<spill>.md` når spillet utvikles. La nettkli
 - [x] **3.4 Lag en maskinspiller for Boms.** Prøv [maskinstrategien](#maskinspillere-i-boms) i hele partier uten nettklient. Bruk den samme strategien når vi kobler Boms til rommet i 3.5.
 - [x] **3.5 Koble Boms til rom og nettklient.** Vis Boms i spillvalget når spillerne kan gjennomføre et helt parti. La verten spille alene mot én til fire maskiner eller fylle ledige plasser når venner er med. Prøv spillene i hvert sitt rom samtidig. Sjekk at en invitasjon, en ny fane og gjenoppkobling åpner riktig bord og riktig regeltekst.
 - [x] **3.6 Prøv mobilbordet.** Start med fem plasser. Vurder seks hvis fem motspillere med lange navn, kortantall, pass, giver og tur er lesbare sammen med bunken, egen hånd og handlingene på 320 × 568 og 844 × 390. Prøv også en hånd med 28 kort ved to spillere, tre jokere og full utdeling.
-- [ ] **3.7 Bytt spill i samme rom.** Velg en logo på forsiden, bytt spill i skjemaet og opprett rom. Prøv Idiot → Boms → Idiot med samme lenke. Kontroller chat, plasser, venteliste og egne regelvalg for hvert spill. Avvis bytte under spill og pause. Kontroller at gamle trekk og resultater ikke følger med.
+- [x] **3.7 Bytt spill i samme rom.** Velg en logo på forsiden, bytt spill i skjemaet og opprett rom. Prøv Idiot → Boms → Idiot med samme lenke. Kontroller chat, plasser, venteliste og egne regelvalg for hvert spill. Avvis bytte under spill og pause. Kontroller at gamle trekk og resultater ikke følger med.
 
 **Kontroll av 3.1 og 3.3.** [Regeltestene](../src/test/java/no/kortspill/spill/boms/BomsTest.java) bruker en digital kortstokk med faste utdelinger. I to sammenhengende runder blir Kari og Ola president og boms én gang hver. Testene dekker også eksemplene nedenfor, hemmelige bytter og avviste trekk. Alle 77 Java-tester og 46 nettlesertester besto. En fysisk spilltest gjenstår.
 
@@ -108,6 +108,10 @@ Skriv reglene i `docs/spilleregler/<spill>.md` når spillet utvikles. La nettkli
 **Vi beholder fem plasser.** I en lokal prøve med en simulert sjette plass trengte motspillerne en tredje rad. På 320 × 568 havnet nederste del av knappene omtrent 25 piksler under skjermkanten når det var din tur. På 844 × 390 ble bordet også for høyt.
 
 Nettklienten bygget med `npm ci` og `npm run build`. Alle 88 Java-tester besto med `./mvnw verify`, og alle 63 nettlesertester besto med `npm test` mot den pakkede tjenesten. Mobilskjermene var emulert.
+
+**Kontroll av 3.7.** [Romtestene](../src/test/java/no/kortspill/rom) dekker vertstilgang, ugyldige valg, nye steg, forsinkede maskintrekk, pause og avslutning av Boms. [Nettlesertesten](../frontend/tester/spillregister.spec.ts) bytter fra Idiot til Boms og tilbake med en venn, en maskin og en ventende spiller. Den kontrollerer avbrutt valg, chat, plasser, husregler, gjenoppkobling og at den ventende kan bli med etter byttet. [Idiot-testene](../frontend/tester/idiot.spec.ts) prøver bytte fra sluttresultatet.
+
+Nettklienten bygget med `npm ci` og `npm run build`. Alle 92 Java-tester besto med `./mvnw verify`, og alle 64 nettlesertester besto med `npm test` mot den pakkede tjenesten. Spillbyttet ble også prøvd med fem plasser i Chromium og WebKit på 320 × 568, 390 × 844 og 844 × 390.
 
 ### Maskinspillere i Boms
 

@@ -40,6 +40,12 @@ final class Bomsbord implements Romspill {
                 valg.get("treTreere").booleanValue());
     }
 
+    public Bomsbord nyttBordMedSammeRegler() {
+        var nytt = new Bomsbord();
+        nytt.regler = regler;
+        return nytt;
+    }
+
     public void start(List<PlassId> plasser) {
         parti = Boms.start(plasser, regler);
         sisteTrekk = null;

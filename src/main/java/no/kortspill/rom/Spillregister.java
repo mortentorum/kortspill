@@ -21,9 +21,13 @@ public class Spillregister {
         return SPILL.stream().map(Supplier::get).map(Romspill::beskrivelse).toList();
     }
 
-    static Romspill opprett(String spillId, JsonNode regler) {
-        var spill = SPILL.stream().map(Supplier::get).filter(s -> s.beskrivelse().spillId().equals(spillId))
+    static Romspill opprett(String spillId) {
+        return SPILL.stream().map(Supplier::get).filter(s -> s.beskrivelse().spillId().equals(spillId))
                 .findFirst().orElseThrow(() -> new IllegalArgumentException("Velg et tilgjengelig spill."));
+    }
+
+    static Romspill opprett(String spillId, JsonNode regler) {
+        var spill = opprett(spillId);
         spill.velgRegler(regler);
         return spill;
     }

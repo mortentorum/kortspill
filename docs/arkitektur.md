@@ -43,19 +43,20 @@ Kjør bygg og tester før oppgraderinger tas inn. [Quarkus 3.40 har støtte til 
 
 ## Spillvalg
 
-Forsiden henter Idiot og [Boms](spilleregler/boms.md) fra `GET /api/spill`. Begge har 2–5 plasser og kan spilles med maskinspillere. Spillvalget gjelder foreløpig hele rommets levetid.
+Forsiden henter Idiot og [Boms](spilleregler/boms.md) fra `GET /api/spill`. Begge har 2–5 plasser og kan spilles med maskinspillere. Verten kan bytte spill mellom partiene.
 
 **Forsiden viser spillene.** Hvert spill får en trykkbar logo, navn, spillertall, en kort beskrivelse og en lenke til reglene. Idiot beholder kortviften. Boms har kløver 3 med en gullkrone mellom en toer og en joker i samme stil. Logoen åpner `/spill/idiot` eller `/spill/boms` med dagens skjema for å opprette rom. «Bytt spill» lar spilleren velge på nytt i skjemaet og beholde navnet sitt og husreglene for hvert spill.
 
 **Gjestene går rett til rommet.** Forsiden har ett felles felt for romkode. En invitasjonslenke hopper over spillvalget. Romstatus oppgir spillet før gjesten skriver inn navnet sitt.
 
-### Plan for å bytte spill i samme rom (3.7)
+### Bytte spill i samme rom
 
 Rommet har et valgt spill. Hvert parti har ett fast spill og ett låst regelsett. Verten kan bytte spill i venterommet, etter et ferdig parti eller etter å ha avsluttet partiet. I Boms kan verten avslutte partiet ved runderesultatet. En pause åpner ikke for spillbytte.
 
-- **Behold** romkode, vert, chat, deltakere, plasser og venteliste. Husk siste gyldige husregler per spill i rommet. Bruk spillets standardvalg første gang.
-- **Avklar plassene før byttet.** Hvis det er for mange ved bordet, velger verten hvem som skal spille og hvem som skal vente. Verten må ha plass. Mangler det nye spillet en maskinstrategi, må verten fjerne eller erstatte maskinene. Ved avbrutt valg beholder rommet oppsettet.
-- **Bytt samlet.** Serveren kontrollerer vert, steg, partistatus og plasser under romlåsen. Ved godkjent bytte forkastes det gamle partiet med giver, roller og resultater. Alle får nye steg og oppdaterte visninger. Verken et gammelt trekk eller et forsinket maskinvalg skal kunne påvirke det nye spillet.
+- **Godkjenning.** Verten sender `BYTT_SPILL` med ny `spillId`, handlings-ID og steg. Rommet kontrollerer alt under romlåsen. Bare `VENTER` og `FERDIG` tillater bytte. Et ukjent spill eller en gjentakelse av gjeldende spill gir en feilmelding. Ved avbrutt valg sender klienten ingenting.
+- **Plasser.** Romkode, vert, chat, økter, plasser, maskiner og venteliste følger med. Rommet avviser byttet hvis bordet har for mange plasser eller det nye spillet mangler støtte for maskinene ved bordet. Før vi tilbyr et spill med lavere plassgrense, må verten kunne velge hvem som skal vente. Verten må selv ha plass.
+- **Husregler.** Første gang rommet bytter til et spill, bruker det standardreglene. Når rommet forlater et spill, lager `nyttBordMedSammeRegler()` et tomt bord med siste gyldige regelvalg. Det oppbevares i rommets `andreSpill` til neste bytte tilbake. Giver, kort, siste trekk, roller og resultater følger ikke med.
+- **Visninger.** Alle plasser får nye steg og personlige visninger på samme forbindelse. Gamle trekk og forsinkede maskinvalg har utløpte steg. Ventende får oppdatert spillnavn på ventesiden uten tilgang til chat, plasser eller kort.
 
 ### Fra spillvalg til spillebord
 
@@ -66,7 +67,7 @@ Rommet har et valgt spill. Hvert parti har ett fast spill og ett låst regelsett
 
 ### Skillet mellom rom og spill
 
-- `Spillregister` oppretter ett `Romspill` per rom. `Idiotbord` og `Bomsbord` tolker husregler og trekk, kaller hver sin spillmotor i vanlig Java og velger maskinstrategi. Rommet trenger å vite hvilke plasser som kan handle, hvilke steg som skal fornyes og om partiet er ferdig. Hvert spill bestemmer betydningen av et trekk.
+- `Spillregister` oppretter et `Romspill` første gang rommet velger et spill. Rommet har ett aktivt bord om gangen. `Idiotbord` og `Bomsbord` tolker husregler og trekk, kaller hver sin spillmotor i vanlig Java og velger maskinstrategi. Rommet trenger å vite hvilke plasser som kan handle, hvilke steg som skal fornyes og om partiet er ferdig. Hvert spill bestemmer betydningen av et trekk.
 - Behold invitasjon, venteliste, chat, økter, meldingskø og låsing felles. Alle spill bruker samme format for romkoder og samme adressesti, `/api/rom/{kode}/spill`. Rommets gjeldende spillvalg avgjør hvilken modul som godkjenner trekket.
 - Boms har en egen status `RUNDE_FERDIG`. Verten kan velge `NESTE_RUNDE` med samme plasser og regler eller `AVSLUTT` for å gå tilbake til venterommet. Ved kortbytte fornyes bare steget til spilleren som leverte sitt valg, frem til siste valg utløser det samlede byttet. Da får alle nye steg. `SPILL` sender kort-ID-er og `jokerverdi` når alle valgte kort er jokere. `PASS` og `BYTT` behandles i samme kø som maskinens trekk.
 - I `frontend/src/rom.ts` avgjør `spillId` om klienten mottar `Idiotrom` eller `Bomsrom`. De deler romdata og kortvisning, og har egne regler, spillervisninger og bord. Nettklienten leser `docs/spilleregler/<spillId>.md` ved bygging både for panelet ved bordet og for direkte besøk på `/spilleregler/<spillId>`.
@@ -159,7 +160,7 @@ I Selbuvist kan en celle vise «Meldt 3 · Tok 3» og poengene for runden. Femka
 
 I Boms har hver `plassId` én rad i [resultatlisten](utviklingsplan.md#resultatlisten-i-boms). Alle starter uten rolle. Etter hver fullførte runde viser vi plasseringene og teller hvor mange ganger hver plass har fått hver av de fire titlene. Nøytral vises bare i rundens resultat. «Neste runde» beholder tallene. Når verten avslutter partiet og starter på nytt fra venterommet, nullstilles de.
 
-Skjemaet følger partiet gjennom pauser og bytte av enhet. Behold sluttresultatet synlig til neste parti begynner. Ingen historikk på tvers av rom.
+Skjemaet følger partiet gjennom pauser og bytte av enhet. Sluttresultatet er synlig til gruppen starter neste parti, går tilbake til venterommet eller bytter spill. Ingen historikk på tvers av rom.
 
 **Chatten følger rommet.** Alle med plass kan skrive før, under og mellom partier. Bruk den samme WebSocket-forbindelsen som til spillet. Begrens hver melding til 300 tegn og behold de 100 siste meldingene i minnet. Serveren setter avsender og tidspunkt og tillater fem meldinger per deltaker på ti sekunder. Vis ren tekst, begrens meldingsfrekvensen og bruk meldings-ID for å unngå duplikater ved retur.
 

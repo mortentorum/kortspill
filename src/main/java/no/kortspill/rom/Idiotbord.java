@@ -38,6 +38,12 @@ final class Idiotbord implements Romspill {
         regler = regler(valg);
     }
 
+    public Idiotbord nyttBordMedSammeRegler() {
+        var nytt = new Idiotbord();
+        nytt.regler = regler;
+        return nytt;
+    }
+
     static Idiotregler regler(JsonNode valg) {
         if (valg == null || !valg.isObject() || valg.size() != 5 || !valg.path("kortbytte").isBoolean()
                 || !valg.path("sjanse").isBoolean() || !valg.path("frivilligOpptak").isBoolean()

@@ -13,6 +13,7 @@ import { adgang, type SpillId, brukRom, standard, type Rom, type Send } from './
 import './stil.css';
 
 const spillnavn = { idiot: 'Idiot', boms: 'Boms' };
+const spillvalg = Object.keys(spillnavn) as SpillId[];
 const beskrivelse = {
   idiot: 'Bli kvitt kortene dine før vennene dine. Den siste som sitter igjen, blir idiot.',
   boms: 'Bli president og få de beste kortene i neste runde. Pass deg for kløver 3!',
@@ -92,7 +93,7 @@ function Forside({ valgt, invitasjon = '' }: { valgt: SpillId; invitasjon?: stri
           velgSpill(neste);
           settFeil('');
         }}>
-          <option value="idiot">Idiot</option><option value="boms">Boms</option>
+          {spillvalg.map(id => <option key={id} value={id}>{spillnavn[id]}</option>)}
         </select></label>}
       <label className="felt">Ditt navn<input autoComplete="nickname" placeholder="Skriv navnet ditt"
         value={navn} required maxLength={24} onChange={e => settNavn(e.target.value)} /></label>
@@ -110,6 +111,30 @@ function Forside({ valgt, invitasjon = '' }: { valgt: SpillId; invitasjon?: stri
 }
 
 
+function Spillbytte({ rom, send, låst }: { rom: Rom; send: Send; låst: boolean }) {
+  const [åpent, settÅpent] = useState(false);
+  const lukk = () => settÅpent(false);
+  return <>
+    <button className="bytt-spill lenke" disabled={låst} aria-haspopup="dialog" onClick={() => settÅpent(true)}>
+      Bytt spill <Ikon navn="ned" />
+    </button>
+    {åpent && <Panel tittel="Bytt spill" lukk={lukk}>
+      <div className="spillbytte">
+        <p>Alle beholder plassen sin. Romlenken, chatten og ventelisten følger med.</p>
+        {rom.spill && <p>Resultatet fra {spillnavn[rom.spillId]} blir slettet.</p>}
+        {spillvalg.filter(id => id !== rom.spillId).map(id =>
+          <button key={id} className="primær" disabled={låst} onClick={() => {
+            send({ type: 'BYTT_SPILL', spillId: id });
+            lukk();
+          }}>
+            <Kortvifte boms={id === 'boms'} /> Bytt til {spillnavn[id]} <Ikon navn="pil" />
+          </button>)}
+        <button className="lenke" onClick={lukk}>Avbryt</button>
+      </div>
+    </Panel>}
+  </>;
+}
+
 function Venterom({ rom, send, låst, basisadresse }: { basisadresse: string; rom: Rom; send: Send; låst: boolean }) {
   const vert = rom.minPlass.id === rom.vert.id;
   const ferdig = rom.spillId === 'idiot' && rom.spill?.fase === 'FERDIG';
@@ -118,7 +143,10 @@ function Venterom({ rom, send, låst, basisadresse }: { basisadresse: string; ro
   const nye = valgte.filter(id => rom.ventende.some(d => d.deltakerId === id)).slice(0, 5 - deltakere.length);
   const nok = deltakere.length + nye.length >= 2 && deltakere.every(d => d.maskin || d.tilkoblet);
   return <main className="midt"><div className="papir venterom">
-    <span className="etikett">{rom.spillId === 'boms' ? '♣ Boms' : '♠ Idiot'}</span>
+    <div className="romspill">
+      <span className="etikett" role="status">{rom.spillId === 'boms' ? '♣ Boms' : '♠ Idiot'}</span>
+      {vert && <Spillbytte key={rom.spillId} rom={rom} send={send} låst={låst} />}
+    </div>
     <h1>{ferdig ? 'Partiet er over' : 'Venterom'}</h1>
     {ferdig ? <div className="sluttresultat" role="status">
       <h2>{deltakere[0].plass.id === rom.minPlass.id ? 'Du' : deltakere[0].navn} vant!</h2>
@@ -174,7 +202,7 @@ function Bordside({ kode, basisadresse }: { kode: string; basisadresse: string }
   const [fire, settFire] = useState(() => localStorage.getItem('fireFarger') === 'ja');
   if (mistet) return <Feilside melding={mistet} />;
   if (!rom) return <main className="midt">Kobler til bordet …</main>;
-  if (!rom.minPlass) return <><Topp /><Venteliste id={rom.minId} tilkoblet={tilkoblet} /></>;
+  if (!rom.minPlass) return <><Topp /><Venteliste id={rom.minId} spill={spillnavn[rom.spillId]} tilkoblet={tilkoblet} /></>;
   const spiller = rom.spill && rom.spill.fase !== 'FERDIG' && rom.spill.fase !== 'RUNDE_FERDIG';
   const låst = !tilkoblet || venter;
   const ulest = siste && siste.avsenderId !== rom.minId && siste.id !== lest && !chat;

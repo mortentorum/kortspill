@@ -54,7 +54,7 @@ class BomsromTest {
                 var steg = kari.sist.steg();
                 var valg = switch (new EnkelBomsstrategi().velg(kari.spill())) {
                     case Bomstrekk.Spill s -> new Rom.Handling(id, steg, "SPILL", s.kort(), null, null,
-                            null, null, null, s.jokerverdi());
+                            null, null, null, s.jokerverdi(), null);
                     case Bomstrekk.Bytt b -> new Rom.Handling(id, steg, "BYTT", b.kort(), null, null);
                     case Bomstrekk.Pass p -> kari.handling("PASS");
                 };
@@ -101,6 +101,31 @@ class BomsromTest {
         rom.utfør(kari, kari.handling("START"));
         assertThat(kari.spill().runde()).isOne();
         assertThat(kari.spill().plasser()).allMatch(p -> p.resultat().isEmpty() && p.rolle() == null);
+    }
+
+    @Test
+    void spillbytteKreverAvsluttetPartiOgBeholderBareHusreglene() {
+        start(1);
+        spillFerdig();
+        var resultat = kari.spill();
+        rom.utfør(kari, byttTil("idiot"));
+        assertThat(kari.sist.feil()).contains("avslutt");
+        assertThat(kari.spill()).isEqualTo(resultat);
+        rom.utfør(kari, kari.handling("AVSLUTT"));
+        rom.utfør(kari, byttTil("idiot"));
+        assertThat(kari.sist.spillId()).isEqualTo("idiot");
+        assertThat(kari.sist.spill()).isNull();
+        rom.utfør(kari, byttTil("boms"));
+        assertThat(kari.sist.regler()).isEqualTo(regler);
+        assertThat(kari.sist.sisteTrekk()).isNull();
+        rom.utfør(kari, kari.handling("START"));
+        assertThat(kari.spill().runde()).isOne();
+        assertThat(kari.spill().plasser()).allMatch(p -> p.rolle() == null && p.resultat().isEmpty());
+    }
+
+    private Rom.Handling byttTil(String spillId) {
+        return new Rom.Handling(UUID.randomUUID(), kari.sist.steg(), "BYTT_SPILL", null, null, null,
+                null, null, null, null, spillId);
     }
 
     @Test

@@ -40,6 +40,7 @@ export type Handling =
   | { type: 'GI_VERT'; til: string }
   | { type: 'BEHOLD' | 'PAUSE' | 'FORTSETT' | 'AVSLUTT' }
   | { type: 'BYTT_SPILLER'; fra: string; til: string }
+  | { type: 'BYTT_SPILL'; spillId: SpillId }
   | { type: 'START'; nye: string[] }
   | { type: 'KLAR' | 'SJANSE' | 'TA_INN' }
   | { type: 'REGLER'; regler: Rom['regler'] }

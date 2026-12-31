@@ -26,10 +26,10 @@ final class Rom {
     record Deltaker(PlassId plass, UUID deltakerId, String navn, boolean tilkoblet, boolean maskin) {}
     record Ventende(UUID deltakerId, String navn) {}
     record Handling(UUID id, UUID steg, String type, List<UUID> kort, Integer posisjon, JsonNode regler,
-                    UUID fra, UUID til, List<UUID> nye, Verdi jokerverdi) {
+                    UUID fra, UUID til, List<UUID> nye, Verdi jokerverdi, String spillId) {
         Handling(UUID id, UUID steg, String type, List<UUID> kort, Integer posisjon, JsonNode regler,
                  UUID fra, UUID til, List<UUID> nye) {
-            this(id, steg, type, kort, posisjon, regler, fra, til, nye, null);
+            this(id, steg, type, kort, posisjon, regler, fra, til, nye, null, null);
         }
         Handling(UUID id, UUID steg, String type, List<UUID> kort, Integer posisjon, JsonNode regler) {
             this(id, steg, type, kort, posisjon, regler, null, null, null);
@@ -61,7 +61,8 @@ final class Rom {
     private final Romchat chat = new Romchat();
     private final String kode;
     private final Supplier<Instant> klokke;
-    private final Romspill spill;
+    private Romspill spill;
+    private final Map<String, Romspill> andreSpill = new HashMap<>();
     private final Executor maskintrekk;
     private Plass vert;
     private Instant vertBorteFra;
@@ -92,7 +93,7 @@ final class Rom {
         økter.put(økt, vert.person);
     }
 
-    String spillId() { return spill.beskrivelse().spillId(); }
+    synchronized String spillId() { return spill.beskrivelse().spillId(); }
 
     synchronized boolean deltar(UUID økt) {
         return økter.containsKey(økt);
@@ -219,6 +220,7 @@ final class Rom {
             avvis(mottaker, "Bordet har endret seg. Velg på nytt.");
             return;
         }
+        var forrigeSpill = spill;
         try {
             behandle(plass, handling);
         } catch (IllegalArgumentException e) {
@@ -228,7 +230,7 @@ final class Rom {
         registrerAktivitet();
         plass.bekreftet = handling.id();
         plass.steg = UUID.randomUUID();
-        oppdater();
+        oppdater(spill != forrigeSpill);
     }
 
     private Person ventende(UUID id) {
@@ -246,6 +248,22 @@ final class Rom {
         tilkoblet.forEach((mottaker, person) -> {
             if (person == før) mottaker.leggIKø(venteside(person));
         });
+    }
+
+    private void byttSpill(String valgtId) {
+        if (spillId().equals(valgtId)) throw new IllegalArgumentException("Spillet er allerede valgt.");
+        var neste = andreSpill.get(valgtId);
+        if (neste == null) neste = Spillregister.opprett(valgtId);
+        if (bord.size() > neste.beskrivelse().maks()) {
+            throw new IllegalArgumentException("Det er for mange spillere ved bordet for dette spillet.");
+        }
+        if (!neste.beskrivelse().maskinspillere() && bord.stream().anyMatch(p -> p.person.maskin)) {
+            throw new IllegalArgumentException("Fjern eller erstatt maskinspillerne før dere bytter spill.");
+        }
+        andreSpill.put(spillId(), spill.nyttBordMedSammeRegler());
+        andreSpill.remove(valgtId);
+        spill = neste;
+        nyttStegForAlle();
     }
 
     private void tilbakeTilVenterommet() {
@@ -320,6 +338,7 @@ final class Rom {
         if (spill.status() != Romspill.Status.SPILLER) {
             if (plass != vert) throw new IllegalArgumentException("Bare verten kan endre bordet eller starte partiet.");
             switch (handling.type()) {
+                case "BYTT_SPILL" -> byttSpill(handling.spillId());
                 case "LEGG_TIL_MASKIN" -> leggTilMaskin();
                 case "FJERN_MASKIN" -> fjernMaskin(handling.fra());
                 case "REGLER" -> {
@@ -333,6 +352,7 @@ final class Rom {
         }
 
         switch (handling.type()) {
+            case "BYTT_SPILL" -> throw new IllegalArgumentException("Avslutt partiet før dere bytter spill.");
             case "PAUSE", "FORTSETT", "AVSLUTT" -> {
                 if (plass != vert) throw new IllegalArgumentException("Bare verten kan styre partiet.");
                 pause = "PAUSE".equals(handling.type());
@@ -402,10 +422,15 @@ final class Rom {
     }
 
     private void oppdater() {
+        oppdater(false);
+    }
+
+    private void oppdater(boolean spillbytte) {
         versjon++;
         tilkoblet.forEach((mottaker, person) -> {
             var plass = plassFor(person);
             if (plass != null) mottaker.leggIKø(visning(plass, null));
+            else if (spillbytte) mottaker.leggIKø(venteside(person));
         });
         planleggMaskintrekk();
     }

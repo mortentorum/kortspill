@@ -282,6 +282,14 @@ for (const antall of [3,4,5]) {
   test('Fullfør et parti med ' + antall + ' spillere', async ({browser}) => {
     const spillere = await opprett(browser, antall, true);
     await spillFerdig(spillere);
+    const vert = spillere[0].side;
+    await vert.getByRole('button', { name: 'Bytt spill' }).click();
+    await expect(vert.getByRole('dialog')).toContainText('Resultatet fra Idiot blir slettet.');
+    await vert.getByRole('button', { name: 'Bytt til Boms' }).click();
+    for (const { side } of spillere) {
+      await expect(side.locator('.romspill')).toContainText('Boms');
+      await expect(side.locator('.sluttresultat')).toHaveCount(0);
+    }
     await Promise.all(spillere.map(s => s.side.close()));
   });
 }

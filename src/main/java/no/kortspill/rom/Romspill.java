@@ -21,6 +21,8 @@ interface Romspill {
     Status status();
     Record regler();
     void velgRegler(JsonNode valg);
+    /** Behold bare husreglene når rommet bytter spill. */
+    Romspill nyttBordMedSammeRegler();
     void start(List<PlassId> plasser);
     default void nesteRunde() { throw new IllegalArgumentException("Spillet har ingen neste runde."); }
     void avslutt();
