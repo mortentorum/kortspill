@@ -1,74 +1,60 @@
-# kortspill
+# Kortspill
 
-Nettbaserte kortspill for vennegjenger. Målet er å kunne velge spill og husregler, dele en romkode eller en lenke og spille sammen uten konto.
+Spill [Idiot](docs/spilleregler/idiot.md) og [Boms](docs/spilleregler/boms.md) i nettleseren med 2–5 spillere. Opprett et rom uten konto, velg husregler og inviter venner med lenke, romkode eller QR-kode. Du kan spille alene mot maskiner eller la dem fylle ledige plasser.
 
-Velg Idiot eller Boms på forsiden. Begge kan spilles alene mot maskiner eller med venner, med 2–5 plasser ved bordet. Velg husregler, opprett et rom og del romkode, lenke eller QR-kode. Rommene lever i serverminnet. Omstart avslutter alle partier.
+[Kom i gang](#kjør-lokalt) · [Arkitektur](docs/arkitektur.md) · [Tester](#slik-testes-spillet) · [Egen server](#kjør-på-egen-server) · [Spilleveiledning](docs/spilleveiledning.md)
 
-## Bytt spill i samme rom
+![Fem spillere i Idiot. Kari har lagt kløver åtte, og spilleren har valgt ruter knekt. Bare spillerens egen hånd er synlig.](docs/idiot.png)
 
-Verten kan velge «Bytt spill» øverst i venterommet eller på resultatsiden i Idiot. I Boms velger verten først «Avslutt partiet» etter en runde. Vil dere bytte midt i et parti, må verten avslutte det i «Rom og spillere». En pause beholder det pågående partiet.
+## Slik er spillet laget
 
-Alle beholder romlenken, plassene, chatten og ventelisten. Maskinspillere blir med videre. Rommet husker husreglene for hvert spill. Når dere bytter, forsvinner det gamle resultatet og neste parti får en ny trekning av giver.
+Spillereglene er skrevet i **Java**. **Quarkus** håndterer rom og forbindelser, og **React og TypeScript** viser bordet. Vite bygger nettklienten med de samme regeltekstene som ligger i [docs/spilleregler](docs/spilleregler). Maven pakker alt i én tjeneste.
 
-## Spill alene eller fyll ledige plasser
+### Følg et trekk gjennom koden
 
-Opprett et rom og trykk «Legg til maskinspiller» én gang per ledig plass du vil fylle. Trykk «Start spillet» når dere er klare. Maskinene bytter kort og spiller selv. De ser bare sin egen hånd og det som er synlig for alle.
+1. Spilleren velger ruter knekt som på bildet. [Kortkontrollen](frontend/src/Kortkontroll.tsx) håndterer mus, berøring og tastatur. Når spilleren bekrefter, sender [nettklienten](frontend/src/rom.ts) trekket over WebSocket. Meldingen har en unik handlings-ID og et steg som angir hvilken spillsituasjon trekket gjelder.
+2. [Rommet](src/main/java/no/kortspill/rom/Rom.java) behandler én endring om gangen. Det sjekker hvem som styrer plassen og om steget fortsatt gjelder. [Idiot](src/main/java/no/kortspill/spill/idiot/Idiot.java) avgjør om kortet kan legges på bunken. [Boms](src/main/java/no/kortspill/spill/boms/Boms.java) har egne regler bak samme [grensesnitt mot rommet](src/main/java/no/kortspill/rom/Romspill.java).
+3. Serveren lager én visning per plass. De andre ser knekten på bordet og hvor mange kort spilleren har igjen. Resten av hånden forblir privat. [Spillforbindelsen](src/main/java/no/kortspill/rom/Spillforbindelse.java) sender visningene uten å holde romlåsen mens den venter på nettet.
 
-Verten kan fjerne en maskin med krysset ved navnet før start eller mellom partier. En venn på ventelisten kan overta en maskinplass underveis via «Rom og spillere» og «Bytt spiller».
+**Hva om forbindelsen brytes midt i trekket?** Fanen husker den ubekreftede handlingen. Ved gjenoppkobling kan den sende samme ID på nytt hvis steget fortsatt gjelder. Serveren gjenkjenner et allerede utført trekk. [En Playwright-test](frontend/tester/idiot.spec.ts) bryter forbindelsen og sjekker at nettleseren prøver igjen med samme ID.
 
-## Ved bordet
+Les mer om [plasser, økter og gjenoppkobling](docs/arkitektur.md#når-noen-faller-ut), [utformingen av kortbordet](docs/design.md) og [hvordan nye spill kan bruke de samme komponentene](docs/arkitektur.md#gjenbruk-i-nye-spill).
 
-- Åpne snakkeboblen for å chatte. Bare spillere med plass ser kortbordet og chatten.
-- Åpne «Rom og spillere» med ikonet som viser to personer. Her kan alle hente en ny invitasjon. Verten kan sette spillet på pause, gi vertsrollen videre og avslutte partiet.
-- Ved nettbrudd kommer du tilbake med samme nettleserøkt. På ny telefon åpner du romlenken på nytt. Be verten velge «Bytt spiller» på den gamle plassen og bekrefte navnet ditt fra ventelisten. Du beholder kortene og turen.
-- Verten kan ta med ventende på ledige plasser ved neste parti. Etter 90 sekunder uten vert går rollen til neste tilkoblede spiller rundt bordet. Hvis alle faller ut, blir den første som kommer tilbake på en eksisterende plass, vert.
+## Kjør lokalt
 
-## Flere runder i Boms
+Bruk JDK 25, [Node.js 26.15.1](.node-version) og [npm 11.21.3](frontend/package.json). Maven Wrapper henter Maven ved første kjøring. Du trenger ingen database, GitHub-hemmeligheter eller VPS for å spille og teste lokalt.
 
-Velg 0–3 jokere, om to eller tre spillere får 13 kort hver og om tre treere gir utslag. Standard er ingen jokere, 13 kort ved to eller tre spillere og vanlig utslag ved fire eller flere like på rad.
-
-Etter hver runde ser dere plasseringene og hvor mange ganger hver spiller har fått hver tittel. Verten velger «Neste runde» for å beholde resultatene og gå til kortbyttet. Bomsen gir og begynner. Velg «Avslutt partiet» for å gå tilbake til venterommet, endre plasser eller husregler og begynne på nytt.
-
-## Spilleregler og utvikling
-
-- [Slik spiller du Idiot](docs/spilleregler/idiot.md) forklarer spillet med eksempler og husregler.
-- [Boms (President)](docs/spilleregler/boms.md) forklarer blant annet kløver 3, jokere, roller og kortbytte.
-- [Utviklingsplanen](docs/utviklingsplan.md) viser hva som er ferdig og hva som gjenstår med mobilbord og spillbytte.
-- [Arkitekturen](docs/arkitektur.md) beskriver spillflyt, tilgang til kort, gjenoppkobling og teknologivalg.
-- [Kortbordet](docs/design.md) viser hvordan du velger kort og hvordan bordet tilpasses små skjermer.
-
-## Bygg og test
-
-Bruk JDK 25 og Node.js 26.15.1 med npm 11.21.3. Maven Wrapper henter Maven ved første kjøring.
-
-Kjør fra prosjektroten. Bygg nettklienten først slik at Maven pakker nettsiden og regelteksten sammen med Quarkus.
+Klon prosjektet med kommandoene under. Hvis du vil jobbe i din egen kopi, velger du **Fork** på GitHub og bruker kloneadressen fra din fork i første linje.
 
 ```sh
+git clone https://github.com/mortentorum/kortspill.git
+cd kortspill
 (cd frontend && npm ci && npm run build)
 ./mvnw verify
 java -Dquarkus.http.host=127.0.0.1 -jar target/quarkus-app/quarkus-run.jar
 ```
 
-Åpne [localhost:8091](http://localhost:8091). Prøv to plasser med et vanlig vindu og et privat vindu. Faner i samme nettleserøkt deler plass i rommet. Bruk `mvnw.cmd` i Windows. Porten kan endres med `QUARKUS_HTTP_PORT`. Utenfor lokal maskin må tjenesten ha HTTPS og WSS.
+Åpne [localhost:8091](http://localhost:8091), velg spill og opprett et rom. Velg «Legg til maskinspiller» og «Start spillet». For å prøve to plasser selv kan du åpne invitasjonslenken i et privat vindu. Faner i samme nettleserøkt deler plass.
 
-### Invitasjonslenker og QR-koder
-
-Som standard bruker begge adressen i nettleseren. Sett `kortspill.basisadresse` i [application.properties](src/main/resources/application.properties) eller overstyr den ved oppstart med `KORTSPILL_BASISADRESSE=https://spill.example`. Bruk offentlig HTTPS-adresse uten sti. Nettleseren lager QR-koden lokalt. En telefon kan bare åpne invitasjonen hvis adressen leder til samme kjørende tjeneste. `localhost` på telefonen peker på telefonen selv.
-
-Ved drift bak en mellomtjener må den videresende opprinnelig `Host` med eventuell port og støtte WebSocket på `/api/rom/{kode}/spill`. Bruk samme prosess for hele rommet. Endring av basisadressen påvirker bare invitasjoner. API-kall og spillforbindelser bruker adressen spilleren besøker.
+Kommandoene bruker et Unix-skall. I PowerShell kjører du npm-kommandoene hver for seg i `frontend/`, går tilbake til prosjektroten og bruker `.\mvnw.cmd verify`. Sett `QUARKUS_HTTP_PORT` hvis port 8091 er opptatt.
 
 ### Lokal utvikling
 
-Start Quarkus i utviklingsmodus fra prosjektroten med én av disse kommandoene.
+Stopp den pakkede tjenesten før du starter utviklingsmiljøet. Kjør `./mvnw quarkus:dev` eller `quarkus dev` fra prosjektroten og `npm run dev` i `frontend/` i en annen terminal. Åpne adressen Vite skriver ut. Vite videresender `/api` og WebSocket til port 8091.
 
-- **Quarkus CLI.** `quarkus dev`
-- **Maven.** `./mvnw quarkus:dev`
+## Slik testes spillet
 
-Start nettklienten med `npm run dev` fra `frontend/` i en egen terminal. Vite videresender `/api` med WebSocket til port 8091. Bygg nettklienten og kjør Maven på nytt før du tester den pakkede versjonen.
+| Hva testes? | Slik gjør vi det |
+| --- | --- |
+| Spilleregler | JUnit og AssertJ kontrollerer lovlige trekk, kortfordeling og resultater. Maskinspillere spiller hele partier i [Idiot](src/test/java/no/kortspill/spill/idiot/IdiotPartiTest.java) og [Boms](src/test/java/no/kortspill/spill/boms/BomsPartiTest.java) med faste startverdier, 2–5 plasser og alle kombinasjoner av husregler. |
+| Rom og tilgang | [Romtestene](src/test/java/no/kortspill/rom) sjekker blant annet at to faner ikke kan utføre samme trekk to ganger, og at den gamle spilleren mister tilgang når en ny overtar plassen. |
+| Nettklient | `npm run build` kjører streng typekontroll av både nettklient og tester før Vite bygger siden. [Playwright](frontend/tester) prøver den pakkede tjenesten fra flere nettleserøkter. |
+
+Kjør Java-testene alene med `./mvnw test` fra prosjektroten. Før nettlesertestene må du bygge nettklienten og kjøre `./mvnw verify` som vist [over](#kjør-lokalt). Gjenta begge byggesteg etter endringer i nettklienten.
 
 ### Nettlesertester
 
-Kjør Playwright lokalt før du committer kodeendringer. Bygg nettklienten og pakk tjenesten med `./mvnw verify` som vist over. Kjør deretter `npm test` fra `frontend/`. De to installasjonskommandoene trengs første gang og etter oppgradering av Playwright.
+Kjør fra `frontend/`. Installer nettleserne første gang og etter oppgradering av Playwright.
 
 ```sh
 npx playwright install chromium --only-shell
@@ -76,17 +62,37 @@ npx playwright install webkit
 npm test
 ```
 
-Testene starter den pakkede tjenesten på lokal port 8092 med egne rom. Alle testspillerne bruker samme adresse, så Playwright setter `KORTSPILL_ADGANGSGRENSE=500` for denne prosessen. Standardgrensen er 120 adgangsforsøk per adresse per minutt. Den vanlige tjenesten på port 8091 kan kjøre samtidig. Testene dekker hele partier, kort på små skjermer, tilgang ved spillerbytte, pause, chat og avlesing av QR-koden. For å prøve en offentlig invitasjonsadresse lokalt kan du kjøre `KORTSPILL_BASISADRESSE=https://spill.example npm test -- invitasjon`. Testen leser av bildet i nettleseren uten å åpne lenken.
+[Playwright-oppsettet](frontend/playwright.config.ts) starter og stopper en egen Quarkus-prosess på port 8092. La porten være ledig. Siden alle testspillerne bruker samme adresse, får testprosessen en grense på 500 adgangsforsøk per minutt. Standardgrensen er 120. Tjenesten på port 8091 kan kjøre samtidig.
 
-## Prosjektstruktur
+De fleste testene kjører i Chromium. Utvalgte mobiltester prøver også WebKit. Testene følger blant annet [kortvalg og dra-og-slipp](frontend/tester/kortvalg.spec.ts), [kortbytte i Boms](frontend/tester/boms.spec.ts), [gjenoppkobling i WebKit](frontend/tester/nettlesere.spec.ts) og [spillbytte med samme chat og plasser](frontend/tester/spillregister.spec.ts). De kontrollerer også selve WebSocket-meldingene for å se at motspillernes håndkort holdes skjult.
 
-- [Kortmodellen](src/main/java/no/kortspill/kort) støtter flere kortstokker og et valgfritt antall jokere. Kall `stokk()` før utdeling.
-- [Spillmotoren for Idiot](src/main/java/no/kortspill/spill/idiot) håndterer utdeling, husregler, lovlige handlinger, personlige visninger og resultat.
-- [Testene](src/test/java/no/kortspill) kontrollerer blant annet kortidentitet, skjulte opplysninger og hele partier med alle kombinasjoner av husregler.
-- [Spillmotoren for Boms](src/main/java/no/kortspill/spill/boms) håndterer flere runder, kortbytte, jokere, plasseringer og resultatlisten.
-- [Rom og nettkommunikasjon](src/main/java/no/kortspill/rom) håndterer plasser, økter og forbindelser.
-- [Nettklienten](frontend/src) viser venterom, regler, spillebord og resultat.
-- [Manuell publisering](docs/deploy.md) beskriver GitHub Actions, kontroll av versjon og tilbakeføring.
-- [Arbeidsreglene](AGENTS.md) beskriver språkvalg og hva som skal kontrolleres ved endringer.
+Kjør et mindre utvalg mens du utvikler.
 
-Apache Maven Wrapper er distribuert under [Apache License 2.0](.mvn/wrapper/LICENSE). Se [opphavsmerknaden](.mvn/wrapper/NOTICE).
+```sh
+npm test -- boms.spec.ts
+npm test -- -g "Et trekk som forsvinner"
+KORTSPILL_BASISADRESSE=https://spill.example npm test -- invitasjon
+```
+
+Den siste [testen](frontend/tester/invitasjon.spec.ts) leser pikslene i QR-koden og sammenligner adressen med den kopierte lenken. Den åpner ingen eksterne sider.
+
+## Kjør på egen server
+
+Kopier hele `target/quarkus-app/` fra bygget til en server med Java 25. Start fra den kopierte katalogen. Bytt ut eksempeladressen med ditt eget domene.
+
+```sh
+KORTSPILL_BASISADRESSE=https://spill.example \
+  java -Dquarkus.http.host=127.0.0.1 -jar quarkus-run.jar
+```
+
+- La en mellomtjener på samme maskin ta imot HTTPS og videresende til `127.0.0.1:8091`. Behold opprinnelig `Host` med eventuell port og støtt WebSocket på `/api/rom/{kode}/spill` over WSS.
+- Basisadressen styrer bare invitasjonslenker og QR-koder. Uten denne innstillingen brukes adressen i nettleseren. En telefon må kunne nå samme tjeneste som verten.
+- Kjør én prosess. Rom, kort og chat ligger i minnet. **En omstart avslutter alle partier.**
+
+Vil du publisere fra din egen fork, følger du [oppsettet for GitHub Actions og VPS](docs/deploy.md#første-oppsett). Arbeidsflyten startes manuelt fra `main`. Den bygger nettklienten og kjører Java-testene. Kjør Playwright lokalt før du committer kodeendringer. [Driftsveiledningen](docs/deploy.md) viser også hvordan du kontrollerer versjonen og ruller tilbake.
+
+## Videre lesning
+
+Se [utviklingsplanen](docs/utviklingsplan.md) for gjennomførte spilltester og [arbeidsreglene](AGENTS.md) for språkvalg og kontroller ved endringer.
+
+Prosjektets egen kode har foreløpig ingen angitt lisens. Apache Maven Wrapper er distribuert under [Apache License 2.0](.mvn/wrapper/LICENSE). Se [opphavsmerknaden](.mvn/wrapper/NOTICE).

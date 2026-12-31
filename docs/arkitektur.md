@@ -12,7 +12,9 @@ Se [utviklingsplanen](utviklingsplan.md) for hva som er ferdig. Spillerne kan in
 
 Vi bruker norsk bokmål i hele prosjektet. Det gjelder brukergrensesnitt, spilleregler, meldinger, dokumentasjon, kommentarer, tester og navn vi selv velger i koden. Etablerte egennavn og navn som kreves av språk, biblioteker og protokoller, beholder original skrivemåte.
 
-Prosjektet kan bli offentlig på GitHub. Kode, dokumentasjon og eksempler skal kunne deles. Bruk oppdiktede eksempeldata. Hold hemmeligheter, personlige filstier og private driftsopplysninger utenfor Git.
+Prosjektet er offentlig på GitHub. En ren utsjekk skal kunne bygges, testes og kjøres lokalt uten tilgang til produksjonsmiljøet. Bruk oppdiktede spillere og adresser i eksempler, tester og skjermbilder. Hold private filstier, nøkler, øktdata og lokale innstillinger utenfor Git. Husk at også commit-historikken, taggene og loggene fra GitHub Actions er synlige.
+
+**Bygg og drift er adskilt.** Byggejobben pakker nettklienten og serveren uten tilgang til VPS-nøkkelen. Bare publiseringsjobben bruker GitHub-miljøet `production`. Den leser SSH-opplysningene i aktiveringstrinnet. Spilladressen er offentlig og vises i GitHub. En fork som skal publisere, trenger [sitt eget miljø og sin egen nøkkel](deploy.md#første-oppsett).
 
 ## Teknologi og versjoner
 
@@ -220,12 +222,25 @@ En eldre skriving må aldri overskrive en nyere versjon eller gjenopplive et sle
 
 ## Hvordan vi kontrollerer at arkitekturen fungerer
 
+### Automatiske tester
+
+Når nettet faller ut midt i et trekk, må både rommet og nettleseren håndtere det. Vi tester de to delene hver for seg og sammen.
+
+- [RomTest](../src/test/java/no/kortspill/rom/RomTest.java) kontrollerer at bare riktig økt får tilbake hånden, og at to faner ikke kan utføre samme trekk to ganger.
+- [Playwright-testen i Idiot](../frontend/tester/idiot.spec.ts) fanger opp den første meldingen før den når serveren og lukker WebSocket-forbindelsen. Når nettleseren kobler seg til igjen, sjekker testen at begge forsøkene har samme ID og at begge spillerne ser at det er trukket ett kort.
+
+[Partitestene](../src/test/java/no/kortspill/spill) kjører uten nettverk. Maskinene spiller med faste utdelinger, og testene kontrollerer at alle kort fortsatt er med etter hvert trekk. Dermed kan vi gjenskape en feil i spillereglene uavhengig av nettleseren.
+
+Se [testoppskriften](../README.md#slik-testes-spillet) for Java, Chromium og WebKit.
+
+### Manuelle spilltester
+
 1. **Spill et helt parti Idiot på mobil.** Opprett rom, inviter med kode, lenke og QR-kode, velg standardregler eller en husregel og bruk chat. To rom skal fungere samtidig. Kontroller de faktiske meldingene i nettleseren for å bekrefte at ingen mottar skjulte kort.
 
    Spill flere partier etter hverandre. Kontroller at giverrollen går én plass videre med klokken for hvert parti, og at spilleren til venstre for giveren alltid begynner.
 
 2. **Test gjenoppkobling og spillerbytte.** Bytt nett midt i et trekk. Gå deretter inn fra en ny telefon med samme navn på et fullt bord. Sjekk at hånden først vises etter at verten har byttet spiller, at poengene er beholdt og at den gamle fanen ikke kan gjøre trekk. Test også vertsskifte og at en spiller med gyldig økt kan få i gang et tomt bord igjen. Sjekk at giverrollen blir på samme plass gjennom alle byttene.
 
-3. **Prøv Selbuvist og Idiot samtidig.** Bekreft at skjulte meldinger, valgt rundetall, poeng og chat tåler gjenoppkobling. En pause i ett rom skal ikke påvirke det andre. Prøv begge spillene gjennom mellomtjeneren, også etter bytte av intern port.
+3. **Prøv Boms og Idiot samtidig.** Bekreft at kortbytte, resultater og chat i Boms tåler gjenoppkobling. En pause i ett rom skal ikke påvirke det andre. Prøv begge spillene gjennom mellomtjeneren.
 
 4. **Utvid én spillmodul om gangen.** Velg videre rekkefølge etter hva gruppen vil spille. Test to identiske kort og flere jokere i kortmodellen før Rummy. Avklar lokale regler med et eksempelparti per spill før poeng og lovlige handlinger låses.
