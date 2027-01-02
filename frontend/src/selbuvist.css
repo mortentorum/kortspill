@@ -52,10 +52,8 @@
 .selbupoeng td:last-child { font-weight: 800; background: #1654440d; }
 .selbuslutt .lenke, .selburesultat .lenke { justify-content: center; }
 @container (max-width: 590px) {
-  .selbuplasser { flex-wrap: wrap; gap: 2px; }
+  .selbuplasser { gap: 2px; }
   .selbuplass { width: 49%; padding: 3px; font-size: .85rem; border-radius: 10px; }
-  .selbuplass:has(.kort) { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; }
-  .selbuplass:has(.kort) small { grid-column: 2; }
   .selbuplass small { font-size: .76rem; }
   .selbuplass > div { gap: 3px; }
   .selbumidt { gap: 4cqw; font-size: .84rem; }
@@ -89,3 +87,58 @@
 .selbuplass > .kort { margin-inline: auto; }
 .selbuplass:has(.kort--forside) { --bredde: clamp(38px, 9svh, 78px); }
 .selbubord:has(.budvalg) .hånd .kortvalg:disabled .kort { filter: none; }
+
+/* Sett fra egen hånd går turen fra venstre, over bordet og ned til høyre. */
+@media (max-width: 614px), (orientation: landscape) and (max-height: 540px) {
+  .selbufilt:is(.antall-3, .antall-4) {
+    grid-template-columns: 23% 27% 27% 23%;
+    grid-template-rows: min-content auto auto auto;
+    align-items: center;
+
+    header { grid-column: 1 / -1; }
+    .selbuplasser, .selbumidt { display: contents; }
+    .selbuplass {
+      grid-area: 2 / 1 / 3 / -1; justify-self: center; width: 100%; max-width: 156px;
+      padding: 6px 1px; font-size: clamp(.82rem, 4cqw, 1rem);
+    }
+    &.antall-4 .selbuplass:nth-child(2) { grid-column: 1 / 3; width: 94%; }
+    &.antall-4 .selbuplass:nth-child(3) { grid-column: 3 / -1; width: 94%; }
+    .selbuplass:first-child { grid-area: 3 / 1; }
+    .selbuplass:last-child { grid-area: 3 / 4; }
+    .selbuplass > div { gap: 2px; }
+    .selbuplass > div:has(svg) { flex-wrap: wrap; }
+    .selbuplass svg { width: 1em; }
+    .selbuplass .giver { font-size: .72em; }
+    .selbuplass small { font-size: clamp(.76rem, 3.6cqw, .9rem); }
+    .selbuplass .skille { display: none; }
+    .selbuplass .skille + span { display: block; }
+    .selbuplass:has(.kort--forside) { --bredde: clamp(30px, 7svh, 62px); }
+    .selbustikk {
+      grid-area: 3 / 2 / 4 / 4; margin-inline: 7px; padding-inline: 1px;
+      --bredde: min(11cqw, 10svh, 54px); font-size: .86rem;
+    }
+    .selbustikk:has(h2) { min-height: 0; }
+    .selbustikk:has(.selbukort) { border-radius: 40% / 19%; padding-block: 12px; }
+    .selbukort { gap: 1cqw; }
+    .selbukort:has(> :nth-child(5)) { --bredde: min(9cqw, 10svh, 48px); }
+    .selbutrumf {
+      grid-area: 4 / 1 / 5 / -1; display: flex; justify-content: center;
+      align-items: center; gap: 10px; --bredde: clamp(29px, 6svh, 56px); font-size: .85rem;
+      padding-block: 8px 12px;
+    }
+    .selbutrumf .kort { order: -1; }
+
+    @media (max-height: 720px) {
+      .selbuplass { padding-block: 1px; font-size: .81rem; }
+      .selbuplass > div { margin-block: 2px; }
+      .selbuplass small { font-size: .76rem; }
+      .selbustikk { min-height: 0; padding-block: 6px; }
+      .selbutrumf { padding-block: 5px 9px; }
+    }
+    @media (max-height: 620px) {
+      .selbuplass { --bredde: 23px; }
+      .selbuplass:has(.kort--forside) { --bredde: 31px; }
+      .selbutrumf { --bredde: 28px; }
+    }
+  }
+}

@@ -91,7 +91,7 @@ function Motspiller({ rom, spill, plass, fire }: Runde & { plass: Selbuplass; fi
       {d.maskin && <Ikon navn="maskin" />}
       <strong title={d.navn}>{d.navn}</strong>
     </div>
-    {plass.meldt !== null && <small>Meldt {plass.meldt} · Tatt {plass.tatt}</small>}
+    {plass.meldt !== null && <small>Meldt {plass.meldt}<span className="skille"> · </span><span>Tatt {plass.tatt}</span></small>}
     {!d.maskin && !d.tilkoblet && <small>Frakoblet</small>}
   </div>;
 }
@@ -179,7 +179,7 @@ export function Selbuvistbord(data: Borddata) {
   const egen = spill.plasser.findIndex(p => p.plassId.id === rom.minPlass.id);
   const andre = [...spill.plasser.slice(egen + 1), ...spill.plasser.slice(0, egen)];
   return <main className="spillebord selbubord">
-    <div className="selbufilt">
+    <div className={'selbufilt antall-' + andre.length}>
       <header><span>Selbuvist · {spill.runde} av {spill.regler.runder}</span>
         <button className="lenke" onClick={() => vis(true)}>Poeng <Ikon navn="ned" /></button>
       </header>

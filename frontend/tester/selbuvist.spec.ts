@@ -105,10 +105,13 @@ test('Husregler, maskin og spillbytte med samme rom', async ({ page }) => {
   expect(siste().regler).toEqual({ ...standardSelbuvist, runder: 10, høyesteBudStarter: false });
 });
 
-async function visBord(page: Page, håndsort: 'SPAR' | 'HJERTER' = 'SPAR') {
-  const navn = ['Kari', 'Ole Andreas Fredriksen', 'Hanne Kristine Gundersen', 'Marianne Kristoffersen', 'Kristian Aleksandersen'];
+async function visBord(page: Page, { håndsort = 'SPAR', maskiner = false }: {
+  håndsort?: 'SPAR' | 'HJERTER'; maskiner?: boolean;
+} = {}) {
+  const navn = maskiner ? ['Kari', 'Anna', 'Alfred', 'Olga'] :
+    ['Kari', 'Ole Andreas Fredriksen', 'Hanne Kristine Gundersen', 'Marianne Kristoffersen', 'Kristian Aleksandersen'];
   const deltakere = navn.map((navn, i) => ({
-    navn, plass: { id: String(i) }, deltakerId: String(i), maskin: false, tilkoblet: true,
+    navn, plass: { id: String(i) }, deltakerId: String(i), maskin: maskiner && i > 0, tilkoblet: true,
   }));
   const minPlass = deltakere[0].plass;
   const hånd = (['TO','TRE','FIRE','FEM','SEKS','SJU','ÅTTE','TI','KNEKT','ESS'] as const)
@@ -149,14 +152,50 @@ async function visBord(page: Page, håndsort: 'SPAR' | 'HJERTER' = 'SPAR') {
 }
 
 test('Hjelpen forklarer hvorfor spilleren kan kaste fritt når spar mangler', async ({ page }) => {
-  const { spill } = await visBord(page, 'HJERTER');
+  const { spill } = await visBord(page, { håndsort: 'HJERTER' });
   spill();
   await expect(page.locator('.selbuhånd .turtekst')).toContainText('Du har ingen spar. Spill hvilket kort du vil.');
 });
 
+async function kontrollerPlasser(page: Page) {
+  const { stikk, plasser, trumf } = await page.locator('.selbufilt').evaluate(bord => {
+    function mål(element: Element) {
+      const { left, right, top, bottom } = element.getBoundingClientRect();
+      return { left, right, top, bottom };
+    }
+    return {
+      stikk: mål(bord.querySelector('.selbustikk')!),
+      plasser: Array.from(bord.querySelectorAll('.selbuplass'), mål),
+      trumf: mål(bord.querySelector('.selbutrumf .kort')!),
+    };
+  });
+  expect(plasser[0].right).toBeLessThan(stikk.left);
+  expect(plasser.at(-1)!.left).toBeGreaterThan(stikk.right);
+  for (const plass of plasser.slice(1, -1)) expect(plass.bottom).toBeLessThanOrEqual(stikk.top);
+  if (plasser.length === 4) expect(plasser[1].right).toBeLessThan(plasser[2].left);
+  expect(trumf.top).toBeGreaterThan(stikk.bottom);
+}
+
 for (const nettleser of ['chromium', 'webkit'] as const) {
   test.describe('Selbuvist på mobil i ' + nettleser, () => {
     brukMobil(nettleser);
+    test('Tre maskinspillere sitter med klokken og har kortet over navnet', async ({ page }) => {
+      await page.setViewportSize({ width: 393, height: 735 });
+      const { spill } = await visBord(page, { maskiner: true });
+      await page.evaluate(() => document.fonts.ready);
+      await expect(page.locator('.selbuplass strong')).toHaveText(['Anna', 'Alfred', 'Olga']);
+      await kontrollerPlasser(page);
+      for (const plass of await page.locator('.selbuplass').all()) {
+        const kort = (await plass.locator('.kort').boundingBox())!;
+        const navn = (await plass.locator('div').boundingBox())!;
+        expect(kort.y + kort.height).toBeLessThanOrEqual(navn.y);
+        expect(kort.x + kort.width / 2).toBeCloseTo(navn.x + navn.width / 2, 0);
+      }
+      spill();
+      await expect(page.locator('.selbuplass small')).toHaveCount(3);
+      await kontrollerPlasser(page);
+      await expect(page.locator('.gull')).toBeInViewport({ ratio: 1 });
+    });
     test('Fem spillere, ti kort og dobbelttrykk', async ({ page }) => {
       const { spill, sendt } = await visBord(page);
       async function kontrollerBord() {
@@ -166,6 +205,7 @@ for (const nettleser of ['chromium', 'webkit'] as const) {
           const mål = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight]);
           expect(mål[0]).toBeLessThanOrEqual(width);
           expect(mål[1]).toBeLessThanOrEqual(height);
+          if (width < 1000) await kontrollerPlasser(page);
           await expect(page.locator('.selbutrumf')).toBeInViewport({ ratio: 1 });
           await expect(page.locator('.gull')).toBeInViewport({ ratio: 1 });
         }

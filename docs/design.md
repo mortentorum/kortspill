@@ -26,7 +26,9 @@ Logoen viser **ett stående hjerter ess med en rød selburose**. De åtte bladen
 
 Når siste bud er godkjent, vises alle budene samlet. La budet stå ved hver spillers navn gjennom hele runden sammen med antall stikk spilleren har tatt. Skriv for eksempel «Meldt 2 · Tatt 1».
 
-Trumfkortet ligger til venstre for stikket gjennom hele runden. Det første kortet i stikket har et gullmerke med teksten «Utspill». Navnet under hvert kort viser hvem som la det. Vinneren og kortene i forrige stikk blir stående til neste utspill. Siste stikk vises sammen med poengene. På smale skjermer fordeles motspillerne på to rader i spillerekkefølge fra venstre mot høyre.
+Under meldingen ligger hver motspillers kort rett over navnet, også i «Kortet på panna». På mobil med tre eller fire motspillere sitter den neste til venstre for deg. Turen går videre med klokken via én eller to plasser øverst og ned til høyre. De samme plassene brukes under meldingen og når kortene spilles. «Meldt» og «Tatt» står på hver sin linje for å gi plass til stikket mellom spillerne.
+
+På dette mobilbordet ligger trumfkortet under stikket. Ellers ligger det til venstre. Det første kortet i stikket har et gullmerke med teksten «Utspill». Navnet under hvert kort viser hvem som la det. Vinneren og kortene i forrige stikk blir stående til neste utspill. Siste stikk vises sammen med poengene.
 
 Når det er din tur, forklarer teksten ved hånden hva du kan spille. Er det spilt ut spar, står det «Følg spar.» eller «Du har ingen spar. Spill hvilket kort du vil.» Når du selv spiller ut til et nytt stikk, står det bare «Spill hvilket kort du vil.»
 
