@@ -22,7 +22,9 @@ Korte bevegelser viser hvilke kort som velges og når et kort lander på bunken.
 
 Logoen skal være **et spillkort med en selburose**. Bruk samme motiv på forsiden, ved opprettelse av rom og ved spillbytte.
 
-Vis hver spillers melding ved navnet så snart alle har meldt. La meldingen stå gjennom hele runden sammen med antall stikk spilleren har tatt. Skriv for eksempel «Meldt 2 · Tatt 1». Før alle har meldt, skal ingen kunne se hva andre har valgt.
+**Alle melder i eget tempo.** Når du bekrefter budet, sender nettleseren det til serveren. Når serveren har godkjent budet, ser du for eksempel «Du har meldt 2 stikk. Venter på de andre». [Serveren holder budene skjult](arkitektur.md#skjulte-bud-i-selbuvist) til alle har meldt.
+
+Når siste bud er godkjent, vises alle budene samlet. La budet stå ved hver spillers navn gjennom hele runden sammen med antall stikk spilleren har tatt. Skriv for eksempel «Meldt 2 · Tatt 1».
 
 La spillerne selv regne ut om det er meldt for mange eller for få stikk i første versjon. Ved spilltest kan vi prøve en samlet oversikt som «7 meldt · 5 stikk · 2 over». Sammenlign da med antall stikk i hele runden, også etter at noen stikk er spilt.
 

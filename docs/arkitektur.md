@@ -134,7 +134,7 @@ Spillmodulen er vanlig Java uten avhengigheter til Quarkus eller WebSocket. Den 
 
 - **[Boms](spilleregler/boms.md)** bruker plasseringene fra forrige runde til å bestemme giver, kortbytte og første utspill. [Planen for Boms](utviklingsplan.md#omgang-3--spillvalg-og-boms) beskriver hvordan vi testet spillet.
 
-- **[Selbuvist](https://kortregler.no/selbuvist)** kan la alle melde stikk i skjul og vise meldingene samlet. Verten kan velge antall runder innenfor det spillet tillater.
+- **[Selbuvist](spilleregler/selbuvist.md)** lar spillerne [melde stikk i skjul](#skjulte-bud-i-selbuvist). Verten kan velge antall runder innenfor det spillet tillater.
 
 - **[Amerikaner](https://www.kortspilleren.no/regler/amerikaner/)** trenger meldinger, trumf og en makker som kan skifte fra runde til runde. Spillet avgjør når makkerens identitet blir synlig.
 
@@ -145,6 +145,14 @@ Spillmodulen er vanlig Java uten avhengigheter til Quarkus eller WebSocket. Den 
 **To spar ess må kunne skilles fra hverandre.** Gi hvert fysisk kort en unik ID i partiet, også hver joker. Skill kortets identitet fra verdi og sort. Hvert spill bestemmer kortrekkefølge og hva en joker kan erstatte. Skjulte kort vises som antall eller posisjoner uten identifiserende kortdata.
 
 **Hvem kan handle nå?** La spillet oppgi lovlige handlinger per plass. Et utspill kan kreve én bestemt spiller, mens en meldefase kan vente på flere. Rommet trenger dermed ingen felles regel om at alle spiller etter tur.
+
+### Skjulte bud i Selbuvist
+
+Hver spiller sender sitt bud til serveren når spilleren er klar. Serveren lagrer godkjente bud per plass for denne runden og bekrefter budet til den som meldte. Så lenge minst én plass mangler et gyldig bud, skal ingen WebSocket-melding til en spiller inneholde andres bud, en foreløpig sum eller andre opplysninger som røper budene. Det gjelder også ved gjenoppkobling.
+
+Maskinstrategien får bare den personlige visningen en menneskelig spiller på samme plass ville fått. Selv når maskinen melder sist, er alle andres bud skjult for strategien.
+
+Når serveren godkjenner siste bud, avslutter den meldefasen og avgjør hvem som spiller ut. Først da får hver spiller alle budene samlet i sin neste personlige visning.
 
 ### Strategier for maskinspillere
 
@@ -166,7 +174,7 @@ Hvert spill avgjør når giverrollen går videre og hvordan den påvirker meldin
 
 - I [Idiot](spilleregler/idiot.md) er det én utdeling per parti. Spillet trekker tilfeldig blant plassene ved første parti. Spilleren til venstre for giveren begynner etter eventuelt kortbytte. Ved nytt parti i samme rom går giverrollen én plass videre med klokken. Behold derfor forrige givers plass til neste giver er valgt. Fjernes giverens maskinplass mellom partier, bruker vi plassen rett før den som utgangspunkt når vi går ett steg videre.
 - I [Boms](spilleregler/boms.md) trekker spillet første giver. Spilleren til venstre for giveren begynner og velger utspill fritt. Deretter er forrige rundes boms både giver og den som begynner etter kortbyttet. Utdelingen starter alltid til venstre, så giveren kan få ett kort mindre enn andre.
-- I Selbuvist kan giverrollen gå videre mellom rundene i samme parti. Spillet kan bruke giverens plass til å bestemme hvem som spiller ut til første stikk, også når alle melder samtidig.
+- I Selbuvist går giverrollen én plass videre med klokken etter hver runde. Ved likt høyeste bud avgjør utdelingsrekkefølgen hvem som begynner. Rekkefølgen budene kommer inn i, har ingen betydning.
 
 ## Poengskjema og romchat
 

@@ -172,6 +172,9 @@ Rollen står under navnet og [rollemerkene](design.md#rollemerker-i-boms) over t
 
 To ting må holdes skjult. Ingen får se andres meldinger før alle har meldt. Med «Kortet på panna» må hver spiller få se alle andres kort uten å få sitt eget før meldingene er endelige. Det gjelder også ved gjenoppkobling og for maskinspillere.
 
+- [ ] Test [skjulte bud](arkitektur.md#skjulte-bud-i-selbuvist) med tre spillere som melder på ulike tidspunkter. La to melde og én koble seg til igjen mens den tredje venter. Kontroller de faktiske WebSocket-meldingene til alle tre. Ingen skal motta andres bud eller en delsum før siste bud er godkjent. Deretter skal alle få de tre budene samlet.
+- [ ] La en maskin melde sist. Spill samme utdeling to ganger med fast startverdi og ulike bud fra de andre spillerne. Kontroller at strategien får de samme spillopplysningene begge ganger, uten andres bud eller delsum. Etter at maskinens bud er godkjent, skal også maskinen se alle budene.
+
 ### Kilder og regelvalg
 
 - [KortRegler om Selbuvist](https://kortregler.no/selbuvist) lar den som melder høyest, begynne. [Bergen Spillfestival om bondebridge](https://www.bergenspillfestival.no/program/c65ef6583e43) gir første utspill til spilleren til venstre for giveren. Begge bruker et kort fra resten av stokken til å bestemme trumf.
