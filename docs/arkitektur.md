@@ -76,7 +76,7 @@ Rommet har et valgt spill. Hvert parti har ett fast spill og ett låst regelsett
 
 ### Gjenbruk i nye spill
 
-Bygg et nytt bord av de felles delene nedenfor. Bruk [designdokumentet](design.md) til å avklare hva spilleren skal kjenne igjen og hvilke deler av bordet som må tilpasses.
+Bygg et nytt bord av de felles delene nedenfor. Bruk [rådene for mobilbord i nye spill](design.md#mobilbord-i-nye-spill) når du plasserer motspillerne, kortene og statusen ved hver plass. Prøv bordet med [sjekklisten for kortbord](design.md#sjekkliste-for-kortbord).
 
 | Del | Gjenbruk | Spillet bestemmer |
 | --- | --- | --- |

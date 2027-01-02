@@ -10,6 +10,12 @@ Egen hånd og handlingsknappene ligger nederst på stående mobil og til høyre 
 
 «G» viser giveren. En gullramme markerer spilleren som har tur. Bruk «Din tur», «Olgas tur» eller «Venter på Olga» i turteksten. Unngå en ekstra «På tur» under navnet. Når flere velger samtidig, vis hva du selv skal gjøre og om valget er levert.
 
+## Mobilbord i nye spill
+
+La plassene rundt bordet vise hvem som spiller etter hvem. Bruk [Selbuvist](#selbuvist) som utgangspunkt for spill som går med klokken. Med tre motspillere sitter den neste til venstre for deg, den andre rett overfor og den tredje til høyre. Med fire motspillere sitter to ved siden av hverandre øverst. Behold plassene når spillet skifter fase. Bruk piler hvis det fortsatt er vanskelig å se hvilken vei turen går.
+
+Hold kort, navn og status samlet ved hver plass. Når en motspiller har ett kort synlig ved navnet, sentrer kortet rett over navnet på både mobil og stor skjerm. Det gjelder også når bare kortbaksiden vises. Del gjerne statusen på to linjer, slik som «Meldt 2» og «Tatt 1», for å gi plass til stikket eller bunken i midten.
+
 ## Felles kontroller
 
 To eller tre håndkort ligger i en lett bøyd vifte. Store hender kan rulles sidelengs uten at resten av bordet flytter seg. Trykk for å velge kort, og trykk på et valgt kort for å ta det ut av gruppen. Bekreft med knappen, dobbelttrykk på et kort eller dra utvalget til bunken. Med mus kan du dobbeltklikke. Slipper du utenfor, beholder du utvalget.
@@ -84,6 +90,7 @@ Knappen med to personer åpner «Rom og spillere». Den gir tilgang til invitasj
 
 ## Sjekkliste for kortbord
 
+- Prøv tre motspillere på en stående mobil, for eksempel 393 × 735 piksler. Sjekk at det er lett å følge turen rundt bordet og se hvem hvert kort tilhører. Bytt fase og kontroller at spillerne beholder plassene sine.
 - Sammenlign det nye eller endrede bordet med et annet spill på skrivebord og på mobil i 320 × 568 og 844 × 390. Bruk fullt bord, lange navn og stor hånd. Sjekk at du ser hvem som har tur, hva som ligger på bordet og hva du kan gjøre uten å rulle hele siden.
 - Prøv samme utspill med knapp, tastatur, dobbeltklikk, dobbelttrykk og drag der spillet tillater det. Kontroller i [nettlesertestene](../frontend/tester) at hvert forsøk sender riktig trekk én gang. Bruk [de felles berøringsbevegelsene](../frontend/tester/kortbevegelser.ts).
 - Velg kort, avbryt et drag og åpne og lukk chat eller regler. Utvalget skal bestå så lenge steget er det samme. Bytt spill i samme rom og sjekk at kortvalg og spillspesifikke stiler fra forrige bord er borte.
