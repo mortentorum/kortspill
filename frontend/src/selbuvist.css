@@ -25,8 +25,13 @@
   background: radial-gradient(#09352a4d, transparent); }
 .selbustikk h2 { font-size: clamp(1.2rem, 5cqw, 2rem); }
 .selbustikk p, .selbustikk small { max-width: 90%; }
-.selbukort { gap: min(1.3cqw,12px); min-width: 0; }
-.selbukort > div { width: var(--bredde); min-width: 0; }
+.selbukort { gap: min(1.3cqw,12px); min-width: 0; padding-top: 13px; }
+.selbukort > div { position: relative; width: var(--bredde); min-width: 0; }
+.selbukort .utspillsmerke {
+  position: absolute; z-index: 1; top: -13px; left: 50%; transform: translateX(-50%);
+  background: var(--gull); color: var(--skog); border-radius: 5px; padding: 2px 4px;
+  font-size: clamp(.6875rem, 2cqw, .8125rem); line-height: 1.2; font-weight: 750; white-space: nowrap;
+}
 .selbukort span[title] { display: block; font-size: .8rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 @media (prefers-reduced-motion: no-preference) {
   .selbukort .kort { animation: leggUt .2s ease-out; }

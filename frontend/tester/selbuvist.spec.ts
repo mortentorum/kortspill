@@ -60,6 +60,7 @@ test('Bud holdes skjult i alle meldinger frem til siste bud, også ved gjenoppko
         expect(JSON.stringify(p.svar)).not.toContain(annen.siste().spill!.hånd[0].id);
       }
     }
+    await expect(page.locator('.selbuhånd .turtekst > span')).toHaveText('Spill hvilket kort du vil.');
     await page.locator('.kortvalg').press('Enter');
     await page.getByRole('button', { name: 'Spill kort' }).press('Enter');
     await bord[1].side.locator('.kortvalg:enabled').dblclick();
@@ -104,14 +105,14 @@ test('Husregler, maskin og spillbytte med samme rom', async ({ page }) => {
   expect(siste().regler).toEqual({ ...standardSelbuvist, runder: 10, høyesteBudStarter: false });
 });
 
-async function visBord(page: Page) {
+async function visBord(page: Page, håndsort: 'SPAR' | 'HJERTER' = 'SPAR') {
   const navn = ['Kari', 'Ole Andreas Fredriksen', 'Hanne Kristine Gundersen', 'Marianne Kristoffersen', 'Kristian Aleksandersen'];
   const deltakere = navn.map((navn, i) => ({
     navn, plass: { id: String(i) }, deltakerId: String(i), maskin: false, tilkoblet: true,
   }));
   const minPlass = deltakere[0].plass;
   const hånd = (['TO','TRE','FIRE','FEM','SEKS','SJU','ÅTTE','TI','KNEKT','ESS'] as const)
-    .map((verdi, i): Kort => ({ id: String(i), verdi, sort: 'SPAR' }));
+    .map((verdi, i): Kort => ({ id: String(i), verdi, sort: håndsort }));
   const regler = standardSelbuvist;
   const rom: Selbuvistrom = {
     kode: 'ABC123', spillId: 'selbuvist', minPlass, vert: minPlass, minId: '0', regler, versjon: 1, steg: 'steg',
@@ -147,6 +148,12 @@ async function visBord(page: Page) {
   } };
 }
 
+test('Hjelpen forklarer hvorfor spilleren kan kaste fritt når spar mangler', async ({ page }) => {
+  const { spill } = await visBord(page, 'HJERTER');
+  spill();
+  await expect(page.locator('.selbuhånd .turtekst')).toContainText('Du har ingen spar. Spill hvilket kort du vil.');
+});
+
 for (const nettleser of ['chromium', 'webkit'] as const) {
   test.describe('Selbuvist på mobil i ' + nettleser, () => {
     brukMobil(nettleser);
@@ -164,9 +171,13 @@ for (const nettleser of ['chromium', 'webkit'] as const) {
         }
       }
       await kontrollerBord();
+      await expect(page.getByText('Utspill', { exact: true })).toHaveCount(0);
       await page.getByLabel('Fire kortfarger').click();
       spill();
       await expect(page.locator('.selbukort .kort')).toHaveCount(4);
+      await expect(page.getByText('Utspill', { exact: true })).toHaveCount(1);
+      await expect(page.locator('.selbukort > div').first().getByText('Utspill')).toBeVisible();
+      await expect(page.locator('.selbuhånd .turtekst')).toContainText('Følg spar.');
       await kontrollerBord();
       await page.setViewportSize({ width: 390, height: 844 });
       await dobbelttrykk(page.locator('.kortvalg').first());
@@ -233,6 +244,7 @@ test('Et helt parti med to spillere, to tiere, kortet på panna og omspill', asy
         }
       }));
       await expect(page.locator('.selburesultat .selbukort .kort')).toHaveCount(2);
+      await expect(page.locator('.selburesultat .utspillsmerke')).toHaveText('Utspill');
       if (runde < 20) await page.getByText('Neste runde').click();
     }
     await expect(page.getByText('Partiet er over')).toBeVisible();

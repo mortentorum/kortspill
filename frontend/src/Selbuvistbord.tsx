@@ -18,7 +18,8 @@ function navn(rom: Selbuvistrom, plass: Id) {
 }
 
 function Stikkort({ rom, kort, fire }: { rom: Selbuvistrom; kort: Selbuvist['stikk']; fire: boolean }) {
-  return <div className="selbukort">{kort.map(u => <div key={u.kort.id}>
+  return <div className="selbukort">{kort.map((u, i) => <div key={u.kort.id}>
+    {i === 0 && <span className="utspillsmerke">Utspill</span>}
     <Kortvisning kort={u.kort} fireFarger={fire} skala={0.7} />
     <span title={navn(rom, u.plass)}>{navn(rom, u.plass)}</span>
   </div>)}</div>;
@@ -134,9 +135,11 @@ function Hånd({ rom, spill, send, låst, fire }: Borddata) {
   const kontroll = brukKortkontroll({ låst, send, valgte, settValgte, utspill: tur ? utspill : undefined,
     kortEtterTrykk: k => valgte[0]?.id === k.id ? [] : [k] });
   const sort = spill.stikk[0]?.kort.sort;
+  const sortnavn = sort?.toLocaleLowerCase('nb');
   const hjelp = rom.pause ? 'Verten kan fortsette spillet.' : kanMelde ? 'Hvor mange stikk tar du?' :
     melder ? 'Venter på de andre …' : !tur ? 'Vent på tur.' :
-    sort && spill.hånd.some(k => k.sort === sort) ? 'Følg ' + sort.toLocaleLowerCase('nb') + '.' : 'Spill hvilket kort du vil.';
+    !sort ? 'Spill hvilket kort du vil.' : spill.hånd.some(k => k.sort === sort) ? 'Følg ' + sortnavn + '.' :
+    'Du har ingen ' + sortnavn + '. Spill hvilket kort du vil.';
   return <section className="håndsone selbuhånd" {...kontroll.hendelser}>
     {kontroll.visning && <Drakort visning={kontroll.visning} bytte={false} fire={fire} />}
     <div className="turtekst" role="status">
