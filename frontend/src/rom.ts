@@ -1,3 +1,4 @@
+import type { Selbuvist, Selbuvistregler } from './selbuvist';
 import type { Boms, Bomsregler, Verdi } from './boms';
 import { useEffect, useRef, useState } from 'react';
 import type { Chatmelding } from './Romchat';
@@ -28,7 +29,10 @@ export type Bomsrom = Fellesrom & {
   spillId: 'boms'; regler: Bomsregler; spill: Boms | null;
   sisteTrekk: { plass: Id; type: 'SPILL' | 'PASS' } | null;
 };
-export type Rom = Idiotrom | Bomsrom;
+export type Selbuvistrom = Fellesrom & {
+  spillId: 'selbuvist'; regler: Selbuvistregler; spill: Selbuvist | null; sisteTrekk: null;
+};
+export type Rom = Idiotrom | Bomsrom | Selbuvistrom;
 export type SpillId = Rom['spillId'];
 export type Idiotrom = Fellesrom & {
   spillId: 'idiot'; regler: Regler; spill: Spill | null;
@@ -44,6 +48,7 @@ export type Handling =
   | { type: 'START'; nye: string[] }
   | { type: 'KLAR' | 'SJANSE' | 'TA_INN' }
   | { type: 'REGLER'; regler: Rom['regler'] }
+  | { type: 'MELD'; bud: number }
   | { type: 'SPILL'; kort: string[]; jokerverdi?: Verdi }
   | { type: 'BYTT'; kort: string[]; posisjon?: number }
   | { type: 'NESTE_RUNDE' | 'PASS' }

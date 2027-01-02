@@ -45,15 +45,15 @@ Kjør bygg og tester før oppgraderinger tas inn. [Quarkus 3.40 har støtte til 
 
 ## Spillvalg
 
-Forsiden henter Idiot og [Boms](spilleregler/boms.md) fra `GET /api/spill`. Begge har 2–5 plasser og kan spilles med maskinspillere. Verten kan bytte spill mellom partiene.
+Forsiden henter Idiot, [Boms](spilleregler/boms.md) og [Selbuvist](spilleregler/selbuvist.md) fra `GET /api/spill`. Alle tre har 2–5 plasser og kan spilles med maskinspillere. Verten kan bytte spill mellom partiene.
 
-**Forsiden viser spillene.** Hvert spill får en trykkbar logo, navn, spillertall, en kort beskrivelse og en lenke til reglene. Idiot beholder kortviften. Boms har kløver 3 med en gullkrone mellom en toer og en joker i samme stil. Logoen åpner `/spill/idiot` eller `/spill/boms` med dagens skjema for å opprette rom. «Bytt spill» lar spilleren velge på nytt i skjemaet og beholde navnet sitt og husreglene for hvert spill.
+**Forsiden viser spillene.** Hvert spill får en trykkbar logo, navn, spillertall, en kort beskrivelse og en lenke til reglene. Idiot beholder kortviften. Boms har kløver 3 med en gullkrone mellom en toer og en joker i samme stil. Selbuvist har et hjerter ess med selburose. Logoen åpner `/spill/<spillId>` med skjemaet for å opprette rom. «Bytt spill» lar spilleren velge på nytt i skjemaet og beholde navnet sitt og husreglene for hvert spill.
 
 **Gjestene går rett til rommet.** Forsiden har ett felles felt for romkode. En invitasjonslenke hopper over spillvalget. Romstatus oppgir spillet før gjesten skriver inn navnet sitt.
 
 ### Bytte spill i samme rom
 
-Rommet har et valgt spill. Hvert parti har ett fast spill og ett låst regelsett. Verten kan bytte spill i venterommet, etter et ferdig parti eller etter å ha avsluttet partiet. I Boms kan verten avslutte partiet ved runderesultatet. En pause åpner ikke for spillbytte.
+Rommet har et valgt spill. Hvert parti har ett fast spill og ett låst regelsett. Verten kan bytte spill i venterommet, etter et ferdig parti eller etter å ha avsluttet partiet. I Boms og Selbuvist kan verten avslutte partiet ved runderesultatet. En pause åpner ikke for spillbytte.
 
 - **Godkjenning.** Verten sender `BYTT_SPILL` med ny `spillId`, handlings-ID og steg. Rommet kontrollerer alt under romlåsen. Bare `VENTER` og `FERDIG` tillater bytte. Et ukjent spill eller en gjentakelse av gjeldende spill gir en feilmelding. Ved avbrutt valg sender klienten ingenting.
 - **Plasser.** Romkode, vert, chat, økter, plasser, maskiner og venteliste følger med. Rommet avviser byttet hvis bordet har for mange plasser eller det nye spillet mangler støtte for maskinene ved bordet. Før vi tilbyr et spill med lavere plassgrense, må verten kunne velge hvem som skal vente. Verten må selv ha plass.
@@ -62,17 +62,17 @@ Rommet har et valgt spill. Hvert parti har ett fast spill og ett låst regelsett
 
 ### Fra spillvalg til spillebord
 
-1. **Spilloversikt.** Hver spillmodul oppgir en stabil ID (`idiot` eller `boms`), navn, minste og største spillertall, støtte for maskinspillere og tilgjengelige husregler med standardverdier. Serveren samler de spillbare modulene i et register og leverer oversikten på `GET /api/spill`. «President» er et annet navn på Boms og bruker samme ID.
+1. **Spilloversikt.** Hver spillmodul oppgir en stabil ID (`idiot`, `boms` eller `selbuvist`), navn, minste og største spillertall, støtte for maskinspillere og tilgjengelige husregler med standardverdier. Serveren samler de spillbare modulene i et register og leverer oversikten på `GET /api/spill`. «President» er et annet navn på Boms og bruker samme ID.
 2. **Opprettelse.** Verten sender `navn`, `spillId` og `regler` til `POST /api/rom`. Serveren finner modulen og kontrollerer reglene før den reserverer rommet. Ukjent spill, feil type, ukjente husregler og verdier utenfor tillatt område gir en forklaring og ingen romkode. Ved innmelding sender gjesten bare navn. Romstatus og personlige visninger oppgir rommets `spillId`.
 3. **Venterom.** Rommet bruker modulens grenser ved innmelding, valg fra ventelisten og start. Vis bare valg for maskiner når spillet har en strategi. Verten kan justere husreglene før start. Modulen kontrollerer valgene mot de faktiske plassene ved start og låser reglene for hele partiet.
 4. **Spill.** Rommet behandler felles handlinger som pause og spillerbytte. Modulen tolker spilltrekk, kontrollerer dem og lager én personlig visning per plass. Nettklienten bruker `spillId` til å velge riktig bord, resultat og regeltekst. Ved gjenoppkobling brukes nøyaktig samme valg.
 
 ### Skillet mellom rom og spill
 
-- `Spillregister` oppretter et `Romspill` første gang rommet velger et spill. Rommet har ett aktivt bord om gangen. `Idiotbord` og `Bomsbord` tolker husregler og trekk, kaller hver sin spillmotor i vanlig Java og velger maskinstrategi. Rommet trenger å vite hvilke plasser som kan handle, hvilke steg som skal fornyes og om partiet er ferdig. Hvert spill bestemmer betydningen av et trekk.
+- `Spillregister` oppretter et `Romspill` første gang rommet velger et spill. Rommet har ett aktivt bord om gangen. `Idiotbord`, `Bomsbord` og `Selbuvistbord` tolker husregler og trekk, kaller hver sin spillmotor i vanlig Java og velger maskinstrategi. Rommet trenger å vite hvilke plasser som kan handle, hvilke steg som skal fornyes og om partiet er ferdig. Hvert spill bestemmer betydningen av et trekk.
 - Behold invitasjon, venteliste, chat, økter, meldingskø og låsing felles. Alle spill bruker samme format for romkoder og samme adressesti, `/api/rom/{kode}/spill`. Rommets gjeldende spillvalg avgjør hvilken modul som godkjenner trekket.
-- Boms har en egen status `RUNDE_FERDIG`. Verten kan velge `NESTE_RUNDE` med samme plasser og regler eller `AVSLUTT` for å gå tilbake til venterommet. Ved kortbytte fornyes bare steget til spilleren som leverte sitt valg, frem til siste valg utløser det samlede byttet. Da får alle nye steg. `SPILL` sender kort-ID-er og `jokerverdi` når alle valgte kort er jokere. `PASS` og `BYTT` behandles i samme kø som maskinens trekk.
-- I `frontend/src/rom.ts` avgjør `spillId` om klienten mottar `Idiotrom` eller `Bomsrom`. De deler romdata og kortvisning, og har egne regler, spillervisninger og bord. Nettklienten leser `docs/spilleregler/<spillId>.md` ved bygging både for panelet ved bordet og for direkte besøk på `/spilleregler/<spillId>`.
+- Boms og Selbuvist bruker `RUNDE_FERDIG` mellom rundene. Verten kan velge `NESTE_RUNDE` med samme plasser og regler eller `AVSLUTT` for å gå tilbake til venterommet. Ved kortbytte fornyes bare steget til spilleren som leverte sitt valg, frem til siste valg utløser det samlede byttet. Da får alle nye steg. `SPILL` sender kort-ID-er og `jokerverdi` når alle valgte kort er jokere. `PASS` og `BYTT` behandles i samme kø som maskinens trekk.
+- I `frontend/src/rom.ts` avgjør `spillId` om klienten mottar `Idiotrom`, `Bomsrom` eller `Selbuvistrom`. De deler romdata og kortvisning, og har egne regler, spillervisninger og bord. Nettklienten leser `docs/spilleregler/<spillId>.md` ved bygging både for panelet ved bordet og for direkte besøk på `/spilleregler/<spillId>`.
 
 ### Gjenbruk i nye spill
 
@@ -84,9 +84,9 @@ Bygg et nytt bord av de felles delene nedenfor. Bruk [designdokumentet](design.m
 | Kort og handlinger | [Kortvisning](../frontend/src/Kortvisning.tsx), [kortkontroll](../frontend/src/Kortkontroll.tsx) og turtekst i `Felles.tsx` | Sortering, utvalg, mål for drag og hvilke handlinger som kan bekreftes |
 | Utseende | [Grunnstiler](../frontend/src/stil.css) og [bordstiler](../frontend/src/bord.css) | Plassering av motspillere, bunker og stikk, egne rollemerker og resultatvisning |
 
-Når to spill bruker samme visning eller oppførsel, trekk den ut i en felles komponent eller funksjon før du kopierer den videre. Givermerket i [Idiot](../frontend/src/Spillebord.tsx) og [Boms](../frontend/src/Bomsbord.tsx) er et eksempel. Spillet oppgir hvem som deler ut. Merket kan tegnes på samme måte overalt.
+Når to spill bruker samme visning eller oppførsel, trekk den ut i en felles komponent eller funksjon før du kopierer den videre. Alle tre bord bruker givermerket i [Felles.tsx](../frontend/src/Felles.tsx). Spillet oppgir hvem som deler ut.
 
-Velg spillspesifikt innhold med `spillId` på ett sted per valg. Når et tredje spill legges til, samle navn, beskrivelse, logo og standardvalg i et typet oppslag i nettklienten. La [logoviften](../frontend/src/Kortvifte.tsx) få motivet fra oppslaget i stedet for flere ja/nei-flagg. Bruk samme oppslag på forsiden, ved opprettelse og ved spillbytte. Serverens spillregister avgjør hvilke spill som er tilgjengelige.
+Oppslaget `spillinfo` i [hoved.tsx](../frontend/src/hoved.tsx) samler navn, beskrivelse, motiv til [kortviften](../frontend/src/Kortvifte.tsx) og standardvalg per `spillId`. Forsiden, skjemaet for å opprette rom og spillbyttet bruker samme oppslag. Serverens spillregister avgjør hvilke spill som er tilgjengelige.
 
 ### Felles kortkontroll i nettklienten
 
@@ -148,11 +148,13 @@ Spillmodulen er vanlig Java uten avhengigheter til Quarkus eller WebSocket. Den 
 
 ### Skjulte bud i Selbuvist
 
-Hver spiller sender sitt bud til serveren når spilleren er klar. Serveren lagrer godkjente bud per plass for denne runden og bekrefter budet til den som meldte. Så lenge minst én plass mangler et gyldig bud, skal ingen WebSocket-melding til en spiller inneholde andres bud, en foreløpig sum eller andre opplysninger som røper budene. Det gjelder også ved gjenoppkobling.
+Hver spiller sender `MELD` med heltallet `bud` når spilleren er klar. Bare den som melder, får nytt steg mens andre fortsatt kan melde. Serveren lagrer godkjente bud per plass for denne runden og bekrefter budet til den som meldte. Så lenge minst én plass mangler et gyldig bud, skal ingen WebSocket-melding til en spiller inneholde andres bud, en foreløpig sum eller andre opplysninger som røper budene. Det gjelder også ved gjenoppkobling.
 
 Maskinstrategien får bare den personlige visningen en menneskelig spiller på samme plass ville fått. Selv når maskinen melder sist, er alle andres bud skjult for strategien.
 
-Når serveren godkjenner siste bud, avslutter den meldefasen og avgjør hvem som spiller ut. Først da får hver spiller alle budene samlet i sin neste personlige visning.
+Når serveren godkjenner siste bud, avslutter den meldefasen og avgjør hvem som spiller ut. Først da får hver spiller alle budene samlet i sin neste personlige visning. Alle får nye steg. `SPILL` krever nøyaktig én kort-ID fra spillerens lovlige kort.
+
+Med «Kortet på panna» inneholder [visningen](../src/main/java/no/kortspill/spill/selbuvist/Selbuvistvisning.java) de andres kort ved hver motspillers plass mens spillerne melder. Egen hånd og listen over spillbare kort er tomme. Etter siste bud ser hver spiller sitt eget kort og spiller det i tur som vanlig.
 
 ### Strategier for maskinspillere
 
@@ -180,7 +182,7 @@ Hvert spill avgjør når giverrollen går videre og hvordan den påvirker meldin
 
 **Spillet regner, felleskomponenten viser.** Når en runde er avgjort, beregner spillet resultatet og leverer en valgfri tabell med radnavn, kolonner for spillere eller lag, delresultater, summer og eventuell vinner. Registrer resultatet én gang per parti og runde, også når en spiller sender samme svar på nytt.
 
-I Selbuvist kan en celle vise «Meldt 3 · Tok 3» og poengene for runden. Femkamp kan bruke én rad per delspill. Rummy kan rangere laveste sum først. Idiot kan nøye seg med et sluttresultat. Spillene bestemmer selv hvordan summer, delte plasser og seiersvilkår beregnes.
+I Selbuvist lagrer spillet bud, vunne stikk og poeng per plass for hver ferdige runde. Etter siste runde får alle med høyeste sum plass på vinnerlisten. Femkamp kan bruke én rad per delspill. Rummy kan rangere laveste sum først. Idiot kan nøye seg med et sluttresultat. Spillene bestemmer selv hvordan summer, delte plasser og seiersvilkår beregnes.
 
 I Boms har hver `plassId` én rad i [resultatlisten](utviklingsplan.md#resultatlisten-i-boms). Alle starter uten rolle. Etter hver fullførte runde viser vi plasseringene og teller hvor mange ganger hver plass har fått hver av de fire titlene. Nøytral vises bare i rundens resultat. «Neste runde» beholder tallene. Når verten avslutter partiet og starter på nytt fra venterommet, nullstilles de.
 
@@ -190,7 +192,7 @@ Skjemaet følger partiet gjennom pauser og bytte av enhet. Sluttresultatet er sy
 
 ## Sanntid og drift
 
-**Nettklient og regler.** Vite bygger React-applikasjonen og leser [reglene for Idiot](spilleregler/idiot.md) og [reglene for Boms](spilleregler/boms.md) fra repoet ved bygging. Maven tar med `frontend/dist/` når katalogen finnes. Quarkus leverer nettsiden, også ved direkte besøk på romlenker og regelsider. Java-testene kan kjøres fra en ren utsjekk før nettklienten bygges.
+**Nettklient og regler.** Vite bygger React-applikasjonen og leser [reglene for Idiot](spilleregler/idiot.md), [reglene for Boms](spilleregler/boms.md) og [reglene for Selbuvist](spilleregler/selbuvist.md) fra repoet ved bygging. Maven tar med `frontend/dist/` når katalogen finnes. Quarkus leverer nettsiden, også ved direkte besøk på romlenker og regelsider. Java-testene kan kjøres fra en ren utsjekk før nettklienten bygges.
 
 **Rom og økter.** `POST /api/rom` oppretter rom. På `/api/rom/{kode}` sjekker GET om økten deltar i rommet, og POST gir en ledig plass før første start eller setter spilleren på ventelisten. Uten økt får nettleseren først en informasjonskapsel og svaret `bekreftØkt`. Klienten gjentar forespørselen én gang. Serveren oppretter rommet eller reserverer plassen først når nettleseren sender kapselen tilbake. Slik unngår vi at en nettleser som blokkerer kapselen, opptar plasser. Er navnet allerede i bruk ved bordet, må den nye deltakeren vente på vertens godkjenning, også før start. Hver deltaker får en offentlig ID som er uavhengig av øktnøkkelen og plassen. Bare verten ser listen over tilkoblede ventende. En ventende får kun en venteside og mottar ingen løpende spilloppdateringer. Flere faner med samme økt kan følge samme plass. Plassen er tilkoblet så lenge minst én forbindelse er åpen.
 

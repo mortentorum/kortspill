@@ -1,6 +1,18 @@
-export function Kortvifte({ boms = false }: { boms?: boolean }) {
-  const id = boms ? 'boms-' : 'idiot-';
-  const sort = '#' + id + (boms ? 'kløver' : 'spar');
+function Selburose() {
+  return <g fill="#a42b34" fillRule="evenodd">
+    {Array.from({ length: 8 }, (_, i) => <g key={i} transform={'rotate(' + i * 45 + ')'}>
+      <path d="M0 -5 -11 -28 0 -54 11 -28Z M0 -18 -4 -28 0 -39 4 -28Z" />
+      <path fill="#153d36" transform="rotate(22.5)" d="M0 -35 -4 -42 0 -49 4 -42Z" />
+    </g>)}
+    <path fill="#153d36" d="M0 -9 9 0 0 9 -9 0Z" />
+    <circle r="3" fill="#ecc477" />
+  </g>;
+}
+
+export function Kortvifte({ motiv }: { motiv: 'spar' | 'krone' | 'selburose' }) {
+  const boms = motiv === 'krone';
+  const id = motiv + '-';
+  const sort = '#' + id + (boms ? 'kløver' : motiv === 'selburose' ? 'hjerte' : 'spar');
   return <svg className="kortvifte" viewBox="0 0 460 300" aria-hidden>
     <defs>
       <linearGradient id={id + 'papir'} x2=".8" y2="1">
@@ -13,7 +25,7 @@ export function Kortvifte({ boms = false }: { boms?: boolean }) {
       <g id={id + 'kløver'}><circle cy="-22" r="21"/><circle cx="-21" cy="9" r="21"/>
         <circle cx="21" cy="9" r="21"/><path d="M-4 0Q-3 34-18 42H18Q3 34 4 0Z"/></g>
       <path id={id + 'glimt'} d="M0-16Q1-1 11 0Q1 1 0 16Q-1 1-11 0Q-1-1 0-16Z"/>
-      <g id={id + 'merke'}><text x="-54" y="-73">{boms ? '3' : 'A'}</text><use href={sort} transform="translate(-54 -56) scale(.22)"/></g>
+      <g id={id + 'merke'} fill={motiv === 'selburose' ? '#a42b34' : undefined}><text x="-54" y="-73">{boms ? '3' : 'A'}</text><use href={sort} transform="translate(-54 -56) scale(.22)"/></g>
       <g id={id + 'pynt'}><path d="M-42-73Q0-88 42-73M-36-69Q0-81 36-69" fill="none" stroke="#bc934a"/>
         <use href={'#' + id + 'glimt'} transform="translate(0 -78) scale(.48)" fill="#bc934a"/></g>
     </defs>
@@ -44,7 +56,7 @@ export function Kortvifte({ boms = false }: { boms?: boolean }) {
         <use href={'#' + id + 'ark'}/><use href={'#' + id + 'merke'}/><use href={'#' + id + 'merke'} transform="rotate(180)"/>
         <use href={'#' + id + 'pynt'}/><use href={'#' + id + 'pynt'} transform="rotate(180)"/>
         <ellipse rx="56" ry="63" fill="none" stroke="#c7a466" strokeDasharray="1 4" strokeWidth="2"/>
-        {boms ? <g>
+        {motiv === 'selburose' ? <Selburose /> : boms ? <g>
           <use href={sort} transform="translate(0 13) scale(.9)"/>
           <g fill="#e4b75e" stroke="#986622" strokeWidth="1.4">
             <path d="M-20-28 -26-49 -10-39 0-56 10-39 26-49 20-28Z"/>

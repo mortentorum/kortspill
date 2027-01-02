@@ -10,7 +10,7 @@ import jakarta.ws.rs.core.Response;
 @Path("/")
 public class Nettside {
     @GET
-    @Path("{side:rom/[A-Za-z0-9]{6}|spilleregler(/(?:idiot|boms))?|spill/(?:idiot|boms)}")
+    @Path("{side:rom/[A-Za-z0-9]{6}|spilleregler(/(?:idiot|boms|selbuvist))?|spill/(?:idiot|boms|selbuvist)}")
     @Produces(MediaType.TEXT_HTML)
     public Response vis() {
         var side = Nettside.class.getResourceAsStream("/META-INF/resources/index.html");

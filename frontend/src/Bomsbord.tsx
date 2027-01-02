@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Ikon, MotspillersTur, Panel } from './Felles';
+import { Giver, Ikon, MotspillersTur, Panel } from './Felles';
 import { brukKortkontroll, Drakort, Håndkort } from './Kortkontroll';
 import { Kortvisning, tegn, type Kort } from './Kortvisning';
 import { kanBytte, kløverTre, muligeUtspill, pålagteKort, styrke, type Boms, type Bomsplass, type Rolle, type Verdi } from './boms';
@@ -30,10 +30,6 @@ function navn(rom: Bomsrom, plass: Id) {
 
 function utspillstekst(sist: NonNullable<Boms['sisteUtspill']>) {
   return sist.verdi ? sist.kort.length + ' × ' + tegn[sist.verdi] : 'kløver 3';
-}
-
-function Giver() {
-  return <span className="giver" title="Giver" aria-label="Giver">G</span>;
 }
 
 function Rollemerke({ rolle, medTekst = false }: { rolle: Rolle | null; medTekst?: boolean }) {

@@ -1,6 +1,6 @@
 import { useState, type MouseEvent, type ReactNode } from 'react';
 import { brukKortkontroll, Drakort, Håndkort } from './Kortkontroll';
-import { Ikon, MotspillersTur } from './Felles';
+import { Giver, Ikon, MotspillersTur } from './Felles';
 import { Kortvisning, type Kort } from './Kortvisning';
 import type { Deltaker, Handling, Plass, Idiotrom as Rom, Send, Spill } from './rom';
 import './bord.css';
@@ -33,10 +33,6 @@ function Bordkort({ plass, fire, valgt = [], posisjon, valg, velg, dra, mål }: 
       onClick={e => velg?.(e, nr, kort)}>{innhold}</button> :
       <span className="kortplass" key={nr}>{innhold}</span>;
   })}</div>;
-}
-
-function Giver() {
-  return <span className="giver" title="Giver" aria-label="Giver">G</span>;
 }
 
 function Navn({ deltaker, plass, spill }: { deltaker: Deltaker; plass: Plass; spill: Spill }) {

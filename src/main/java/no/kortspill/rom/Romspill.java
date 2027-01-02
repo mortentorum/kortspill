@@ -11,7 +11,10 @@ import no.kortspill.spill.PlassId;
 interface Romspill {
     enum Status { VENTER, SPILLER, RUNDE_FERDIG, FERDIG }
     enum NyeSteg { EGEN_PLASS, ALLE }
-    record Trekk(String type, List<UUID> kort, int posisjon, Verdi jokerverdi) {
+    record Trekk(String type, List<UUID> kort, int posisjon, Verdi jokerverdi, Integer bud) {
+        Trekk(String type, List<UUID> kort, int posisjon, Verdi jokerverdi) {
+            this(type, kort, posisjon, jokerverdi, null);
+        }
         Trekk(String type, List<UUID> kort, int posisjon) {
             this(type, kort, posisjon, null);
         }

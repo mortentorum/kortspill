@@ -20,13 +20,17 @@ Korte bevegelser viser hvilke kort som velges og når et kort lander på bunken.
 
 ## Selbuvist
 
-Logoen skal være **et spillkort med en selburose**. Bruk samme motiv på forsiden, ved opprettelse av rom og ved spillbytte.
+Logoen har **et hjerter ess med en selburose** midt i kortviften. Bruk samme motiv på forsiden, ved opprettelse av rom og ved spillbytte.
 
 **Alle melder i eget tempo.** Når du bekrefter budet, sender nettleseren det til serveren. Når serveren har godkjent budet, ser du for eksempel «Du har meldt 2 stikk. Venter på de andre». [Serveren holder budene skjult](arkitektur.md#skjulte-bud-i-selbuvist) til alle har meldt.
 
 Når siste bud er godkjent, vises alle budene samlet. La budet stå ved hver spillers navn gjennom hele runden sammen med antall stikk spilleren har tatt. Skriv for eksempel «Meldt 2 · Tatt 1».
 
-La spillerne selv regne ut om det er meldt for mange eller for få stikk i første versjon. Ved spilltest kan vi prøve en samlet oversikt som «7 meldt · 5 stikk · 2 over». Sammenlign da med antall stikk i hele runden, også etter at noen stikk er spilt.
+Trumfkortet ligger til venstre for stikket gjennom hele runden. Navnet under hvert kort viser hvem som la det. Vinneren og kortene i forrige stikk blir stående til neste utspill. Siste stikk vises sammen med poengene. På smale skjermer fordeles motspillerne på to rader i spillerekkefølge fra venstre mot høyre.
+
+Hånden bruker den felles kortkontrollen. Bare ett kort kan velges om gangen. Under meldingen er kortene synlige uten å kunne velges. Unntaket er «Kortet på panna». Da ser du baksiden av ditt eget kort og forsiden av hver motspillers kort. Etter at alle har meldt, får du spille ditt eget kort.
+
+Spillerne regner selv ut om det er meldt for mange eller for få stikk. Ved spilltest kan vi prøve en samlet oversikt som «7 meldt · 5 stikk · 2 over». Sammenlign da med antall stikk i hele runden, også etter at noen stikk er spilt.
 
 ## Boms
 

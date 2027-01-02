@@ -10,15 +10,21 @@ import { sisteTrekk, Spillebord } from './Spillebord';
 import { Bomsbord, Runderesultat } from './Bomsbord';
 import { standardBoms } from './boms';
 import { adgang, type SpillId, brukRom, standard, type Rom, type Send } from './rom';
+import { Selbuvistbord, Selburesultat } from './Selbuvistbord';
+import { standardSelbuvist } from './selbuvist';
 import './stil.css';
 
-const spillnavn = { idiot: 'Idiot', boms: 'Boms' };
-const spillvalg = Object.keys(spillnavn) as SpillId[];
-const beskrivelse = {
-  idiot: 'Bli kvitt kortene dine før vennene dine. Den siste som sitter igjen, blir idiot.',
-  boms: 'Bli president og få de beste kortene i neste runde. Pass deg for kløver 3!',
-};
-const standardvalg = { idiot: standard, boms: standardBoms };
+const spillinfo = {
+  idiot: { navn: 'Idiot', merke: '♠', standard, motiv: 'spar',
+    beskrivelse: 'Bli kvitt kortene dine før vennene dine. Den siste som sitter igjen, blir idiot.' },
+  boms: { navn: 'Boms', merke: '♣', standard: standardBoms, motiv: 'krone',
+    beskrivelse: 'Bli president og få de beste kortene i neste runde. Pass deg for kløver 3!' },
+  selbuvist: { navn: 'Selbuvist', merke: '✵', standard: standardSelbuvist, motiv: 'selburose',
+    beskrivelse: 'Meld hvor mange stikk du vil ta. Bare den som treffer nøyaktig, får poeng.' },
+} as const satisfies { [S in SpillId]: {
+  navn: string; merke: string; standard: Extract<Rom, { spillId: S }>['regler']; motiv: string; beskrivelse: string;
+} };
+const spillvalg = Object.keys(spillinfo) as SpillId[];
 
 function Spillvalg() {
   const [spill, settSpill] = useState<{ spillId: SpillId; navn: string; minst: number; maks: number }[]>([]);
@@ -36,10 +42,10 @@ function Spillvalg() {
     <div className="spilliste">{spill.map(({ spillId, navn, minst, maks }) =>
       <section key={spillId}>
         <a href={'/spill/' + spillId} aria-label={'Spill ' + navn}>
-          <Kortvifte boms={spillId === 'boms'} />
+          <Kortvifte motiv={spillinfo[spillId].motiv} />
           <h2>{navn}</h2>
           <div className="antall"><Ikon navn="folk" /> {minst}–{maks} spillere</div>
-          <p>{beskrivelse[spillId]}</p>
+          <p>{spillinfo[spillId].beskrivelse}</p>
         </a>
         <a href={'/spilleregler/' + spillId}>Regler for {navn}</a>
       </section>)}</div>
@@ -57,17 +63,17 @@ function Forside({ valgt, invitasjon = '' }: { valgt: SpillId; invitasjon?: stri
   const [bliMed, settBliMed] = useState(Boolean(invitasjon));
   const [navn, settNavn] = useState('');
   const [kode, settKode] = useState(invitasjon);
-  const [regelvalg, settRegelvalg] = useState<Record<SpillId, Rom['regler']>>(standardvalg);
-  const regler = regelvalg[spillId];
+  const [regelvalg, settRegelvalg] = useState<Partial<Record<SpillId, Rom['regler']>>>({});
+  const regler = regelvalg[spillId] ?? spillinfo[spillId].standard;
   const [feil, settFeil] = useState('');
   const [venter, settVenter] = useState(false);
   const bytt = (valg: boolean) => { settBliMed(valg); settFeil(''); };
   return <><Topp /><main className="forside">
     <div className="introduksjon">
-      <Kortvifte boms={spillId === 'boms'} />
-      <h1>{spillnavn[spillId]}</h1>
+      <Kortvifte motiv={spillinfo[spillId].motiv} />
+      <h1>{spillinfo[spillId].navn}</h1>
       <div className="antall"><Ikon navn="folk" /> 2–5 spillere</div>
-      <p>{beskrivelse[spillId]}</p>
+      <p>{spillinfo[spillId].beskrivelse}</p>
     </div>
     <form className="papir inngang" onSubmit={async e => {
       e.preventDefault();
@@ -93,7 +99,7 @@ function Forside({ valgt, invitasjon = '' }: { valgt: SpillId; invitasjon?: stri
           velgSpill(neste);
           settFeil('');
         }}>
-          {spillvalg.map(id => <option key={id} value={id}>{spillnavn[id]}</option>)}
+          {spillvalg.map(id => <option key={id} value={id}>{spillinfo[id].navn}</option>)}
         </select></label>}
       <label className="felt">Ditt navn<input autoComplete="nickname" placeholder="Skriv navnet ditt"
         value={navn} required maxLength={24} onChange={e => settNavn(e.target.value)} /></label>
@@ -121,13 +127,13 @@ function Spillbytte({ rom, send, låst }: { rom: Rom; send: Send; låst: boolean
     {åpent && <Panel tittel="Bytt spill" lukk={lukk}>
       <div className="spillbytte">
         <p>Alle beholder plassen sin. Romlenken, chatten og ventelisten følger med.</p>
-        {rom.spill && <p>Resultatet fra {spillnavn[rom.spillId]} blir slettet.</p>}
+        {rom.spill && <p>Resultatet fra {spillinfo[rom.spillId].navn} blir slettet.</p>}
         {spillvalg.filter(id => id !== rom.spillId).map(id =>
           <button key={id} className="primær" disabled={låst} onClick={() => {
             send({ type: 'BYTT_SPILL', spillId: id });
             lukk();
           }}>
-            <Kortvifte boms={id === 'boms'} /> Bytt til {spillnavn[id]} <Ikon navn="pil" />
+            <Kortvifte motiv={spillinfo[id].motiv} /> Bytt til {spillinfo[id].navn} <Ikon navn="pil" />
           </button>)}
         <button className="lenke" onClick={lukk}>Avbryt</button>
       </div>
@@ -135,29 +141,31 @@ function Spillbytte({ rom, send, låst }: { rom: Rom; send: Send; låst: boolean
   </>;
 }
 
-function Venterom({ rom, send, låst, basisadresse }: { basisadresse: string; rom: Rom; send: Send; låst: boolean }) {
+function Venterom({ rom, send, låst, basisadresse, fire }: { fire: boolean; basisadresse: string; rom: Rom; send: Send; låst: boolean }) {
   const vert = rom.minPlass.id === rom.vert.id;
-  const ferdig = rom.spillId === 'idiot' && rom.spill?.fase === 'FERDIG';
-  const deltakere = ferdig ? rom.spill!.plasseringer.map(p => rom.deltakere.find(d => d.plass.id === p.id)!) : rom.deltakere;
+  const ferdig = rom.spill?.fase === 'FERDIG';
+  const selbu = rom.spillId === 'selbuvist' && ferdig && rom.spill;
+  const deltakere = rom.spillId === 'idiot' && ferdig ? rom.spill!.plasseringer.map(p => rom.deltakere.find(d => d.plass.id === p.id)!) : rom.deltakere;
   const [valgte, settValgte] = useState<string[]>([]);
   const nye = valgte.filter(id => rom.ventende.some(d => d.deltakerId === id)).slice(0, 5 - deltakere.length);
   const nok = deltakere.length + nye.length >= 2 && deltakere.every(d => d.maskin || d.tilkoblet);
   return <main className="midt"><div className="papir venterom">
     <div className="romspill">
-      <span className="etikett" role="status">{rom.spillId === 'boms' ? '♣ Boms' : '♠ Idiot'}</span>
+      <span className="etikett" role="status">{spillinfo[rom.spillId].merke} {spillinfo[rom.spillId].navn}</span>
       {vert && <Spillbytte key={rom.spillId} rom={rom} send={send} låst={låst} />}
     </div>
     <h1>{ferdig ? 'Partiet er over' : 'Venterom'}</h1>
-    {ferdig ? <div className="sluttresultat" role="status">
+    {selbu ? <Selburesultat rom={rom} spill={selbu} fire={fire} /> :
+      rom.spillId === 'idiot' && ferdig ? <div className="sluttresultat" role="status">
       <h2>{deltakere[0].plass.id === rom.minPlass.id ? 'Du' : deltakere[0].navn} vant!</h2>
       <p>{sisteTrekk(rom)}</p>
     </div> : <Invitasjon kode={rom.kode} basisadresse={basisadresse} />}
-    <h3>{ferdig ? 'Resultat' : 'Ved bordet · ' + deltakere.length + ' av 5'}</h3>
+    <h3>{ferdig && !selbu ? 'Resultat' : 'Ved bordet · ' + deltakere.length + ' av 5'}</h3>
     <ol>{deltakere.map((d, i) => <li key={d.plass.id}>
-      {ferdig ? <b>{i+1}.</b> : d.maskin ? <Ikon navn="maskin" /> : <span className={'prikk' + (d.tilkoblet ? '' : ' borte')} />}
+      {ferdig && !selbu ? <b>{i+1}.</b> : d.maskin ? <Ikon navn="maskin" /> : <span className={'prikk' + (d.tilkoblet ? '' : ' borte')} />}
       <strong>{d.navn}{d.plass.id === rom.minPlass.id && ' (deg)'}</strong>
       {d.maskin ? <small>Maskin</small> : !d.tilkoblet && <small>Frakoblet</small>}
-      {ferdig ? i === deltakere.length - 1 && <b>Idiot</b> : d.plass.id === rom.vert.id && <small>Vert</small>}
+      {ferdig && !selbu ? i === deltakere.length - 1 && <b>Idiot</b> : d.plass.id === rom.vert.id && <small>Vert</small>}
       {vert && d.maskin && <button className="fjern-maskin" aria-label={'Fjern ' + d.navn} disabled={låst}
         onClick={() => send({ type: 'FJERN_MASKIN', fra: d.deltakerId })}><Ikon navn="kryss" /></button>}
     </li>)}</ol>
@@ -202,7 +210,7 @@ function Bordside({ kode, basisadresse }: { kode: string; basisadresse: string }
   const [fire, settFire] = useState(() => localStorage.getItem('fireFarger') === 'ja');
   if (mistet) return <Feilside melding={mistet} />;
   if (!rom) return <main className="midt">Kobler til bordet …</main>;
-  if (!rom.minPlass) return <><Topp /><Venteliste id={rom.minId} spill={spillnavn[rom.spillId]} tilkoblet={tilkoblet} /></>;
+  if (!rom.minPlass) return <><Topp /><Venteliste id={rom.minId} spill={spillinfo[rom.spillId].navn} tilkoblet={tilkoblet} /></>;
   const spiller = rom.spill && rom.spill.fase !== 'FERDIG' && rom.spill.fase !== 'RUNDE_FERDIG';
   const låst = !tilkoblet || venter;
   const ulest = siste && siste.avsenderId !== rom.minId && siste.id !== lest && !chat;
@@ -221,11 +229,13 @@ function Bordside({ kode, basisadresse }: { kode: string; basisadresse: string }
     </>} />
     {(!tilkoblet || feil) && <div className="varsel" role="alert">{!tilkoblet ? 'Nettbrudd. Kobler til igjen …' : feil}</div>}
     <div className={chat && bred ? 'med-chat' : ''}>
-    {rom.spillId === 'boms' && rom.spill ? rom.spill.fase === 'RUNDE_FERDIG' ?
+    {rom.spillId === 'selbuvist' && rom.spill && rom.spill.fase !== 'FERDIG' ?
+      <Selbuvistbord rom={rom} spill={rom.spill} send={send} låst={låst || rom.pause} fire={fire} /> :
+      rom.spillId === 'boms' && rom.spill ? rom.spill.fase === 'RUNDE_FERDIG' ?
       <Runderesultat rom={rom} spill={rom.spill} send={send} låst={låst} /> :
       <Bomsbord rom={rom} spill={rom.spill} send={send} låst={låst || rom.pause} fire={fire} /> :
       rom.spillId === 'idiot' && rom.spill && spiller ? <Spillebord rom={rom} spill={rom.spill} send={send} låst={låst || rom.pause} fire={fire} /> :
-      <Venterom basisadresse={basisadresse} rom={rom} send={send} låst={låst} />}
+      <Venterom fire={fire} basisadresse={basisadresse} rom={rom} send={send} låst={låst} />}
     {chat && (bred ? <aside className="sidechat">{samtale}</aside> :
       <Panel tittel="Romchat" lukk={() => settChat(false)}>{samtale}</Panel>)}
     </div>
@@ -257,13 +267,14 @@ function App() {
   const sti = location.pathname;
   const kode = sti.match(/^\/rom\/([a-z0-9]{6})$/i)?.[1];
   if (kode) return <Romside kode={kode.toUpperCase()} />;
-  if (sti === '/spill/idiot' || sti === '/spill/boms') return <Forside valgt={sti.endsWith('/boms') ? 'boms' : 'idiot'} />;
-  if (sti === '/spilleregler' || sti.startsWith('/spilleregler/')) {
+  const valgt = spillvalg.find(id => sti === '/spill/' + id);
+  if (valgt) return <Forside valgt={valgt} />;
+  const regelside = spillvalg.find(id => sti === '/spilleregler/' + id);
+  if (sti === '/spilleregler' || regelside) {
     return <><Topp /><main className="papir leseside">
-      {sti === '/spilleregler' ? <><h1>Spilleregler</h1>
-        <a href="/spilleregler/idiot" className="primær">Idiot · 2–5 spillere <Ikon navn="pil" /></a>
-        <a href="/spilleregler/boms" className="primær">Boms · 2–5 spillere <Ikon navn="pil" /></a></> :
-        <Regelside spillId={sti.endsWith('/boms') ? 'boms' : 'idiot'} />}
+      {regelside ? <Regelside spillId={regelside} /> : <><h1>Spilleregler</h1>
+        {spillvalg.map(id => <a key={id} href={'/spilleregler/' + id} className="primær">
+          {spillinfo[id].navn} · 2–5 spillere <Ikon navn="pil" /></a>)}</>}
       <a className="tilbake" href="/">← Til forsiden</a></main></>;
   }
   return <Spillvalg />;

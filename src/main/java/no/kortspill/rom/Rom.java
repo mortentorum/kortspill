@@ -26,7 +26,11 @@ final class Rom {
     record Deltaker(PlassId plass, UUID deltakerId, String navn, boolean tilkoblet, boolean maskin) {}
     record Ventende(UUID deltakerId, String navn) {}
     record Handling(UUID id, UUID steg, String type, List<UUID> kort, Integer posisjon, JsonNode regler,
-                    UUID fra, UUID til, List<UUID> nye, Verdi jokerverdi, String spillId) {
+                    UUID fra, UUID til, List<UUID> nye, Verdi jokerverdi, String spillId, Integer bud) {
+        Handling(UUID id, UUID steg, String type, List<UUID> kort, Integer posisjon, JsonNode regler,
+                 UUID fra, UUID til, List<UUID> nye, Verdi jokerverdi, String spillId) {
+            this(id, steg, type, kort, posisjon, regler, fra, til, nye, jokerverdi, spillId, null);
+        }
         Handling(UUID id, UUID steg, String type, List<UUID> kort, Integer posisjon, JsonNode regler,
                  UUID fra, UUID til, List<UUID> nye) {
             this(id, steg, type, kort, posisjon, regler, fra, til, nye, null, null);
@@ -363,7 +367,7 @@ final class Rom {
         }
         if (pause) throw new IllegalArgumentException("Partiet er satt på pause.");
         spilltrekk(plass, new Romspill.Trekk(handling.type(), handling.kort() == null ? List.of() : handling.kort(),
-                handling.posisjon() == null ? 0 : handling.posisjon(), handling.jokerverdi()));
+                handling.posisjon() == null ? 0 : handling.posisjon(), handling.jokerverdi(), handling.bud()));
     }
 
     private void spilltrekk(Plass plass, Romspill.Trekk trekk) {

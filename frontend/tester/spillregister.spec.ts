@@ -1,13 +1,16 @@
+import { standardSelbuvist } from '../src/selbuvist';
 import { expect, test } from '@playwright/test';
 import { standardBoms } from '../src/boms';
 import { standard } from '../src/rom';
 
-test('Spillregisteret tilbyr Idiot og Boms og rommet beholder spillvalget', async ({ page }) => {
+test('Spillregisteret tilbyr Idiot, Boms og Selbuvist og rommet beholder spillvalget', async ({ page }) => {
   const oversikt = await page.request.get('/api/spill');
   expect(await oversikt.json()).toEqual([{
     spillId: 'idiot', navn: 'Idiot', minst: 2, maks: 5, maskinspillere: true, standardregler: standard,
   }, {
     spillId: 'boms', navn: 'Boms', minst: 2, maks: 5, maskinspillere: true, standardregler: standardBoms,
+  }, {
+    spillId: 'selbuvist', navn: 'Selbuvist', minst: 2, maks: 5, maskinspillere: true, standardregler: standardSelbuvist,
   }]);
 
   await page.goto('/');

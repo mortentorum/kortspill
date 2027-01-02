@@ -4,8 +4,11 @@ import tekst from '../../docs/spilleregler/idiot.md?raw';
 import boms from '../../docs/spilleregler/boms.md?raw';
 import { standardBoms } from './boms';
 import { standard, type Deltaker, type Rom, type SpillId } from './rom';
+import selbuvist from '../../docs/spilleregler/selbuvist.md?raw';
+import { lengder, standardSelbuvist } from './selbuvist';
 
 const regeltekst = {
+  selbuvist: marked.parse(selbuvist, { async: false }),
   idiot: marked.parse(tekst, { async: false }),
   boms: marked.parse(boms, { async: false }),
 };
@@ -31,6 +34,10 @@ const stier = {
 export function Ikon({ navn }: { navn: keyof typeof stier }) {
   return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
     strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={stier[navn]} /></svg>;
+}
+
+export function Giver() {
+  return <span className="giver" title="Giver" aria-label="Giver">G</span>;
 }
 
 export function MotspillersTur({ spiller }: { spiller: Deltaker }) {
@@ -66,6 +73,18 @@ function Husregler({ regler, endre }: Regeldata) {
         onChange={e => velg(e.target.checked)} /> : <b>{på ? 'På' : 'Av'}</b>}
     </label>;
   }
+  if ('runder' in regler) return <div className="husregler">
+    <label><span><strong>Lengde</strong><small>{regler.runder} runder</small></span>
+      {endre ? <select aria-label="Lengde" value={regler.runder}
+        onChange={e => endre({ ...regler, runder: Number(e.target.value) as keyof typeof lengder })}>
+        {Object.entries(lengder).map(([n, tekst]) => <option key={n} value={n}>{tekst}</option>)}
+      </select> : <b>{lengder[regler.runder]}</b>}
+    </label>
+    {regler.runder !== 10 && bryter('Kortet på panna', 'Se bare de andres kort når du melder i siste runde.',
+      regler.kortPåPanna, kortPåPanna => endre?.({ ...regler, kortPåPanna }))}
+    {bryter('Høyeste bud starter', 'Slå av for å la spilleren til venstre for giveren begynne.',
+      regler.høyesteBudStarter, høyesteBudStarter => endre?.({ ...regler, høyesteBudStarter }))}
+  </div>;
   if ('jokere' in regler) return <div className="husregler">
     <label><span><strong>Antall jokere</strong>{endre && <small>Kan erstatte alle kort unntatt kløver 3.</small>}</span>
       {endre ? <select aria-label="Antall jokere" value={regler.jokere}
@@ -82,7 +101,10 @@ function Husregler({ regler, endre }: Regeldata) {
 }
 
 export function Regelvalg({ regler, endre }: Regeldata) {
-  const tilpasset = 'jokere' in regler ?
+  const tilpasset = 'runder' in regler ?
+    regler.runder !== standardSelbuvist.runder || regler.kortPåPanna !== standardSelbuvist.kortPåPanna ||
+      regler.høyesteBudStarter !== standardSelbuvist.høyesteBudStarter :
+    'jokere' in regler ?
     regler.jokere !== standardBoms.jokere || regler.trettenKort !== standardBoms.trettenKort ||
       regler.treTreere !== standardBoms.treTreere :
     husregler.some(([navn]) => regler[navn] !== standard[navn]);

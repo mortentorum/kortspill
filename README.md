@@ -1,6 +1,6 @@
 # Kortspill
 
-Spill [Idiot](docs/spilleregler/idiot.md) og [Boms](docs/spilleregler/boms.md) i nettleseren med 2–5 spillere. Opprett et rom uten konto, velg husregler og inviter venner med lenke, romkode eller QR-kode. Du kan spille alene mot maskiner eller la dem fylle ledige plasser.
+Spill [Idiot](docs/spilleregler/idiot.md), [Boms](docs/spilleregler/boms.md) og [Selbuvist](docs/spilleregler/selbuvist.md) i nettleseren med 2–5 spillere. Opprett et rom uten konto, velg husregler og inviter venner med lenke, romkode eller QR-kode. Du kan spille alene mot maskiner eller la dem fylle ledige plasser.
 
 [Kom i gang](#kjør-lokalt) · [Arkitektur](docs/arkitektur.md) · [Tester](#slik-testes-spillet) · [Egen server](#kjør-på-egen-server) · [Spilleveiledning](docs/spilleveiledning.md)
 
@@ -46,7 +46,7 @@ Stopp den pakkede tjenesten før du starter utviklingsmiljøet. Kjør `./mvnw qu
 
 | Hva testes? | Slik gjør vi det |
 | --- | --- |
-| Spilleregler | JUnit og AssertJ kontrollerer lovlige trekk, kortfordeling og resultater. Maskinspillere spiller hele partier i [Idiot](src/test/java/no/kortspill/spill/idiot/IdiotPartiTest.java) og [Boms](src/test/java/no/kortspill/spill/boms/BomsPartiTest.java) med faste startverdier, 2–5 plasser og alle kombinasjoner av husregler. |
+| Spilleregler | JUnit og AssertJ kontrollerer lovlige trekk, kortfordeling og resultater. Maskinspillere spiller hele partier i [Idiot](src/test/java/no/kortspill/spill/idiot/IdiotPartiTest.java), [Boms](src/test/java/no/kortspill/spill/boms/BomsPartiTest.java) og [Selbuvist](src/test/java/no/kortspill/spill/selbuvist/SelbuvistTest.java) med faste startverdier, 2–5 plasser og alle kombinasjoner av husregler. |
 | Rom og tilgang | [Romtestene](src/test/java/no/kortspill/rom) sjekker blant annet at to faner ikke kan utføre samme trekk to ganger, og at den gamle spilleren mister tilgang når en ny overtar plassen. |
 | Nettklient | `npm run build` kjører streng typekontroll av både nettklient og tester før Vite bygger siden. [Playwright](frontend/tester) prøver den pakkede tjenesten fra flere nettleserøkter. |
 
@@ -64,7 +64,7 @@ npm test
 
 [Playwright-oppsettet](frontend/playwright.config.ts) starter og stopper en egen Quarkus-prosess på port 8092. La porten være ledig. Siden alle testspillerne bruker samme adresse, får testprosessen en grense på 500 adgangsforsøk per minutt. Standardgrensen er 120. Tjenesten på port 8091 kan kjøre samtidig.
 
-De fleste testene kjører i Chromium. Utvalgte mobiltester prøver også WebKit. Testene følger blant annet [kortvalg og dra-og-slipp](frontend/tester/kortvalg.spec.ts), [kortbytte i Boms](frontend/tester/boms.spec.ts), [gjenoppkobling i WebKit](frontend/tester/nettlesere.spec.ts) og [spillbytte med samme chat og plasser](frontend/tester/spillregister.spec.ts). De kontrollerer også selve WebSocket-meldingene for å se at motspillernes håndkort holdes skjult.
+De fleste testene kjører i Chromium. Utvalgte mobiltester prøver også WebKit. Testene følger blant annet [kortvalg og dra-og-slipp](frontend/tester/kortvalg.spec.ts), [kortbytte i Boms](frontend/tester/boms.spec.ts), [gjenoppkobling i WebKit](frontend/tester/nettlesere.spec.ts) og [spillbytte med samme chat og plasser](frontend/tester/spillregister.spec.ts). [Selbuvist-testene](frontend/tester/selbuvist.spec.ts) spiller alle 20 rundene og kontrollerer at bud og kort på panna bare sendes til dem som får se dem. Testene kontrollerer også selve WebSocket-meldingene for å se at motspillernes håndkort holdes skjult.
 
 Kjør et mindre utvalg mens du utvikler.
 

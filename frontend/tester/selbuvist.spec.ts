@@ -1,0 +1,251 @@
+import { expect, test, type Page } from '@playwright/test';
+import { brukMobil, dobbelttrykk, draMedFinger } from './kortbevegelser';
+import { standardSelbuvist } from '../src/selbuvist';
+import type { Handling, Selbuvistrom } from '../src/rom';
+import type { Kort } from '../src/Kortvisning';
+
+function følg(side: Page) {
+  const svar: Selbuvistrom[] = [];
+  side.on('websocket', nett => nett.on('framereceived', ramme => svar.push(JSON.parse(ramme.payload.toString()))));
+  return { side, svar, siste: () => svar.at(-1)! };
+}
+
+async function inn(side: Page, navn: string) {
+  await side.getByLabel('Ditt navn').fill(navn);
+  await side.locator('form .primær').click();
+  await side.locator('.venterom').waitFor();
+}
+
+async function meld(side: Page, bud: number) {
+  await side.getByRole('button', { name: String(bud), exact: true }).click();
+  await side.getByRole('button', { name: 'Meld ' + bud + ' stikk' }).click();
+}
+
+test('Bud holdes skjult i alle meldinger frem til siste bud, også ved gjenoppkobling', async ({ browser, page }) => {
+  const bord = [følg(page), følg(await browser.newPage()), følg(await browser.newPage())];
+  try {
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Spill Selbuvist' }).click();
+    await inn(page, 'Kari');
+    for (const [i, gjest] of bord.slice(1).entries()) {
+      await gjest.side.goto(page.url());
+      await inn(gjest.side, i === 0 ? 'Ola' : 'Per');
+    }
+    await page.getByText('Start spillet').click();
+    await Promise.all(bord.map(p => p.side.locator('.budvalg').waitFor()));
+    const start = bord[0].siste().spill!;
+    const giver = start.plasser.findIndex(p => p.plassId.id === start.giver.id);
+    const steg = bord[2].siste().steg;
+    await meld(page, 1);
+    await meld(bord[1].side, 0);
+    await bord[1].side.getByText('Du har meldt 0 stikk').waitFor();
+    await page.reload();
+    await page.getByText('Du har meldt 1 stikk').waitFor();
+    expect(bord[2].siste().steg).toBe(steg);
+    await meld(bord[2].side, 0);
+    for (const [i, p] of bord.entries()) {
+      await expect.poll(() => p.siste().spill?.fase).toBe('SPILL');
+      const før = p.svar.filter(r => r.spill?.fase === 'MELDING');
+      expect(før.length).toBeGreaterThan(1);
+      for (const r of før) {
+        expect(r.sisteTrekk).toBeNull();
+        expect(r.spill!.påTur).toBeNull();
+        expect(r.spill!.plasser.filter((_, n) => n !== i).map(q => q.meldt)).toEqual([null, null]);
+        expect(r.spill).not.toHaveProperty('sumBud');
+      }
+      expect(p.siste().spill!.plasser.map(q => q.meldt)).toEqual([1, 0, 0]);
+      expect(p.siste().spill!.påTur).toEqual(bord[0].siste().minPlass);
+      expect(p.siste().spill!.hånd).toHaveLength(1);
+      for (const annen of bord.filter(a => a !== p)) {
+        expect(JSON.stringify(p.svar)).not.toContain(annen.siste().spill!.hånd[0].id);
+      }
+    }
+    await page.locator('.kortvalg').press('Enter');
+    await page.getByRole('button', { name: 'Spill kort' }).press('Enter');
+    await bord[1].side.locator('.kortvalg:enabled').dblclick();
+    await bord[2].side.locator('.kortvalg:enabled').click();
+    await bord[2].side.getByText('Spill kort', { exact: true }).click();
+    await expect(page.locator('.selbupoeng tbody tr')).toHaveCount(3);
+    await page.getByText('Neste runde').click();
+    await expect(page.locator('.kortvalg')).toHaveCount(2);
+    expect(bord[0].siste().spill!.plasser.map(q => q.meldt)).toEqual([null, null, null]);
+    expect(bord[0].siste().spill!.giver).toEqual(start.plasser[(giver + 1) % 3].plassId);
+  } finally {
+    await Promise.all(bord.slice(1).map(p => p.side.close()));
+  }
+});
+
+test('Husregler, maskin og spillbytte med samme rom', async ({ page }) => {
+  const { siste } = følg(page);
+  await page.goto('/spilleregler/selbuvist');
+  await expect(page.getByRole('heading', { name: 'Kortet på panna' })).toBeVisible();
+  await page.goto('/spill/selbuvist');
+  await page.locator('summary').click();
+  await expect(page.getByLabel('Lengde')).toHaveValue('20');
+  await page.getByLabel('Lengde').selectOption('10');
+  await expect(page.getByRole('switch', { name: /Kortet på panna/ })).toHaveCount(0);
+  await page.getByRole('switch', { name: /Høyeste bud/ }).uncheck();
+  await inn(page, 'Kari');
+  await page.getByText('Legg til maskinspiller').click();
+  await page.getByText('Start spillet').click();
+  await meld(page, 0);
+  await page.locator('.kortvalg:enabled').dblclick();
+  await page.getByText('Neste runde').click();
+  await expect(page.locator('.kortvalg')).toHaveCount(2);
+  await page.getByLabel('Rom og spillere').click();
+  await page.getByText('Avslutt partiet', { exact: true }).click();
+  await page.getByText('Bekreft avslutning').click();
+  for (const navn of ['Idiot', 'Selbuvist']) {
+    await page.getByRole('button', { name: 'Bytt spill' }).click();
+    await page.getByText('Bytt til ' + navn).click();
+    await expect(page.locator('.romspill')).toContainText(navn);
+    await expect(page.locator('.selbubord')).toHaveCount(0);
+  }
+  expect(siste().regler).toEqual({ ...standardSelbuvist, runder: 10, høyesteBudStarter: false });
+});
+
+async function visBord(page: Page) {
+  const navn = ['Kari', 'Ole Andreas Fredriksen', 'Hanne Kristine Gundersen', 'Marianne Kristoffersen', 'Kristian Aleksandersen'];
+  const deltakere = navn.map((navn, i) => ({
+    navn, plass: { id: String(i) }, deltakerId: String(i), maskin: false, tilkoblet: true,
+  }));
+  const minPlass = deltakere[0].plass;
+  const hånd = (['TO','TRE','FIRE','FEM','SEKS','SJU','ÅTTE','TI','KNEKT','ESS'] as const)
+    .map((verdi, i): Kort => ({ id: String(i), verdi, sort: 'SPAR' }));
+  const regler = standardSelbuvist;
+  const rom: Selbuvistrom = {
+    kode: 'ABC123', spillId: 'selbuvist', minPlass, vert: minPlass, minId: '0', regler, versjon: 1, steg: 'steg',
+    meldinger: [], ventende: [], pause: false, feil: null, chatfeil: null, fristMs: null, sisteTrekk: null, bekreftet: null,
+    deltakere, spill: {
+      fase: 'MELDING', giver: deltakere[2].plass, påTur: null, regler, runde: 10, kortPerSpiller: 10,
+      trumfkort: { id: 't', sort: 'RUTER', verdi: 'DAME' }, påPanna: false,
+      plasser: deltakere.map(d => ({ plassId: d.plass, meldt: null, tatt: 0, pannekort: null, sum: 0, resultater: [] })),
+      hånd, spillbareKort: [], stikk: [], sisteStikk: [], sisteVinner: null, vinnere: [],
+    },
+  };
+  const sendt: Handling[] = [];
+  let oppdater: () => void;
+  await page.route('**/api/rom/ABC123', rute => rute.fulfill({ json: { deltar: true } }));
+  await page.routeWebSocket('**/spill', nett => {
+    nett.onMessage(m => sendt.push(JSON.parse(m.toString())));
+    oppdater = () => nett.send(JSON.stringify(rom));
+    oppdater();
+  });
+  await page.goto('/rom/ABC123');
+  await page.locator('.budvalg').waitFor();
+  return { sendt, spill: () => {
+    const spill = rom.spill!;
+    spill.fase = 'SPILL';
+    spill.påTur = minPlass;
+    spill.plasser.forEach(p => p.meldt = 2);
+    spill.spillbareKort = hånd.map(k => k.id);
+    spill.stikk = deltakere.slice(1).map((d, i) => ({
+      plass: d.plass, kort: { id: 's' + i, verdi: 'KONGE', sort: (['SPAR','HJERTER','KLØVER','RUTER'] as const)[i] },
+    }));
+    rom.steg = 'spill';
+    oppdater();
+  } };
+}
+
+for (const nettleser of ['chromium', 'webkit'] as const) {
+  test.describe('Selbuvist på mobil i ' + nettleser, () => {
+    brukMobil(nettleser);
+    test('Fem spillere, ti kort og dobbelttrykk', async ({ page }) => {
+      const { spill, sendt } = await visBord(page);
+      async function kontrollerBord() {
+        for (const [width, height] of [[320,568],[844,390],[1280,800]]) {
+          await page.setViewportSize({ width, height });
+          await page.evaluate(() => document.fonts.ready);
+          const mål = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight]);
+          expect(mål[0]).toBeLessThanOrEqual(width);
+          expect(mål[1]).toBeLessThanOrEqual(height);
+          await expect(page.locator('.selbutrumf')).toBeInViewport({ ratio: 1 });
+          await expect(page.locator('.gull')).toBeInViewport({ ratio: 1 });
+        }
+      }
+      await kontrollerBord();
+      await page.getByLabel('Fire kortfarger').click();
+      spill();
+      await expect(page.locator('.selbukort .kort')).toHaveCount(4);
+      await kontrollerBord();
+      await page.setViewportSize({ width: 390, height: 844 });
+      await dobbelttrykk(page.locator('.kortvalg').first());
+      await expect.poll(() => sendt).toMatchObject([{ type: 'SPILL', kort: ['0'] }]);
+    });
+    if (nettleser === 'chromium') test('Behold valg ved avbrutt drag og spill ett kort på stikket', async ({ page }) => {
+      const { spill, sendt } = await visBord(page);
+      spill();
+      const kort = page.locator('.kortvalg:enabled').first();
+      const stikk = page.locator('.selbustikk');
+      await kort.tap();
+      await draMedFinger(kort, stikk, true);
+      await page.getByLabel('Regler', { exact: true }).click();
+      await page.getByLabel('Lukk', { exact: true }).click();
+      await expect(kort).toHaveAttribute('aria-pressed', 'true');
+      expect(sendt).toHaveLength(0);
+      await draMedFinger(kort, stikk);
+      await expect.poll(() => sendt).toMatchObject([{ type: 'SPILL', kort: ['0'] }]);
+    });
+  });
+}
+
+test('Et helt parti med to spillere, to tiere, kortet på panna og omspill', async ({ page, browser }) => {
+  const bord = [følg(page), følg(await browser.newPage())];
+  const gjest = bord[1].side;
+  try {
+    await page.goto('/spill/selbuvist');
+    await inn(page, 'Kari');
+    await gjest.goto(page.url());
+    await inn(gjest, 'Ola');
+    await page.getByText('Start spillet').click();
+    for (let runde = 1; runde <= 20; runde++) {
+      const antall = runde <= 10 ? runde : 21 - runde;
+      for (const p of bord) {
+        await p.side.locator('.budvalg').waitFor();
+        const spill = p.siste().spill!;
+        expect(spill.runde).toBe(runde);
+        expect(spill.kortPerSpiller).toBe(antall);
+        expect(spill.hånd).toHaveLength(runde === 20 ? 0 : antall);
+        if (runde === 20) {
+          expect(spill.påPanna).toBe(true);
+          expect(spill.spillbareKort).toEqual([]);
+          expect(spill.plasser.find(q => q.plassId.id === p.siste().minPlass.id)!.pannekort).toBeNull();
+          await expect(p.side.locator('.selbuplass .kort--forside')).toHaveCount(1);
+          await expect(p.side.locator('.pannekort .kort--bakside')).toHaveCount(1);
+        }
+      }
+      await Promise.all(bord.map(p => meld(p.side, 0)));
+      for (const p of bord) {
+        await p.side.locator('.selbuplass small').waitFor();
+        if (runde === 20) {
+          const kort = p.siste().spill!.hånd[0];
+          const skjult = p.svar.filter(r => r.spill?.påPanna);
+          expect(JSON.stringify(skjult)).not.toContain(kort.id);
+          const andre = p.side === page ? bord[1] : bord[0];
+          expect(andre.svar.find(r => r.spill?.påPanna)!.spill!.plasser.map(q => q.pannekort)).toContainEqual(kort);
+        }
+      }
+      // Spill første lovlige kort på hver tur, uansett hvilken hånd som ble delt ut.
+      await Promise.all(bord.map(async p => {
+        for (let i = 0; i < antall; i++) {
+          await p.side.locator('.kortvalg:enabled').first().evaluate((knapp: HTMLButtonElement) => knapp.click());
+          await p.side.locator('.handlinger .gull:enabled').evaluate((knapp: HTMLButtonElement) => knapp.click());
+        }
+      }));
+      await expect(page.locator('.selburesultat .selbukort .kort')).toHaveCount(2);
+      if (runde < 20) await page.getByText('Neste runde').click();
+    }
+    await expect(page.getByText('Partiet er over')).toBeVisible();
+    const slutt = bord[0].siste().spill!;
+    expect(slutt.fase).toBe('FERDIG');
+    expect(slutt.vinnere.length).toBeGreaterThan(0);
+    await page.getByText('Alle runder').click();
+    await expect(page.locator('.selbuark table')).toHaveCount(20);
+    await page.keyboard.press('Escape');
+    await page.getByText('Spill igjen').click();
+    await page.locator('.budvalg').waitFor();
+    expect(bord[0].siste().spill!.plasser.map(p => p.sum)).toEqual([0,0]);
+  } finally {
+    await gjest.close();
+  }
+});

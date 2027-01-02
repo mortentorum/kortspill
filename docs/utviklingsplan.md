@@ -1,6 +1,6 @@
 # Utviklingsplan for kortspill
 
-[Idiot](spilleregler/idiot.md) og [Boms](spilleregler/boms.md) kan spilles på mobil og datamaskin. Verten kan [bytte spill i samme rom](arkitektur.md#bytte-spill-i-samme-rom) mellom partiene. [Arkitekturen](arkitektur.md) beskriver ansvarsdelingen mellom spill, rom og nettklient.
+[Idiot](spilleregler/idiot.md), [Boms](spilleregler/boms.md) og [Selbuvist](spilleregler/selbuvist.md) kan spilles på mobil og datamaskin. Verten kan [bytte spill i samme rom](arkitektur.md#bytte-spill-i-samme-rom) mellom partiene. [Arkitekturen](arkitektur.md) beskriver ansvarsdelingen mellom spill, rom og nettklient.
 
 ## Omgang 1 – Første spillbare versjon
 
@@ -168,12 +168,15 @@ Rollen står under navnet og [rollemerkene](design.md#rollemerker-i-boms) over t
 
 ## Omgang 4 – Selbuvist
 
-[Selbuvist](spilleregler/selbuvist.md) er neste spill. Vi kan gjenbruke rommet, givermerket, håndviften, kortkontrollen, turteksten og gullrammen fra [de andre bordene](arkitektur.md#gjenbruk-i-nye-spill). Selbuvist trenger en egen meldefase, plass til ett kort fra hver spiller i stikket og et poengskjema som viser meldte stikk, vunne stikk og poeng per runde. [Designet](design.md#selbuvist) beskriver logoen og hvordan meldingene skal vises.
+[Selbuvist](spilleregler/selbuvist.md) kan spilles med 2–5 venner og maskinspillere. [Bordet](../frontend/src/Selbuvistbord.tsx) bruker rommet, givermerket, håndviften, kortkontrollen, turteksten og gullrammen fra [de andre bordene](arkitektur.md#gjenbruk-i-nye-spill). Det har en egen meldefase, plass til ett kort fra hver spiller i stikket og en poengoversikt for alle rundene. [Designet](design.md#selbuvist) beskriver logoen og hvordan budene vises.
 
-To ting må holdes skjult. Ingen får se andres meldinger før alle har meldt. Med «Kortet på panna» må hver spiller få se alle andres kort uten å få sitt eget før meldingene er endelige. Det gjelder også ved gjenoppkobling og for maskinspillere.
+### Kontroller i Selbuvist
 
-- [ ] Test [skjulte bud](arkitektur.md#skjulte-bud-i-selbuvist) med tre spillere som melder på ulike tidspunkter. La to melde og én koble seg til igjen mens den tredje venter. Kontroller de faktiske WebSocket-meldingene til alle tre. Ingen skal motta andres bud eller en delsum før siste bud er godkjent. Deretter skal alle få de tre budene samlet.
-- [ ] La en maskin melde sist. Spill samme utdeling to ganger med fast startverdi og ulike bud fra de andre spillerne. Kontroller at strategien får de samme spillopplysningene begge ganger, uten andres bud eller delsum. Etter at maskinens bud er godkjent, skal også maskinen se alle budene.
+- [x] [Spillmotoren](../src/test/java/no/kortspill/spill/selbuvist/SelbuvistTest.java) spiller hele partier med fast startverdi for alle spillertall og kombinasjoner av husregler. Testene kontrollerer blant annet sort, trumf, første utspill og poeng.
+- [x] To like utdelinger med ulike bud fra de andre gir maskinen som melder sist, identiske opplysninger. Etter siste bud får også maskinen se alle budene.
+- [x] [Nettlesertestene](../frontend/tester/selbuvist.spec.ts) kontrollerer WebSocket-meldingene til tre spillere som melder til ulike tider. Én kobler seg til igjen før siste bud. Ingen mottar andres bud før alle har meldt.
+- [x] To nettleserøkter spiller 20 runder og starter et nytt parti. Hver spiller får de andres kort på panna uten å motta sitt eget kort før alle har meldt.
+- [x] Prøv fem plasser, lange navn og ti kort i Chromium og WebKit ved 320 × 568, 844 × 390 og 1280 × 800. Kontroller bud, tur, spillbare kort, dobbelttrykk og dra-og-slipp.
 
 ### Kilder og regelvalg
 
