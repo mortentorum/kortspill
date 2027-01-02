@@ -5,7 +5,7 @@ import '@fontsource-variable/dm-sans';
 import '@fontsource-variable/fraunces';
 import { Ikon, Panel, Regelside, Regelvalg, Topp } from './Felles';
 import { Romchat } from './Romchat';
-import { Kortvifte } from './Kortvifte';
+import { Kortvifte, Selburose } from './Kortvifte';
 import { sisteTrekk, Spillebord } from './Spillebord';
 import { Bomsbord, Runderesultat } from './Bomsbord';
 import { standardBoms } from './boms';
@@ -19,10 +19,11 @@ const spillinfo = {
     beskrivelse: 'Bli kvitt kortene dine før vennene dine. Den siste som sitter igjen, blir idiot.' },
   boms: { navn: 'Boms', merke: '♣', standard: standardBoms, motiv: 'krone',
     beskrivelse: 'Bli president og få de beste kortene i neste runde. Pass deg for kløver 3!' },
-  selbuvist: { navn: 'Selbuvist', merke: '✵', standard: standardSelbuvist, motiv: 'selburose',
+  selbuvist: { navn: 'Selbuvist', merke: <svg width="1em" height="1em" viewBox="-56 -56 112 112" fill="currentColor" aria-hidden><Selburose /></svg>,
+    standard: standardSelbuvist, motiv: 'selburose',
     beskrivelse: 'Meld hvor mange stikk du vil ta. Bare den som treffer nøyaktig, får poeng.' },
 } as const satisfies { [S in SpillId]: {
-  navn: string; merke: string; standard: Extract<Rom, { spillId: S }>['regler']; motiv: string; beskrivelse: string;
+  navn: string; merke: React.ReactNode; standard: Extract<Rom, { spillId: S }>['regler']; motiv: string; beskrivelse: string;
 } };
 const spillvalg = Object.keys(spillinfo) as SpillId[];
 

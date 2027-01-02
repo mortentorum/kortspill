@@ -2,7 +2,7 @@
 
 ## Felles uttrykk
 
-Hvert spill har sitt eget motiv i kortviften. Bruk samme logo på forsiden, i skjemaet for å opprette rom og ved spillbytte. Behold plasseringen av regler, kortfarger, rom og chat når gruppen bytter spill.
+Hvert spill har sitt eget kortmotiv. Bruk samme logo på forsiden, i skjemaet for å opprette rom og ved spillbytte. Behold plasseringen av regler, kortfarger, rom og chat når gruppen bytter spill.
 
 Den grønne filten har en svak tekstur som gir kontrast til de lyse kortene og panelene. Skrifttypene Fraunces og DM Sans leveres sammen med nettsiden. Kortbaksidene er kongeblå med lys kant og rutemønster. Fargeknappen veksler mellom to og fire kortfarger. Sortene har også hvert sitt symbol.
 
@@ -20,7 +20,7 @@ Korte bevegelser viser hvilke kort som velges og når et kort lander på bunken.
 
 ## Selbuvist
 
-Logoen har **et hjerter ess med en selburose** midt i kortviften. Bruk samme motiv på forsiden, ved opprettelse av rom og ved spillbytte.
+Logoen viser **ett stående hjerter ess med en rød selburose**. De åtte bladene danner to spisser på hver side, slik som i [Selbus kommunevåpen](https://no.wikipedia.org/wiki/Selburose). Bruk samme motiv på forsiden, ved opprettelse av rom og ved spillbytte.
 
 **Alle melder i eget tempo.** Når du bekrefter budet, sender nettleseren det til serveren. Når serveren har godkjent budet, ser du for eksempel «Du har meldt 2 stikk. Venter på de andre». [Serveren holder budene skjult](arkitektur.md#skjulte-bud-i-selbuvist) til alle har meldt.
 
