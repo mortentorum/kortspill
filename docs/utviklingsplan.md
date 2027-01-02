@@ -166,6 +166,17 @@ Rollen står under navnet og [rollemerkene](design.md#rollemerker-i-boms) over t
 | Kari har kløver 3, et ess og en joker på tomt bord. | Kløver 3 gir nytt utspill. Kari vinner med et par ess. |
 | To spillere. Én sitter igjen med kløver 3 og en femmer. Det ligger en firer på bordet. | Femmeren først gir mulighet til å passe hvis neste spiller svarer. Kløver 3 først gir ny bunke og seier med femmeren. |
 
+## Omgang 4 – Selbuvist
+
+[Regelutkastet](spilleregler/selbuvist.md) er til gjennomgang før vi begynner å programmere. Vi kan gjenbruke rommet, givermerket, håndviften, kortkontrollen, turteksten og gullrammen fra [de andre bordene](arkitektur.md#gjenbruk-i-nye-spill). Selbuvist trenger en egen meldefase, plass til ett kort fra hver spiller i stikket og et poengskjema som viser meldte stikk, vunne stikk og poeng per runde.
+
+To ting må holdes skjult. Ingen får se andres meldinger før alle har meldt. Med «Kortet på panna» må hver spiller få se alle andres kort uten å få sitt eget før meldingene er endelige. Det gjelder også ved gjenoppkobling og for maskinspillere.
+
+### Kilder og regelvalg
+
+- [KortRegler om Selbuvist](https://kortregler.no/selbuvist) lar den som melder høyest, begynne. [Bergen Spillfestival om bondebridge](https://www.bergenspillfestival.no/program/c65ef6583e43) gir første utspill til spilleren til venstre for giveren. Begge bruker et kort fra resten av stokken til å bestemme trumf.
+- [Bondebridge på Wikipedia](https://no.wikipedia.org/wiki/Bondebridge) beskriver blant annet to runder med ti kort, et forbud mot at meldingene går opp og en variant med kortet på panna. Utkastet bruker én runde med ti kort og tillater at meldingene går opp.
+
 ## Kontroller underveis
 
 Følg [arbeidsreglene](../AGENTS.md). Kjør `./mvnw verify` ved Java-endringer og `npm ci` etterfulgt av `npm run build` i `frontend/` ved endringer i nettklienten. Kryss av fullførte oppgaver og beskriv hvilke kontroller som er kjørt.
