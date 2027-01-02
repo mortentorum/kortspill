@@ -36,6 +36,8 @@ Under meldingen ligger hver motspillers kort rett over navnet, også i «Kortet 
 
 På dette mobilbordet ligger trumfkortet under stikket. Ellers ligger det til venstre. Det første kortet i stikket har et gullmerke med teksten «Utspill». Navnet under hvert kort viser hvem som la det. Vinneren og kortene i forrige stikk blir stående til neste utspill. Siste stikk vises sammen med poengene.
 
+«Siste stikk» ved siden av «Poeng» er grå og utilgjengelig til første stikk i runden er avgjort. Knappen åpner et panel med det siste fullførte stikket, også etter neste utspill. Vis kortene i spillerekkefølge med utspillsmerke, navn og hvem som tok stikket. Behold valgt håndkort når panelet åpnes og lukkes.
+
 Når det er din tur, forklarer teksten ved hånden hva du kan spille. Er det spilt ut spar, står det «Følg spar.» eller «Du har ingen spar. Spill hvilket kort du vil.» Når du selv spiller ut til et nytt stikk, står det bare «Spill hvilket kort du vil.»
 
 Hånden bruker den felles kortkontrollen. Bare ett kort kan velges om gangen. Under meldingen er kortene synlige uten å kunne velges. Unntaket er «Kortet på panna». Da ser du baksiden av ditt eget kort og forsiden av hver motspillers kort. Etter at alle har meldt, får du spille ditt eget kort.

@@ -231,7 +231,7 @@ function Bordside({ kode, basisadresse }: { kode: string; basisadresse: string }
     {(!tilkoblet || feil) && <div className="varsel" role="alert">{!tilkoblet ? 'Nettbrudd. Kobler til igjen …' : feil}</div>}
     <div className={chat && bred ? 'med-chat' : ''}>
     {rom.spillId === 'selbuvist' && rom.spill && rom.spill.fase !== 'FERDIG' ?
-      <Selbuvistbord rom={rom} spill={rom.spill} send={send} låst={låst || rom.pause} fire={fire} /> :
+      <Selbuvistbord key={rom.spill.runde} rom={rom} spill={rom.spill} send={send} låst={låst || rom.pause} fire={fire} /> :
       rom.spillId === 'boms' && rom.spill ? rom.spill.fase === 'RUNDE_FERDIG' ?
       <Runderesultat rom={rom} spill={rom.spill} send={send} låst={låst} /> :
       <Bomsbord rom={rom} spill={rom.spill} send={send} låst={låst || rom.pause} fire={fire} /> :

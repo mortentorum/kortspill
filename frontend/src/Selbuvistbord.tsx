@@ -174,14 +174,17 @@ function Hånd({ rom, spill, send, låst, fire }: Borddata) {
 
 export function Selbuvistbord(data: Borddata) {
   const { rom, spill, fire } = data;
-  const [åpent, vis] = useState(false);
+  const [panel, vis] = useState<'stikk' | 'poeng'>();
   if (spill.fase === 'RUNDE_FERDIG') return <Rundeslutt {...data} />;
   const egen = spill.plasser.findIndex(p => p.plassId.id === rom.minPlass.id);
   const andre = [...spill.plasser.slice(egen + 1), ...spill.plasser.slice(0, egen)];
   return <main className="spillebord selbubord">
     <div className={'selbufilt antall-' + andre.length}>
       <header><span>Selbuvist · {spill.runde} av {spill.regler.runder}</span>
-        <button className="lenke" onClick={() => vis(true)}>Poeng <Ikon navn="ned" /></button>
+        <button className="lenke" disabled={!spill.sisteVinner} onClick={() => vis('stikk')}>
+          Siste stikk <Ikon navn="ned" />
+        </button>
+        <button className="lenke" onClick={() => vis('poeng')}>Poeng <Ikon navn="ned" /></button>
       </header>
       <div className="selbuplasser">
         {andre.map(p => <Motspiller key={p.plassId.id} rom={rom} spill={spill} plass={p} fire={fire} />)}
@@ -189,6 +192,12 @@ export function Selbuvistbord(data: Borddata) {
       <Stikk rom={rom} spill={spill} fire={fire} />
     </div>
     <Hånd key={rom.steg} {...data} />
-    {åpent && <Panel tittel="Poengoversikt" lukk={() => vis(false)}><Poengark rom={rom} spill={spill} /></Panel>}
+    {panel === 'stikk' && spill.sisteVinner && <Panel tittel="Siste stikk" lukk={() => vis(undefined)}>
+      <div className="sistestikk">
+        <Stikkort rom={rom} kort={spill.sisteStikk} fire={fire} />
+        <strong>{navn(rom, spill.sisteVinner)} tok stikket.</strong>
+      </div>
+    </Panel>}
+    {panel === 'poeng' && <Panel tittel="Poengoversikt" lukk={() => vis(undefined)}><Poengark rom={rom} spill={spill} /></Panel>}
   </main>;
 }

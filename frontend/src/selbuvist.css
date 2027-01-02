@@ -5,6 +5,10 @@
   display: flex; align-items: center; justify-content: center; gap: 6px;
 }
 .selbufilt header { justify-content: space-between; color: var(--gull); font-weight: 650; border-top: 1px solid #ffe6bc38; }
+.selbufilt header .lenke:disabled { color: #a7b5b0; }
+@container (max-width: 340px) {
+  .selbufilt header .lenke svg { display: none; }
+}
 .selbuplasser { margin-block: var(--mellom); }
 .selbuplass { --bredde: var(--mot); width: min(100%, 215px); min-width: 0; padding: 8px 4px;
   border: 1px solid transparent; border-radius: 16px; overflow-wrap: anywhere; }
@@ -33,6 +37,9 @@
   font-size: clamp(.6875rem, 2cqw, .8125rem); line-height: 1.2; font-weight: 750; white-space: nowrap;
 }
 .selbukort span[title] { display: block; font-size: .8rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sistestikk { container-type: inline-size; padding: 22px 12px; text-align: center; overflow-wrap: anywhere; }
+.sistestikk .selbukort { --bredde: min(17cqw, 80px); gap: 2cqw; margin-bottom: 16px; }
+.sistestikk span[title] { margin-top: 6px; }
 @media (prefers-reduced-motion: no-preference) {
   .selbukort .kort { animation: leggUt .2s ease-out; }
 }

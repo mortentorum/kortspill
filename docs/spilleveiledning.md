@@ -31,7 +31,9 @@ Etter hver runde ser dere plasseringene og hvor mange ganger hver spiller har f�
 
 Velg et tall og bekreft budet. Dere kan melde når dere er klare, i hvilken som helst rekkefølge. Først når alle har meldt, ser du hvor mange stikk hver spiller har meldt. Ved hvert navn kan du følge med på hvor mange stikk spilleren har tatt.
 
-Trumfkortet ligger til venstre. Når det er din tur, velg ett kort og trykk «Spill kort». Du kan også dobbelttrykke eller dra kortet til stikket. Forrige stikk blir liggende til noen spiller ut på nytt.
+Trumfkortet ligger til venstre for stikket eller under det på mobil. Når det er din tur, velg ett kort og trykk «Spill kort». Du kan også dobbelttrykke eller dra kortet til stikket.
+
+Forrige stikk blir liggende til noen spiller ut på nytt. Trykk «Siste stikk» for å se kortene igjen og hvem som tok stikket. Knappen er grå til første stikk i hver runde er ferdig.
 
 Trykk «Poeng» for å se resultatene så langt. Etter hver runde ser dere siste stikk, rundens poeng og summen for hver spiller. Verten velger «Neste runde». Etter siste runde kan dere se alle rundene eller spille igjen.
 

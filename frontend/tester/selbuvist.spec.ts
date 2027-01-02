@@ -194,6 +194,7 @@ for (const nettleser of ['chromium', 'webkit'] as const) {
       spill();
       await expect(page.locator('.selbuplass small')).toHaveCount(3);
       await kontrollerPlasser(page);
+      await expect(page.getByRole('button', { name: 'Siste stikk' })).toBeDisabled();
       await expect(page.locator('.gull')).toBeInViewport({ ratio: 1 });
     });
     test('Fem spillere, ti kort og dobbelttrykk', async ({ page }) => {
@@ -253,6 +254,7 @@ test('Et helt parti med to spillere, to tiere, kortet på panna og omspill', asy
       const antall = runde <= 10 ? runde : 21 - runde;
       for (const p of bord) {
         await p.side.locator('.budvalg').waitFor();
+        await expect(p.side.getByRole('button', { name: 'Siste stikk' })).toBeDisabled();
         const spill = p.siste().spill!;
         expect(spill.runde).toBe(runde);
         expect(spill.kortPerSpiller).toBe(antall);
@@ -280,6 +282,21 @@ test('Et helt parti med to spillere, to tiere, kortet på panna og omspill', asy
       await Promise.all(bord.map(async p => {
         for (let i = 0; i < antall; i++) {
           await p.side.locator('.kortvalg:enabled').first().evaluate((knapp: HTMLButtonElement) => knapp.click());
+          if (runde === 2 && i === 1) {
+            const rom = p.siste();
+            const spill = rom.spill!;
+            const vinner = rom.deltakere.find(d => d.plass.id === spill.sisteVinner!.id)!;
+            const navn = vinner.plass.id === rom.minPlass.id ? 'Du' : vinner.navn;
+            await p.side.getByRole('button', { name: 'Siste stikk' }).click();
+            const panel = p.side.getByRole('dialog', { name: 'Siste stikk' });
+            await expect(panel).toContainText(navn + ' tok stikket.');
+            await expect(panel.locator('.selbukort > div').first().getByText('Utspill')).toBeVisible();
+            const kort = await panel.locator('.kort').evaluateAll(kort => kort.map(k => k.getAttribute('aria-label')));
+            expect(kort).toEqual(spill.sisteStikk.map(({ kort }) => (kort.sort + ' ' + kort.verdi).toLowerCase()));
+            await p.side.keyboard.press('Escape');
+            await expect(panel).toHaveCount(0);
+            await expect(p.side.locator('.kortvalg[aria-pressed=true]')).toHaveCount(1);
+          }
           await p.side.locator('.handlinger .gull:enabled').evaluate((knapp: HTMLButtonElement) => knapp.click());
         }
       }));
