@@ -168,14 +168,15 @@ Rollen står under navnet og [rollemerkene](design.md#rollemerker-i-boms) over t
 
 ## Omgang 4 – Selbuvist
 
-[Regelutkastet](spilleregler/selbuvist.md) er til gjennomgang før vi begynner å programmere. Vi kan gjenbruke rommet, givermerket, håndviften, kortkontrollen, turteksten og gullrammen fra [de andre bordene](arkitektur.md#gjenbruk-i-nye-spill). Selbuvist trenger en egen meldefase, plass til ett kort fra hver spiller i stikket og et poengskjema som viser meldte stikk, vunne stikk og poeng per runde.
+[Selbuvist](spilleregler/selbuvist.md) er neste spill. Vi kan gjenbruke rommet, givermerket, håndviften, kortkontrollen, turteksten og gullrammen fra [de andre bordene](arkitektur.md#gjenbruk-i-nye-spill). Selbuvist trenger en egen meldefase, plass til ett kort fra hver spiller i stikket og et poengskjema som viser meldte stikk, vunne stikk og poeng per runde. [Designet](design.md#selbuvist) beskriver logoen og hvordan meldingene skal vises.
 
 To ting må holdes skjult. Ingen får se andres meldinger før alle har meldt. Med «Kortet på panna» må hver spiller få se alle andres kort uten å få sitt eget før meldingene er endelige. Det gjelder også ved gjenoppkobling og for maskinspillere.
 
 ### Kilder og regelvalg
 
 - [KortRegler om Selbuvist](https://kortregler.no/selbuvist) lar den som melder høyest, begynne. [Bergen Spillfestival om bondebridge](https://www.bergenspillfestival.no/program/c65ef6583e43) gir første utspill til spilleren til venstre for giveren. Begge bruker et kort fra resten av stokken til å bestemme trumf.
-- [Bondebridge på Wikipedia](https://no.wikipedia.org/wiki/Bondebridge) beskriver blant annet to runder med ti kort, et forbud mot at meldingene går opp og en variant med kortet på panna. Utkastet bruker én runde med ti kort og tillater at meldingene går opp.
+- [Bondebridge på Wikipedia](https://no.wikipedia.org/wiki/Bondebridge) beskriver to runder med ti kort og en variant med kortet på panna. Vi bruker begge deler som standard. Summen av meldingene er alltid fri.
+- [Norske kortspill](https://norske-kortspill.no/spill/bondebridge) og [Spillkort](https://spillkort.com/kortspill/bondebridge/) oppgir 2–5 spillere for bondebridge. Vi bruker samme regler for to som for tre til fem spillere.
 
 ## Kontroller underveis
 

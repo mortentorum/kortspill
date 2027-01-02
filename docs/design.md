@@ -18,6 +18,14 @@ Bruk Tab og Enter eller mellomrom for å velge med tastatur. Regler åpnes over 
 
 Korte bevegelser viser hvilke kort som velges og når et kort lander på bunken. Når enheten ber om redusert bevegelse, slås overgangene av. Haken og teksten beskriver fortsatt hva som skjer.
 
+## Selbuvist
+
+Logoen skal være **et spillkort med en selburose**. Bruk samme motiv på forsiden, ved opprettelse av rom og ved spillbytte.
+
+Vis hver spillers melding ved navnet så snart alle har meldt. La meldingen stå gjennom hele runden sammen med antall stikk spilleren har tatt. Skriv for eksempel «Meldt 2 · Tatt 1». Før alle har meldt, skal ingen kunne se hva andre har valgt.
+
+La spillerne selv regne ut om det er meldt for mange eller for få stikk i første versjon. Ved spilltest kan vi prøve en samlet oversikt som «7 meldt · 5 stikk · 2 over». Sammenlign da med antall stikk i hele runden, også etter at noen stikk er spilt.
+
 ## Boms
 
 Du har hånden nederst i stående mobilformat og til høyre i liggende format. Motspillerne vises fra venstre mot høyre i spillerekkefølge. På smale bord sitter fire motspillere på to rader. Les øverste rad først. Navnene får opptil to linjer ved siden av kortviftene. Kortviftene viser antall kort, «G» viser giveren og en gullramme markerer turen. Midt på bordet ser du siste utspill, hvilken verdi jokerne fikk og hvor mange like kort som ligger på rad.
